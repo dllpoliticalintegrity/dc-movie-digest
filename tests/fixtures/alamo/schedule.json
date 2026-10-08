@@ -1,0 +1,812 @@
+{
+ "data": {
+  "presentations": [
+   {
+    "slug": "9-to-5",
+    "legacySlug": null,
+    "show": {
+     "slug": "9-to-5",
+     "legacySlug": null,
+     "title": "9 to 5",
+     "vistaHoCodes": [
+      "A000010985"
+     ],
+     "headline": "Celebrate Dolly's legacy with proceeds going toward the Dollywood Foundation",
+     "landscapeHeroImage": {
+      "uri": "https://img-assets.drafthouse.com/images/shows/9-to-5/9-TO-5_hero.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&h=1080&q=80&w=1920",
+      "altText": "9 TO 5"
+     },
+     "portraitHeroImage": {
+      "uri": "https://img-assets.drafthouse.com/images/shows/9-to-5/9-TO-5_portrait.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&h=1440&q=80&w=1080",
+      "altText": "9 TO 5"
+     },
+     "posterImages": [
+      {
+       "uri": "https://img-assets.drafthouse.com/images/shows/9-to-5/9-TO-5_sp-poster.jpg?auto=compress&fit=clip&h=1620&q=80&w=1080",
+       "altText": "9 TO 5"
+      }
+     ],
+     "certification": "PG"
+    },
+    "event": null,
+    "eventType": null,
+    "formatSlugs": [
+     "2d-digital"
+    ],
+    "presentationAttributeSlugs": [
+     "alamo-exclusive"
+    ],
+    "associatedPresentationSlugs": [],
+    "openingDateClt": null,
+    "openingDateDisplay": null,
+    "superTitle": null,
+    "isHidden": false,
+    "primaryCollectionSlug": null,
+    "isAvailableForPersonalTheater": false
+   },
+   {
+    "slug": "primetime",
+    "legacySlug": null,
+    "show": {
+     "slug": "primetime",
+     "legacySlug": null,
+     "title": "Primetime",
+     "vistaHoCodes": [
+      "A000036623",
+      "A000036901",
+      "A000036976"
+     ],
+     "headline": "Robert Pattinson stars in this thriller about To Catch a Predator",
+     "landscapeHeroImage": {
+      "uri": "https://img-assets.drafthouse.com/images/shows/primetime/PRIMETIME_hero.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.4654&fp-y=0.3418&h=1080&q=80&w=1920",
+      "altText": "PRIMETIME"
+     },
+     "portraitHeroImage": {
+      "uri": "https://img-assets.drafthouse.com/images/shows/primetime/PRIMETIME_hero.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.4654&fp-y=0.3418&h=1440&q=80&w=1080",
+      "altText": "PRIMETIME"
+     },
+     "posterImages": [
+      {
+       "uri": "https://img-assets.drafthouse.com/images/shows/primetime/PRIMETIME_sp-poster.jpg?auto=compress&fit=clip&h=1620&q=80&w=1080",
+       "altText": "PRIMETIME"
+      }
+     ],
+     "certification": "R"
+    },
+    "event": null,
+    "eventType": null,
+    "formatSlugs": [
+     "2d-digital",
+     "open-caption"
+    ],
+    "presentationAttributeSlugs": [
+     "first-run"
+    ],
+    "associatedPresentationSlugs": [],
+    "openingDateClt": null,
+    "openingDateDisplay": null,
+    "superTitle": {
+     "superTitle": "Fantastic Fest Presents",
+     "type": "COLLECTION",
+     "slug": "fantastic-fest-presents"
+    },
+    "isHidden": false,
+    "primaryCollectionSlug": "fantastic-fest-presents",
+    "isAvailableForPersonalTheater": false
+   },
+   {
+    "slug": "other-mommy",
+    "legacySlug": null,
+    "show": {
+     "slug": "other-mommy",
+     "legacySlug": null,
+     "title": "Other Mommy",
+     "vistaHoCodes": [
+      "A000036864",
+      "A000037122",
+      "A000037124",
+      "A000037125"
+     ],
+     "headline": "Mother knows best. Other mother is trying to kill you.",
+     "landscapeHeroImage": {
+      "uri": "https://img-assets.drafthouse.com/images/shows/other-mommy/OTHER-MOMMY_hero-copy.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.508&fp-y=0.2947&h=1080&q=80&w=1920",
+      "altText": "OTHER MOMMY"
+     },
+     "portraitHeroImage": {
+      "uri": "https://img-assets.drafthouse.com/images/shows/other-mommy/OTHER-MOMMY_hero-copy.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.508&fp-y=0.2947&h=1440&q=80&w=1080",
+      "altText": "OTHER MOMMY"
+     },
+     "posterImages": [
+      {
+       "uri": "https://img-assets.drafthouse.com/images/shows/other-mommy/OTHER-MOMMY_sp-poster.jpg?auto=compress&fit=clip&h=1620&q=80&w=1080",
+       "altText": "OTHER MOMMY"
+      }
+     ],
+     "certification": "R"
+    },
+    "event": null,
+    "eventType": null,
+    "formatSlugs": [
+     "2d-digital",
+     "the-big-show",
+     "open-caption"
+    ],
+    "presentationAttributeSlugs": [
+     "first-run"
+    ],
+    "associatedPresentationSlugs": [
+     "fan-event-other-mommy-the-big-show-fan-event-screening"
+    ],
+    "openingDateClt": null,
+    "openingDateDisplay": null,
+    "superTitle": null,
+    "isHidden": false,
+    "primaryCollectionSlug": null,
+    "isAvailableForPersonalTheater": false
+   }
+  ],
+  "sessions": [
+   {
+    "cinemaId": "1101",
+    "sessionId": "83469",
+    "presentationSlug": "9-to-5",
+    "legacySlug": "9-to-5",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-10",
+    "showTimeClt": "2026-10-10T11:30:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-10T15:30:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 3,
+    "reservedSeating": true,
+    "screenNumber": "3",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-pg-adult-focus",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1102",
+    "sessionId": "65884",
+    "presentationSlug": "9-to-5",
+    "legacySlug": "9-to-5",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-10",
+    "showTimeClt": "2026-10-10T12:00:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-10T16:00:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 3,
+    "reservedSeating": true,
+    "screenNumber": "7",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-pg-adult-focus",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1102",
+    "sessionId": "65886",
+    "presentationSlug": "9-to-5",
+    "legacySlug": "9-to-5",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-12",
+    "showTimeClt": "2026-10-12T12:00:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-12T16:00:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 3,
+    "reservedSeating": true,
+    "screenNumber": "8",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-pg-adult-focus",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1102",
+    "sessionId": "65879",
+    "presentationSlug": "other-mommy",
+    "legacySlug": "other-mommy",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T18:45:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-08T22:45:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "8",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1102",
+    "sessionId": "65880",
+    "presentationSlug": "other-mommy",
+    "legacySlug": "other-mommy",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T20:00:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-09T00:00:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "7",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1101",
+    "sessionId": "83388",
+    "presentationSlug": "other-mommy",
+    "legacySlug": "the-big-show-other-mommy",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T19:00:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-08T23:00:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "5",
+    "formatSlug": "the-big-show",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1101",
+    "sessionId": "83389",
+    "presentationSlug": "other-mommy",
+    "legacySlug": "the-big-show-other-mommy",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T21:45:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-09T01:45:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "5",
+    "formatSlug": "the-big-show",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1102",
+    "sessionId": "65508",
+    "presentationSlug": "primetime",
+    "legacySlug": "primetime",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T18:15:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-08T22:15:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "4",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1102",
+    "sessionId": "65509",
+    "presentationSlug": "primetime",
+    "legacySlug": "primetime",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T21:15:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-09T01:15:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "4",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1101",
+    "sessionId": "83059",
+    "presentationSlug": "primetime",
+    "legacySlug": "primetime",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T19:00:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-08T23:00:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "9",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   },
+   {
+    "cinemaId": "1101",
+    "sessionId": "83060",
+    "presentationSlug": "primetime",
+    "legacySlug": "primetime",
+    "status": "ONSALE",
+    "businessDateClt": "2026-10-08",
+    "showTimeClt": "2026-10-08T22:00:00",
+    "cinemaTimeZoneName": "America/New_York",
+    "showTimeUtc": "2026-10-09T02:00:00",
+    "ticketTypesLoyaltyCount": 7,
+    "ticketTypesVoucherCount": 3,
+    "ticketTypesNormalCount": 2,
+    "reservedSeating": true,
+    "screenNumber": "9",
+    "formatSlug": "2d-digital",
+    "isClosedCaptioningAvailable": true,
+    "isDescriptiveAudioAvailable": false,
+    "isAssistedListeningAvailable": false,
+    "sessionAttributeSlugs": [
+     "Digital"
+    ],
+    "recognitionIds": [
+     "0",
+     "321",
+     "322",
+     "323",
+     "324",
+     "383",
+     "384",
+     "385",
+     "386",
+     "387",
+     "389",
+     "390",
+     "394",
+     "395",
+     "396",
+     "397",
+     "398",
+     "441",
+     "440"
+    ],
+    "agePolicySlug": "rated-r",
+    "isHidden": false,
+    "ticketingExperience": "DEFAULT"
+   }
+  ],
+  "market": [
+   {
+    "id": "1100",
+    "slug": "dc-metro-area",
+    "name": "DC Metro Area",
+    "status": "OPEN",
+    "subscriptionProgramStatus": "OPEN",
+    "isOpenAccessSeasonPassMarket": true,
+    "isOpenForBusiness": true,
+    "isFoodPreorderRequired": false,
+    "foodPreorderAvailability": "NONE",
+    "isMaxSafetyOperation": false,
+    "cinemas": [
+     {
+      "id": "1102",
+      "loyaltyCinemaId": "56",
+      "slug": "crystal-city",
+      "name": "Crystal City",
+      "status": "OPEN",
+      "timeZoneName": "America/New_York",
+      "latitude": 38.8587,
+      "longitude": -77.0493,
+      "street1": "1660 Crystal Dr.",
+      "street2": null,
+      "city": "Arlington",
+      "state": "VA",
+      "postalCode": "22202",
+      "phone": "571-814-3776",
+      "email": "",
+      "heroImageUrl": "https://crafthouse-assets-prod.s3.amazonaws.com/images/venues/crystal-city/crystal_city_exterior_1_2022-10-20-133024_ppfr.jpeg",
+      "googleMapsUrl": null,
+      "appleMapsUrl": null,
+      "attachedBar": {
+       "name": "Departures - Crystal City",
+       "websiteUrl": "https://drafthouse.com/dc-metro-area/theater/crystal-city#theater-bar"
+      },
+      "isClosedCaptioningAvailable": true,
+      "isDescriptiveAudioAvailable": true,
+      "isAssistedListeningAvailable": true,
+      "menus": {
+       "theaterMenuPdf": "https://crafthouse-assets-prod.s3.amazonaws.com/files/venues/crystal-city/ADC_CoreMenu_Tier3_CrystalCity_Digital_8-25-26.pdf"
+      },
+      "foodPreorderAvailability": "NONE",
+      "parkingNotice": "<p>Directions & Parking<br />https://drafthouse.com/dc/theater/crystal-city#theater-directions</p>",
+      "postPurchaseNotice": {
+       "title": "Directions & Parking",
+       "description": "https://drafthouse.com/dc/theater/crystal-city#theater-directions"
+      },
+      "isWageNoticeDisplayed": false,
+      "adyenPaymentEnabled": false
+     },
+     {
+      "id": "1101",
+      "loyaltyCinemaId": "52",
+      "slug": "dc-bryant-street",
+      "name": "DC Bryant Street",
+      "status": "OPEN",
+      "timeZoneName": "America/New_York",
+      "latitude": 38.92031,
+      "longitude": -76.99928,
+      "street1": "500 Rhode Island Ave NE",
+      "street2": null,
+      "city": "Washington",
+      "state": "DC",
+      "postalCode": "20002",
+      "phone": "202-558-4341",
+      "email": "michael.pieri@dcdrafthouse.com",
+      "heroImageUrl": "https://crafthouse-assets-prod.s3.amazonaws.com/images/venues/dc-bryant-street/DC-Bryant_IMG_1064-copy.jpg",
+      "googleMapsUrl": null,
+      "appleMapsUrl": null,
+      "attachedBar": {
+       "name": "The Highbinder - DC Bryant Street",
+       "websiteUrl": "https://drafthouse.com/dc-metro-area/theater-bar/dc-bryant-street"
+      },
+      "isClosedCaptioningAvailable": true,
+      "isDescriptiveAudioAvailable": true,
+      "isAssistedListeningAvailable": true,
+      "menus": {
+       "theaterMenuPdf": "https://crafthouse-assets-prod.s3.amazonaws.com/files/venues/dc-bryant-street/ADC_CoreMenu_Tier3_BryantSt_Digital_8.25.26.pdf"
+      },
+      "foodPreorderAvailability": "NONE",
+      "parkingNotice": "<p>Directions & Parking<br />https://drafthouse.com/dc/theater/dc-bryant-street#theater-directions</p>",
+      "postPurchaseNotice": {
+       "title": "Directions & Parking",
+       "description": "https://drafthouse.com/dc/theater/dc-bryant-street#theater-directions"
+      },
+      "isWageNoticeDisplayed": true,
+      "adyenPaymentEnabled": false
+     }
+    ],
+    "marketStrings": [
+     {
+      "key": "closedCaptioning",
+      "value": "The personal closed captioning device displays feature film dialogue and other audio in the form of English-language text for individuals who are deaf or hard of hearing."
+     },
+     {
+      "key": "descriptiveAudio",
+      "value": "The descriptive audio headset provides individuals who are blind or have low vision with an English-language narration of the details of the feature presentation that can't be understood by the soundtrack alone."
+     },
+     {
+      "key": "assistedListening",
+      "value": "Upon request at the box office, we provide assistive listening headsets with amplified audio for those individuals who are hard of hearing. For guests who prefer to use their own hearing aids, neck loops, or cochlear implants, our assistive listening headsets have a 3.5mm headphone jack to connect to those devices."
+     },
+     {
+      "key": "latePolicy",
+      "value": "In order to ensure the highest quality experience for all guests, you may not enter a movie after it has started. We\u2019d love to see you up to 30 minutes early. Running late? No worries, we will happily exchange your ticket for a different showtime or a raincheck to a future show."
+     }
+    ]
+   }
+  ],
+  "formats": [
+   {
+    "slug": "2d-digital",
+    "vistaSlug": "Digital",
+    "title": "2D Digital",
+    "headline": "Digital format projected using a digital projector.",
+    "description": "<p>Digital format projected using a digital projector.</p>",
+    "titleTreatmentImage": {
+     "uri": "https://img-assets.drafthouse.com/images/categories/1205/2d-tt.svg?auto=compress&fit=clip&q=80",
+     "altText": "2d tt"
+    },
+    "heroImage": null
+   },
+   {
+    "slug": "the-big-show",
+    "vistaSlug": null,
+    "title": "The Big Show",
+    "headline": "The most astounding theater experience possible. Behold...The Big Show.",
+    "description": "<p>Step right up to see a freakishly huge cinematic experience like no other.<br /><br />We created The Big Show format to harness the cutting edge of Premium Large Format technology, delivering what we believe is the biggest, boldest and purest way to see a film. Come one, come all, and experience The Big Show.</p>",
+    "titleTreatmentImage": {
+     "uri": "https://img-assets.drafthouse.com/images/categories/the-big-show/big-show-tt.svg?auto=compress&fit=clip&q=80",
+     "altText": "Big show tt"
+    },
+    "heroImage": null
+   },
+   {
+    "slug": "open-caption",
+    "vistaSlug": null,
+    "title": "Open Caption",
+    "headline": "Captioning will be displayed on the screen for the duration of the show.",
+    "description": "<p>Captioning will be displayed on the screen for the duration of the show.</p>",
+    "titleTreatmentImage": {
+     "uri": "https://img-assets.drafthouse.com/images/categories/open-caption/open-caption-tt.svg?auto=compress&fit=clip&q=80",
+     "altText": "Open caption tt"
+    },
+    "heroImage": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+# Areas of metropolitan Washington, DC used to group theaters (see theaters.yaml).
+# `slug` is the URL segment (/areas/<slug>); keep it stable.
+- slug: downtown-and-national-mall
+  name: "Downtown / Penn Quarter / National Mall"
+  blurb: "The museum auditoriums on the Mall, the Library of Congress and Landmark's E Street Cinema."
+- slug: northwest-dc
+  name: "Northwest DC"
+  blurb: "Chevy Chase, Mount Pleasant, Logan Circle and Georgetown: the Avalon, Suns Cinema and the cultural institutes."
+- slug: capitol-hill-and-northeast
+  name: "Capitol Hill / Barracks Row / Northeast DC"
+  blurb: "The Miracle Theatre on Barracks Row and the Alamo Drafthouse on Bryant Street."
+- slug: silver-spring-and-takoma
+  name: "Silver Spring / Takoma / Greenbelt"
+  blurb: "AFI Silver, the region's flagship repertory house, plus the Old Greenbelt Theatre."
+- slug: bethesda-and-montgomery
+  name: "Bethesda / Montgomery County"
+  blurb: "Landmark Bethesda Row and friends up Wisconsin Avenue."
+- slug: northern-virginia
+  name: "Arlington / Northern Virginia"
+  blurb: "Crystal City, Columbia Pike, Mosaic District and beyond the Beltway."

@@ -1,0 +1,30 @@
+{
+ "data": {
+  "allMovie": {
+   "nodes": [
+    {
+     "id": "327174",
+     "path": "/movies/327174-digger",
+     "title": "Digger",
+     "originalTitle": "Digger",
+     "poster": "https://cms-assets.webediamovies.pro/production/217/367930444041accce1059bb69ca4c239.jpg",
+     "release": null,
+     "runtime": null,
+     "direction": null,
+     "genres": "ACTION, COMEDY"
+    },
+    {
+     "id": "47101",
+     "path": "/movies/47101-the-descent",
+     "title": "The Descent",
+     "originalTitle": "The Descent",
+     "poster": "https://all.web.img.acsta.net/img/bf/79/bf79007a620fe8768a923ce4c5655fcf.jpg",
+     "release": null,
+     "runtime": null,
+     "direction": null,
+     "genres": "HORROR"
+    }
+   ]
+  }
+ }
+}

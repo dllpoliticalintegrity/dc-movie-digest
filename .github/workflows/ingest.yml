@@ -1,0 +1,68 @@
+name: ingest
+on:
+  schedule:
+    - cron: "0 9 * * *"   # daily 09:00 UTC (5am ET); per-source schedules are documented in sources.yaml
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Source key (afisilver | suns | avalon | miracle | greenbelt | alamo | loc | smithsonian | nga | landmark | all)"
+        required: true
+        default: "all"
+      dry_run:
+        description: "Dry run (true/false): fetch and parse, write nothing"
+        required: false
+        default: "false"
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [afisilver, suns, avalon, miracle, greenbelt, alamo, loc, smithsonian, nga, landmark]
+    env:
+      SUPABASE_URL:               ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY:  ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - name: Check required secrets
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.source == 'all' || github.event.inputs.source == matrix.source
+        run: |
+          missing=""
+          for v in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
+            if [ -z "${!v}" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ] && [ "${{ github.event.inputs.dry_run }}" != "true" ]; then
+            echo "::error::Missing repository secrets:$missing — set them under Settings → Secrets and variables → Actions (see README → Deploy)"
+            exit 1
+          fi
+      - name: Skip if not in scope
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.source != 'all' && github.event.inputs.source != matrix.source
+        run: echo "skipping ${{ matrix.source }}" && exit 0
+      - name: Run ${{ matrix.source }}
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.source == 'all' || github.event.inputs.source == matrix.source
+        run: |
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then DRY_FLAG="--dry-run"; fi
+          MODULE=$(python -c "import yaml; s=[x for x in yaml.safe_load(open('scripts/sources.yaml')) if x['key']=='${{ matrix.source }}'][0]; print(s['module'].split(':')[0])")
+          python -m "$MODULE" $DRY_FLAG
+
+  enrich:
+    # Fills year / director / poster from TMDB for films the theaters list bare.
+    # Skipped silently when TMDB_API_KEY is not set.
+    needs: ingest
+    if: always() && github.event.inputs.dry_run != 'true'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL:               ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY:  ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TMDB_API_KEY:               ${{ secrets.TMDB_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - run: python -m scripts.enrich.tmdb --limit 200

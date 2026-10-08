@@ -1,0 +1,35 @@
+{
+ "id": 427223,
+ "link": "https://sunscinema.com/movies/hellraiser-iii-hell-on-earth/",
+ "title": {
+  "rendered": "HELLRAISER III: HELL ON EARTH",
+  "raw": "HELLRAISER III: HELL ON EARTH"
+ },
+ "excerpt": {
+  "rendered": "<p>What started in Hell will end on Earth.</p>\n",
+  "protected": false,
+  "raw": "What started in Hell will end on Earth.\n"
+ },
+ "director": [
+  {
+   "term_id": 14405,
+   "name": "Anthony Hickox",
+   "slug": "anthony-hickox",
+   "term_group": 0,
+   "term_taxonomy_id": 14405,
+   "taxonomy": "director",
+   "description": "",
+   "parent": 0,
+   "count": 1,
+   "filter": "raw",
+   "nj_site_id": null,
+   "order": "0"
+  }
+ ],
+ "_release_date": "1992-09-11",
+ "_length": "93",
+ "_format": "",
+ "_tmdb_id": "",
+ "_movie_still": "https://s3.amazonaws.com/nightjarprod/content/uploads/sites/197/2026/09/25190141/xjeoa7KjnUMQzJXGunHmgMjhHmP-scaled.jpg",
+ "series": []
+}

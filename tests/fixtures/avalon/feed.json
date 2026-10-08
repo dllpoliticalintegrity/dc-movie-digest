@@ -1,0 +1,576 @@
+{
+ "SourceLink": "https://prod5.agileticketing.net/websales/feed.ashx?guid=ebe3acab-05c7-4109-9a69-78d1846b26af&showslist=true&format=json",
+ "LastUpdated": "2026-10-08T17:42:23",
+ "UpdateFrequencyMinutes": 10,
+ "ArrayOfShows": [
+  {
+   "ID": 658194,
+   "ExternalID": "658194",
+   "OrgID": 3469,
+   "Name": "Coutures",
+   "Duration": "104",
+   "ShortDescription": "An American filmmaker faces challenges and self-discovery as she arrives in Paris for Fashion Week on a life-and-death journey.",
+   "ShortDescriptive1": "",
+   "ShortDescriptive2": "",
+   "ExtraHTML": "",
+   "DisplayColor": "FFFFFF",
+   "EventImage": "https://prod5.agileticketing.net/images/user/avalon_3466/coutures_tmdb-pie2oundxykemxtf2kvj0h4lzor.jpg",
+   "ThumbImage": "https://prod5.agileticketing.net/images/user/avalon_3466/coutures_tmdb-pie2oundxykemxtf2kvj0h4lzor_thumb.jpg",
+   "InfoLink": "https://prod5.agileticketing.net/websales/pages/info.aspx?evtinfo=658194~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+   "CustomProperties": [
+    {
+     "Name": "Release Year",
+     "Group": "Film Info",
+     "Sequence": 1,
+     "Hidden": false,
+     "Value": "2026",
+     "CustomPropertyID": 1225
+    },
+    {
+     "Name": "Genre",
+     "Group": "Film Info",
+     "Sequence": 2,
+     "Hidden": false,
+     "Value": "Drama",
+     "CustomPropertyID": 1227
+    },
+    {
+     "Name": "Production Country",
+     "Group": "Film Info",
+     "Sequence": 3,
+     "Hidden": false,
+     "Value": "France",
+     "CustomPropertyID": 1228
+    },
+    {
+     "Name": "Production Country",
+     "Group": "Film Info",
+     "Sequence": 4,
+     "Hidden": false,
+     "Value": "USA",
+     "CustomPropertyID": 1228
+    },
+    {
+     "Name": "Original Langauge",
+     "Group": "Film Info",
+     "Sequence": 5,
+     "Hidden": false,
+     "Value": "English",
+     "CustomPropertyID": 1229
+    },
+    {
+     "Name": "Original Langauge",
+     "Group": "Film Info",
+     "Sequence": 6,
+     "Hidden": false,
+     "Value": "French",
+     "CustomPropertyID": 1229
+    },
+    {
+     "Name": "Director",
+     "Group": "Cast/Crew Info",
+     "Sequence": 7,
+     "Hidden": false,
+     "Value": "Alice Winocour",
+     "CustomPropertyID": 1232
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 8,
+     "Hidden": false,
+     "Value": "Angelina Jolie",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 9,
+     "Hidden": false,
+     "Value": "Anyier Anei",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 10,
+     "Hidden": false,
+     "Value": "Ella Rumpf",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 11,
+     "Hidden": false,
+     "Value": "Louis Garrel",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 12,
+     "Hidden": false,
+     "Value": "Vincent Lindon",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Website",
+     "Group": "Social Media",
+     "Sequence": 13,
+     "Hidden": false,
+     "Value": "https://www.pathefilms.com/en/movies/coutures/",
+     "CustomPropertyID": 1238
+    }
+   ],
+   "CurrentShowings": [
+    {
+     "ID": 658195,
+     "DateTBD": false,
+     "StartDate": "2026-10-21T20:00:00",
+     "EndDate": "2026-10-21T21:44:00",
+     "Duration": "104",
+     "ShortDescriptive": "",
+     "ShortDescription": "An American filmmaker faces challenges and self-discovery as she arrives in Paris for Fashion Week on a life-and-death journey.",
+     "SalesMessage": "Buy Tickets",
+     "SalesState": "DuringSales",
+     "LegacyPurchaseLink": "https://prod5.agileticketing.net/websales/pages/ticketsearchcriteria.aspx?evtinfo=658195~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+     "ContentDelivery": "InPerson",
+     "PurchasePrompt": "",
+     "MoreInfoPrompt": "",
+     "CustomProperties": [],
+     "Venue": {
+      "VenueID": 1054,
+      "Name": "Avalon 1",
+      "Short": "AVALON1",
+      "Address1": "5612 Connecticut Ave NW",
+      "Address2": "",
+      "City": "Washington",
+      "State": "DC",
+      "Zip": "20015"
+     }
+    }
+   ]
+  },
+  {
+   "ID": 653839,
+   "ExternalID": "653839",
+   "OrgID": 3469,
+   "Name": "Coyote vs. Acme",
+   "Duration": "103",
+   "ShortDescription": "After Acme products fail him one too many times in his dogged pursuit of the Roadrunner, Wile E. Coyote decides to hire a billboard lawyer to sue the Acme Corporation.",
+   "ShortDescriptive1": "",
+   "ShortDescriptive2": "",
+   "ExtraHTML": "",
+   "DisplayColor": "FFFFFF",
+   "EventImage": "https://prod5.agileticketing.net/images/user/avalon_3466/agile_image_dated.jpg",
+   "ThumbImage": "https://prod5.agileticketing.net/images/user/avalon_3466/coyote_vs._acme_tmdb-orkltdgmgio9rtvmqj1kkwrnup1_thumb.jpg",
+   "InfoLink": "https://prod5.agileticketing.net/websales/pages/info.aspx?evtinfo=653839~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+   "CustomProperties": [
+    {
+     "Name": "Release Year",
+     "Group": "Film Info",
+     "Sequence": 1,
+     "Hidden": false,
+     "Value": "2026",
+     "CustomPropertyID": 1225
+    },
+    {
+     "Name": "Rating",
+     "Group": "Film Info",
+     "Sequence": 2,
+     "Hidden": false,
+     "Value": "PG",
+     "CustomPropertyID": 1226
+    },
+    {
+     "Name": "Genre",
+     "Group": "Film Info",
+     "Sequence": 3,
+     "Hidden": false,
+     "Value": "Comedy",
+     "CustomPropertyID": 1227
+    },
+    {
+     "Name": "Genre",
+     "Group": "Film Info",
+     "Sequence": 4,
+     "Hidden": false,
+     "Value": "Adventure",
+     "CustomPropertyID": 1227
+    },
+    {
+     "Name": "Genre",
+     "Group": "Film Info",
+     "Sequence": 5,
+     "Hidden": false,
+     "Value": "Family",
+     "CustomPropertyID": 1227
+    },
+    {
+     "Name": "Production Country",
+     "Group": "Film Info",
+     "Sequence": 6,
+     "Hidden": false,
+     "Value": "USA",
+     "CustomPropertyID": 1228
+    },
+    {
+     "Name": "Original Langauge",
+     "Group": "Film Info",
+     "Sequence": 7,
+     "Hidden": false,
+     "Value": "English",
+     "CustomPropertyID": 1229
+    },
+    {
+     "Name": "Director",
+     "Group": "Cast/Crew Info",
+     "Sequence": 8,
+     "Hidden": false,
+     "Value": "Dave Green",
+     "CustomPropertyID": 1232
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 9,
+     "Hidden": false,
+     "Value": "Will Forte",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 10,
+     "Hidden": false,
+     "Value": "Lana Condor",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 11,
+     "Hidden": false,
+     "Value": "John Cena",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 12,
+     "Hidden": false,
+     "Value": "Tone Bell",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 13,
+     "Hidden": false,
+     "Value": "Martha Kelly",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Website",
+     "Group": "Social Media",
+     "Sequence": 14,
+     "Hidden": false,
+     "Value": "https://coyotevsacme.com",
+     "CustomPropertyID": 1238
+    }
+   ],
+   "CurrentShowings": [
+    {
+     "ID": 659452,
+     "DateTBD": false,
+     "StartDate": "2026-10-08T14:15:00",
+     "EndDate": "2026-10-08T15:58:00",
+     "Duration": "103",
+     "ShortDescriptive": "",
+     "ShortDescription": "After Acme products fail him one too many times in his dogged pursuit of the Roadrunner, Wile E. Coyote decides to hire a billboard lawyer to sue the Acme Corporation.",
+     "SalesMessage": "",
+     "SalesState": "AfterEvent",
+     "LegacyPurchaseLink": "https://prod5.agileticketing.net/websales/pages/ticketsearchcriteria.aspx?evtinfo=659452~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+     "ContentDelivery": "InPerson",
+     "PurchasePrompt": "",
+     "MoreInfoPrompt": "",
+     "CustomProperties": [
+      {
+       "Name": "Accessibility",
+       "Group": "Film Info",
+       "Sequence": 1,
+       "Hidden": false,
+       "Value": "Open Caption",
+       "CustomPropertyID": 3112
+      }
+     ],
+     "Venue": {
+      "VenueID": 1055,
+      "Name": "Avalon 2",
+      "Short": "AVALON2",
+      "Address1": "5612 Connecticut Ave NW",
+      "Address2": "",
+      "City": "Washington",
+      "State": "DC",
+      "Zip": "20015"
+     }
+    },
+    {
+     "ID": 659455,
+     "DateTBD": false,
+     "StartDate": "2026-10-08T16:45:00",
+     "EndDate": "2026-10-08T18:28:00",
+     "Duration": "103",
+     "ShortDescriptive": "",
+     "ShortDescription": "After Acme products fail him one too many times in his dogged pursuit of the Roadrunner, Wile E. Coyote decides to hire a billboard lawyer to sue the Acme Corporation.",
+     "SalesMessage": "",
+     "SalesState": "AfterEvent",
+     "LegacyPurchaseLink": "https://prod5.agileticketing.net/websales/pages/ticketsearchcriteria.aspx?evtinfo=659455~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+     "ContentDelivery": "InPerson",
+     "PurchasePrompt": "",
+     "MoreInfoPrompt": "",
+     "CustomProperties": [],
+     "Venue": {
+      "VenueID": 1055,
+      "Name": "Avalon 2",
+      "Short": "AVALON2",
+      "Address1": "5612 Connecticut Ave NW",
+      "Address2": "",
+      "City": "Washington",
+      "State": "DC",
+      "Zip": "20015"
+     }
+    },
+    {
+     "ID": 661535,
+     "DateTBD": false,
+     "StartDate": "2026-10-09T11:15:00",
+     "EndDate": "2026-10-09T12:58:00",
+     "Duration": "103",
+     "ShortDescriptive": "",
+     "ShortDescription": "After Acme products fail him one too many times in his dogged pursuit of the Roadrunner, Wile E. Coyote decides to hire a billboard lawyer to sue the Acme Corporation.",
+     "SalesMessage": "Buy Tickets",
+     "SalesState": "DuringSales",
+     "LegacyPurchaseLink": "https://prod5.agileticketing.net/websales/pages/ticketsearchcriteria.aspx?evtinfo=661535~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+     "ContentDelivery": "InPerson",
+     "PurchasePrompt": "",
+     "MoreInfoPrompt": "",
+     "CustomProperties": [],
+     "Venue": {
+      "VenueID": 1055,
+      "Name": "Avalon 2",
+      "Short": "AVALON2",
+      "Address1": "5612 Connecticut Ave NW",
+      "Address2": "",
+      "City": "Washington",
+      "State": "DC",
+      "Zip": "20015"
+     }
+    }
+   ]
+  },
+  {
+   "ID": 658821,
+   "ExternalID": "658821",
+   "OrgID": 3469,
+   "Name": "Digger",
+   "Duration": "129",
+   "ShortDescription": "The most powerful man in the world embarks on a frantic mission to prove he is humanity's savior before the disaster he's unleashed destroys everything.",
+   "ShortDescriptive1": "",
+   "ShortDescriptive2": "",
+   "ExtraHTML": "",
+   "DisplayColor": "FFFFFF",
+   "EventImage": "https://prod5.agileticketing.net/images/user/avalon_3466/digger_tmdb-1atxkripjyknwnj6lcg088sa6zi.jpg",
+   "ThumbImage": "https://prod5.agileticketing.net/images/user/avalon_3466/digger_tmdb-1atxkripjyknwnj6lcg088sa6zi_thumb.jpg",
+   "InfoLink": "https://prod5.agileticketing.net/websales/pages/info.aspx?evtinfo=658821~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+   "CustomProperties": [
+    {
+     "Name": "Release Year",
+     "Group": "Film Info",
+     "Sequence": 1,
+     "Hidden": false,
+     "Value": "2026",
+     "CustomPropertyID": 1225
+    },
+    {
+     "Name": "Rating",
+     "Group": "Film Info",
+     "Sequence": 2,
+     "Hidden": false,
+     "Value": "R",
+     "CustomPropertyID": 1226
+    },
+    {
+     "Name": "Genre",
+     "Group": "Film Info",
+     "Sequence": 3,
+     "Hidden": false,
+     "Value": "Drama",
+     "CustomPropertyID": 1227
+    },
+    {
+     "Name": "Genre",
+     "Group": "Film Info",
+     "Sequence": 4,
+     "Hidden": false,
+     "Value": "Comedy",
+     "CustomPropertyID": 1227
+    },
+    {
+     "Name": "Production Country",
+     "Group": "Film Info",
+     "Sequence": 5,
+     "Hidden": false,
+     "Value": "USA",
+     "CustomPropertyID": 1228
+    },
+    {
+     "Name": "Director",
+     "Group": "Cast/Crew Info",
+     "Sequence": 6,
+     "Hidden": false,
+     "Value": "Alejandro G. I\u00f1\u00e1rritu",
+     "CustomPropertyID": 1232
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 7,
+     "Hidden": false,
+     "Value": "Tom Cruise",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 8,
+     "Hidden": false,
+     "Value": "Riz Ahmed",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 9,
+     "Hidden": false,
+     "Value": "John Goodman",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 10,
+     "Hidden": false,
+     "Value": "Sandra H\u00fcller",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Cast",
+     "Group": "Cast/Crew Info",
+     "Sequence": 11,
+     "Hidden": false,
+     "Value": "Michael Stuhlbarg",
+     "CustomPropertyID": 1233
+    },
+    {
+     "Name": "Website",
+     "Group": "Social Media",
+     "Sequence": 12,
+     "Hidden": false,
+     "Value": "https://www.diggermovie.com",
+     "CustomPropertyID": 1238
+    }
+   ],
+   "CurrentShowings": [
+    {
+     "ID": 658849,
+     "DateTBD": false,
+     "StartDate": "2026-10-08T10:45:00",
+     "EndDate": "2026-10-08T12:54:00",
+     "Duration": "129",
+     "ShortDescriptive": "",
+     "ShortDescription": "The most powerful man in the world embarks on a frantic mission to prove he is humanity's savior before the disaster he's unleashed destroys everything.",
+     "SalesMessage": "",
+     "SalesState": "AfterEvent",
+     "LegacyPurchaseLink": "https://prod5.agileticketing.net/websales/pages/ticketsearchcriteria.aspx?evtinfo=658849~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+     "ContentDelivery": "InPerson",
+     "PurchasePrompt": "",
+     "MoreInfoPrompt": "",
+     "CustomProperties": [
+      {
+       "Name": "Accessibility",
+       "Group": "Film Info",
+       "Sequence": 13,
+       "Hidden": false,
+       "Value": "Open Caption",
+       "CustomPropertyID": 3112
+      }
+     ],
+     "Venue": {
+      "VenueID": 1055,
+      "Name": "Avalon 2",
+      "Short": "AVALON2",
+      "Address1": "5612 Connecticut Ave NW",
+      "Address2": "",
+      "City": "Washington",
+      "State": "DC",
+      "Zip": "20015"
+     }
+    },
+    {
+     "ID": 658850,
+     "DateTBD": false,
+     "StartDate": "2026-10-08T13:35:00",
+     "EndDate": "2026-10-08T15:44:00",
+     "Duration": "129",
+     "ShortDescriptive": "",
+     "ShortDescription": "The most powerful man in the world embarks on a frantic mission to prove he is humanity's savior before the disaster he's unleashed destroys everything.",
+     "SalesMessage": "",
+     "SalesState": "AfterEvent",
+     "LegacyPurchaseLink": "https://prod5.agileticketing.net/websales/pages/ticketsearchcriteria.aspx?evtinfo=658850~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+     "ContentDelivery": "InPerson",
+     "PurchasePrompt": "",
+     "MoreInfoPrompt": "",
+     "CustomProperties": [],
+     "Venue": {
+      "VenueID": 1054,
+      "Name": "Avalon 1",
+      "Short": "AVALON1",
+      "Address1": "5612 Connecticut Ave NW",
+      "Address2": "",
+      "City": "Washington",
+      "State": "DC",
+      "Zip": "20015"
+     }
+    },
+    {
+     "ID": 658851,
+     "DateTBD": false,
+     "StartDate": "2026-10-08T16:30:00",
+     "EndDate": "2026-10-08T18:39:00",
+     "Duration": "129",
+     "ShortDescriptive": "",
+     "ShortDescription": "The most powerful man in the world embarks on a frantic mission to prove he is humanity's savior before the disaster he's unleashed destroys everything.",
+     "SalesMessage": "",
+     "SalesState": "AfterEvent",
+     "LegacyPurchaseLink": "https://prod5.agileticketing.net/websales/pages/ticketsearchcriteria.aspx?evtinfo=658851~6c8c0697-5bfe-46a4-9ff7-3b01a44d6e6f&",
+     "ContentDelivery": "InPerson",
+     "PurchasePrompt": "",
+     "MoreInfoPrompt": "",
+     "CustomProperties": [],
+     "Venue": {
+      "VenueID": 1054,
+      "Name": "Avalon 1",
+      "Short": "AVALON1",
+      "Address1": "5612 Connecticut Ave NW",
+      "Address2": "",
+      "City": "Washington",
+      "State": "DC",
+      "Zip": "20015"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,1 +1,77 @@
-# dc-movie-digest
+# DC Movie Digest
+
+Repertory, art-house and museum film showtimes around Washington, DC, pulled daily from each theater's own listings and shown in one weekly view, browsable by theater and by area. Modeled on Los Angeles's [Revival Houses](https://www.revivalhouses.com/) and built from the same bones as [dc-events-digest](https://github.com/dllpoliticalintegrity/dc-events-digest).
+
+## Architecture
+
+Two halves separated by Supabase:
+
+- **Ingestion**: Python scrapers in GitHub Actions (daily cron) → write to `staging_screenings` → SQL `promote_pending_screenings()` garbage-filters into `public.screenings` → `prune_stale_screenings()` drops future showtimes a full re-listing no longer contains (cancellations, reschedules). An optional TMDB step fills year / director / poster for films a theater lists bare.
+- **Frontend**: Vite + React + TS + Tailwind SPA, served as static assets by a Cloudflare Worker, reads `public.screenings` via supabase-js. Theaters and areas are not in the database: they live in `scripts/theaters.yaml` and `scripts/areas.yaml`, which both the scrapers and the frontend read.
+
+See [`docs/2026-10-08-dc-movie-digest-design.md`](docs/2026-10-08-dc-movie-digest-design.md) for the full design.
+
+## Theaters covered
+
+| Theater | Area | Source |
+|---|---|---|
+| AFI Silver Theatre | Silver Spring | month calendar fragment (admin-ajax) + film detail pages |
+| Suns Cinema | Mount Pleasant | Filmbot `/wp-json/nj/v1/showtime/listings` |
+| The Avalon Theatre | Chevy Chase DC | Agile Ticketing JSON feed |
+| Miracle Theatre | Barracks Row | Veezi sessions page (JSON-LD) |
+| Greenbelt Cinema | Greenbelt, MD | sitemap → prerendered film pages (JSON-LD + showtimes) |
+| Alamo Drafthouse DC, Crystal City | Bryant St NE, Arlington | `drafthouse.com/s/mother/v2/schedule/market/dc-metro-area` |
+| Library of Congress (Packard Campus, Capitol Hill) | Culpeper, Capitol Hill | `loc.gov/events/?fo=json` |
+| Freer Gallery (National Museum of Asian Art) | National Mall | Smithsonian Trumba calendar feed |
+| National Gallery of Art | National Mall | calendar HTML (films filter) |
+| Landmark Atlantic Plumbing, Bethesda Row | Shaw, Bethesda | Landmark showtimes API + static movie/series queries |
+
+Known gaps, all documented in `theaters.yaml` notes: the Hirshhorn's site blocks automated fetches and its film program is not in the Smithsonian feed; Landmark's E Street Cinema has disappeared from Landmark's own data; nga.gov sits behind a Cloudflare challenge that may block GitHub's runners (the scraper logs a warning and stages nothing when that happens).
+
+## Local development
+
+### Frontend
+
+```bash
+bun install
+cp .env.example .env  # fill in Supabase URL + anon key
+bun run dev           # http://localhost:5173
+bun run test          # unit tests (Vitest)
+bun run lint
+bun run build         # production build → dist/
+```
+
+### Ingestion
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -e ".[dev]"
+pytest tests/ -v
+python -m scripts.data_import.suns.run --dry-run            # fetch + parse, write nothing
+python -m scripts.data_import.afisilver.run --dry-run --limit 10
+python -m scripts.enrich.tmdb --dry-run                     # needs TMDB_API_KEY
+```
+
+Dry runs need no Supabase credentials. Real runs need `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.
+
+### Adding a theater
+
+1. Add the venue to `scripts/theaters.yaml` (slug, address, area, website). If an existing scraper covers it (another Alamo, another Landmark, a museum in the Smithsonian feed), map it there and you are done.
+2. Otherwise create `scripts/data_import/<key>/run.py` with a `SourceBase` subclass: `fetch()` returns raw rows, `extract()` turns each into a payload with `title`, `start_at` (ISO 8601 with offset), `theater` (the slug) and whatever else the listing offers (`film_year`, `director`, `runtime_min`, `format`, `series`, `url`, `cost_text`). Set `lists_full_schedule = True` when every run sees the theater's whole upcoming schedule so vanished showtimes get pruned.
+3. Add an entry to `scripts/sources.yaml` and the key to the `matrix.source` list in `.github/workflows/ingest.yml`.
+4. Save a trimmed real response under `tests/fixtures/<key>/` and write a parser test (see `tests/data_import/`).
+
+## Deploy
+
+- **Database**: create a Supabase project and apply `supabase/migrations/` in order (SQL editor or `supabase db push`).
+- **Frontend**: Cloudflare Worker `dc-movie-digest` (static assets, SPA fallback; config in `wrangler.jsonc`). `.github/workflows/deploy.yml` builds and deploys on every push to `main`. Required repo secrets: `CLOUDFLARE_API_TOKEN` (Account API token with the *Edit Cloudflare Workers* template), `CLOUDFLARE_ACCOUNT_ID`, plus `SUPABASE_URL` and `SUPABASE_ANON_KEY` (inlined into the bundle as `VITE_*`). To deploy by hand: `wrangler login` then `bun run deploy`. Add a custom domain under `routes` in `wrangler.jsonc` once a zone exists in the deploy account.
+- **Ingestion**: `.github/workflows/ingest.yml` runs daily at 09:00 UTC. Required repo secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; optional `TMDB_API_KEY` for enrichment. Run it by hand with `workflow_dispatch` (`source=suns`, `dry_run=true`) to check the pipeline before the first cron. If GitHub disables the schedule after inactivity, re-enable it under Actions → ingest.
+
+## Attribution
+
+Showtimes belong to the theaters. Posters and film details may come from [TMDB](https://www.themoviedb.org/); this project uses the TMDB API but is not endorsed or certified by TMDB.
+
+## License
+
+Not yet licensed. Add a `LICENSE` file before making the repo public.

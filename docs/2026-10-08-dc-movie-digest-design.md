@@ -1,0 +1,80 @@
+# DC Movie Digest — Design
+
+**Date:** 2026-10-08
+**Project:** `dc-movie-digest` — repertory / art-house / museum film showtimes around Washington, DC.
+**Model:** [Revival Houses](https://www.revivalhouses.com/) (Los Angeles). **Skeleton:** `dc-events-digest`.
+
+## 1. Goal
+
+A public, browse-only site answering "what old, rare or special films are showing around DC this week, and where?" One week per page, every showtime grouped by film, with the theater, format (35mm / 70mm / DCP) and series visible at a glance. Theater pages, area pages, and a remembered "my theaters" filter. No sign-in, no accounts, no ticketing.
+
+## 2. What Revival Houses does, and what we keep
+
+Revival Houses is a static site regenerated daily: home lists upcoming screenings grouped by date; a theater filter (remembered in localStorage) hides venues; a calendar jumps to a date; a "condensed view" collapses a film's multiple showtimes into one card; `/theaters/<slug>` and `/areas/<slug>` show the same listings filtered to one venue or one part of town; a status line reads "N total films across M theaters | K added today". Format, series and anniversaries are prose notes on each screening; posters come from TMDB.
+
+Kept: day grouping, film-level grouping with per-showtime chips (their "condensed view" is our default, with a flat "by time" toggle), remembered theater filter, date jump, theater and area pages, status line, TMDB attribution.
+Changed: format and series are structured columns; every week has a URL (`/week/2026-10-12`) instead of hash anchors; data comes from each DC theater's own site, never from Revival Houses.
+
+## 3. Data model
+
+```sql
+screenings (
+  id uuid, title text, film_year int, director text, runtime_min int,
+  format text check in ('35mm','70mm','16mm','dcp','digital','video'),
+  series text, description text, poster_url text, tmdb_id int,
+  start_at timestamptz, end_at timestamptz,
+  theater text,              -- scripts/theaters.yaml slug
+  url text, cost_text text,
+  source text, source_external_id text, unique (source, source_external_id)
+)
+staging_screenings (source, external_id, raw_payload jsonb, status, reject_reason, promoted_event_id)
+ingestion_state (source, last_run_at, last_cursor, last_status, last_error)
+```
+
+There is no `films` or `theaters` table. A film is `(title, film_year)` grouped client-side; theaters and areas are yaml read by both halves. `tmdb_id = 0` marks "looked up, no match" so enrichment does not retry.
+
+### Garbage filter: `promote_pending_screenings(p_source)`
+
+| reject_reason | rule |
+|---|---|
+| `missing_required` | no title, start_at or theater |
+| `past_date` | start more than a day ago |
+| `bad_datetime` | start more than a year out |
+| `bad_format` | format outside the allowed list |
+| `duplicate` | another *source* already lists a similar title at the same theater within 15 minutes |
+
+Survivors upsert on `(source, source_external_id)`; `film_year`, `director`, `runtime_min`, `poster_url`, `tmdb_id` use `coalesce(new, old)` so enrichment is not clobbered by the next scrape.
+
+### Pruning: `prune_stale_screenings(p_source, p_seen_ids[])`
+
+Called by sources with `lists_full_schedule = True` after a complete, un-truncated run: future rows of that source whose external id was not seen are deleted. An empty fetch never prunes.
+
+## 4. Sources
+
+| key | theaters | how |
+|---|---|---|
+| `afisilver` | AFI Silver | `POST admin-ajax.php action=getCalender` per month → `td.date_cell > div.single_movie > p.movie_shows > a`; Vista attribute icons give format (THIRTYFIVE) and flags (FREE, GUEST…); detail page credit line gives director / year / runtime |
+| `suns` | Suns Cinema | `/wp-json/nj/v1/showtime/listings` (+ `/nj/v1/show/<id>` for director, page link) |
+| `avalon` | Avalon | Agile `feed.ashx?…&showslist=true&format=json`; CustomProperties for Release Year / Director; content-type checked because Agile's bot check answers 200 HTML |
+| `miracle` | Miracle Theatre | Veezi `/sessions/?siteToken=…` JSON-LD events (HTML fallback) |
+| `greenbelt` | Greenbelt Cinema | `sitemap.xml` → `/movie/<slug>/` prerendered pages: JSON-LD Movie + `<h2><a href=…/checkout/showing/…>` showtimes (no year → next occurrence) |
+| `alamo` | Alamo DC, Crystal City | `/s/mother/v2/schedule/market/dc-metro-area` sessions ⋈ presentations; `superTitle` = series; per-presentation endpoint for runtime / release year |
+| `loc` | Packard Campus, Library of Congress | `loc.gov/events/?fa=subject:film+and+video+screenings&fo=json`; "(1947)" in title, "Directed by X. Color, 100 min." in description |
+| `smithsonian` | Freer (Hirshhorn mapped, currently empty) | `trumba.com/calendars/smithsonian-events.json?search=film`; Venue / Categories custom fields |
+| `nga` | National Gallery | `/calendar?type[103026]=103026` cards; blocked by Cloudflare from some networks → warning, no rows |
+| `landmark` | Atlantic Plumbing, Bethesda Row | `/api/gatsby-source-boxofficeapi/schedule?theaters={"id":"X0WLT"…}`; titles from the build's `page-data/sq/d/3836549025.json`, series from `…/3362424247.json` |
+
+Every source is fixture-tested against a trimmed real response saved on 2026-10-08. Scrapers never call an LLM.
+
+## 5. Frontend
+
+Routes: `/` and `/week/:isoDate` (listings), `/theaters`, `/theaters/:slug`, `/areas`, `/areas/:slug`, `/screening/:id`, `/about`.
+
+Filter state is the query string: `?theaters=a,b` (absent = all, or the remembered localStorage choice; empty = explicitly all), `?formats=35mm,70mm`, `?view=list`. Weeks run Monday–Sunday in the viewer's local time; a 10pm show stays on its evening. Showtimes that started over an hour ago are dimmed.
+
+Look: a dark auditorium with amber marquee accents (`screen #141210`, `cream #f3ecd8`, `marquee #f2b134`, `reel #d7263d` for film-gauge badges), Limelight for the masthead, Georgia for titles, JetBrains Mono for times and metadata.
+
+## 6. Testing
+
+- Python: pure-function tests for title/format/runtime/director parsing; one parser test per source against its fixture; runner tests with Supabase stubbed; TMDB enrichment with mocked HTTP. DB-side behaviour of the SQL functions is exercised by the first real ingest run (see README).
+- Frontend: Vitest + Testing Library for grouping, filter state round-trips, the week section, the listings page navigation, the filter panel and the detail modal.

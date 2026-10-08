@@ -1,0 +1,248 @@
+{
+ "X0WLT": {
+  "schedule": {
+   "47101": {
+    "2026-10-09": [
+     {
+      "id": "47101-2026-10-09 22:00:00-Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired",
+      "startsAt": "2026-10-09T22:00:00",
+      "tags": [
+       "Auditorium.Comfort.LuxurySeats",
+       "Auditorium.Comfort.ReservedSeating",
+       "Auditorium.Experience.LuxurySeats",
+       "Format.Projection.Digital",
+       "Screen.Accessibility.HearingImpaired"
+      ],
+      "isExpired": false,
+      "data": {
+       "ticketing": [
+        {
+         "urls": [
+          "https://booking.landmarktheatres.com/launch/ticketing/47848f25-e055-5a73-9349-1382f96503eb"
+         ],
+         "type": "DESKTOP",
+         "provider": "default"
+        },
+        {
+         "urls": [
+          "https://relay.mvtx.us/ticketing/dbz?code_theater=X0WLT&gid_entity=movie.movie._.47101&tags=Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired&perfd=20261009&perft=22:00&code=2D; ORG; 5.1; HI; PLS; Reserved Seating"
+         ],
+         "type": "DESKTOP",
+         "provider": "relay"
+        }
+       ]
+      },
+      "occupancy": {
+       "rate": 9
+      },
+      "screen": {
+       "name": "2"
+      },
+      "nextShowtimes": []
+     }
+    ]
+   },
+   "327174": {
+    "2026-10-08": [
+     {
+      "id": "327174-2026-10-08 16:20:00-Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption",
+      "startsAt": "2026-10-08T16:20:00",
+      "tags": [
+       "Auditorium.Comfort.LuxurySeats",
+       "Auditorium.Comfort.ReservedSeating",
+       "Auditorium.Experience.LuxurySeats",
+       "Format.Projection.Digital",
+       "Screen.Accessibility.HearingImpaired",
+       "Showtime.Accessibility.AudioDescription",
+       "Showtime.Accessibility.ClosedCaption"
+      ],
+      "isExpired": false,
+      "data": {
+       "ticketing": [
+        {
+         "urls": [
+          "https://booking.landmarktheatres.com/launch/ticketing/8bd7c931-1339-5722-8583-b895bfa15c2d"
+         ],
+         "type": "DESKTOP",
+         "provider": "default"
+        },
+        {
+         "urls": [
+          "https://relay.mvtx.us/ticketing/dbz?code_theater=X0WLT&gid_entity=movie.movie._.327174&tags=Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption&perfd=20261008&perft=16:20&code=2D; ORG; 5.1; CC; DVS; HI; PLS; Reserved Seating"
+         ],
+         "type": "DESKTOP",
+         "provider": "relay"
+        }
+       ]
+      },
+      "occupancy": {
+       "rate": 5
+      },
+      "screen": {
+       "name": "2"
+      },
+      "nextShowtimes": []
+     },
+     {
+      "id": "327174-2026-10-08 19:20:00-Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption",
+      "startsAt": "2026-10-08T19:20:00",
+      "tags": [
+       "Auditorium.Comfort.LuxurySeats",
+       "Auditorium.Comfort.ReservedSeating",
+       "Auditorium.Experience.LuxurySeats",
+       "Format.Projection.Digital",
+       "Screen.Accessibility.HearingImpaired",
+       "Showtime.Accessibility.AudioDescription",
+       "Showtime.Accessibility.ClosedCaption"
+      ],
+      "isExpired": false,
+      "data": {
+       "ticketing": [
+        {
+         "urls": [
+          "https://booking.landmarktheatres.com/launch/ticketing/668e980a-edfe-5f92-bf74-1655d6bdc781"
+         ],
+         "type": "DESKTOP",
+         "provider": "default"
+        },
+        {
+         "urls": [
+          "https://relay.mvtx.us/ticketing/dbz?code_theater=X0WLT&gid_entity=movie.movie._.327174&tags=Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption&perfd=20261008&perft=19:20&code=2D; ORG; 5.1; CC; DVS; HI; PLS; Reserved Seating"
+         ],
+         "type": "DESKTOP",
+         "provider": "relay"
+        }
+       ]
+      },
+      "occupancy": {
+       "rate": 43
+      },
+      "screen": {
+       "name": "2"
+      },
+      "nextShowtimes": []
+     }
+    ],
+    "2026-10-09": [
+     {
+      "id": "327174-2026-10-09 13:10:00-Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption",
+      "startsAt": "2026-10-09T13:10:00",
+      "tags": [
+       "Auditorium.Comfort.LuxurySeats",
+       "Auditorium.Comfort.ReservedSeating",
+       "Auditorium.Experience.LuxurySeats",
+       "Format.Projection.Digital",
+       "Screen.Accessibility.HearingImpaired",
+       "Showtime.Accessibility.AudioDescription",
+       "Showtime.Accessibility.ClosedCaption"
+      ],
+      "isExpired": false,
+      "data": {
+       "ticketing": [
+        {
+         "urls": [
+          "https://booking.landmarktheatres.com/launch/ticketing/0a19defd-593c-55e4-81c2-2c9c83b7cfb4"
+         ],
+         "type": "DESKTOP",
+         "provider": "default"
+        },
+        {
+         "urls": [
+          "https://relay.mvtx.us/ticketing/dbz?code_theater=X0WLT&gid_entity=movie.movie._.327174&tags=Showtime.Accessibility.ClosedCaption,Showtime.Accessibility.AudioDescription,Screen.Accessibility.HearingImpaired,Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Format.Projection.Digital&perfd=20261009&perft=13:10&code=2D; ORG; 5.1; CC; DVS; HI; PLS; Reserved Seating"
+         ],
+         "type": "DESKTOP",
+         "provider": "relay"
+        }
+       ]
+      },
+      "occupancy": {
+       "rate": 2
+      },
+      "screen": {
+       "name": "2"
+      },
+      "nextShowtimes": []
+     },
+     {
+      "id": "327174-2026-10-09 16:00:00-Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption",
+      "startsAt": "2026-10-09T16:00:00",
+      "tags": [
+       "Auditorium.Comfort.LuxurySeats",
+       "Auditorium.Comfort.ReservedSeating",
+       "Auditorium.Experience.LuxurySeats",
+       "Format.Projection.Digital",
+       "Screen.Accessibility.HearingImpaired",
+       "Showtime.Accessibility.AudioDescription",
+       "Showtime.Accessibility.ClosedCaption"
+      ],
+      "isExpired": false,
+      "data": {
+       "ticketing": [
+        {
+         "urls": [
+          "https://booking.landmarktheatres.com/launch/ticketing/71282390-deaf-509a-8724-3b83978c7ec3"
+         ],
+         "type": "DESKTOP",
+         "provider": "default"
+        },
+        {
+         "urls": [
+          "https://relay.mvtx.us/ticketing/dbz?code_theater=X0WLT&gid_entity=movie.movie._.327174&tags=Showtime.Accessibility.ClosedCaption,Showtime.Accessibility.AudioDescription,Screen.Accessibility.HearingImpaired,Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Format.Projection.Digital&perfd=20261009&perft=16:00&code=2D; ORG; 5.1; CC; DVS; HI; PLS; Reserved Seating"
+         ],
+         "type": "DESKTOP",
+         "provider": "relay"
+        }
+       ]
+      },
+      "occupancy": {
+       "rate": 5
+      },
+      "screen": {
+       "name": "2"
+      },
+      "nextShowtimes": []
+     },
+     {
+      "id": "327174-2026-10-09 18:45:00-Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption",
+      "startsAt": "2026-10-09T18:45:00",
+      "tags": [
+       "Auditorium.Comfort.LuxurySeats",
+       "Auditorium.Comfort.ReservedSeating",
+       "Auditorium.Experience.LuxurySeats",
+       "Format.Projection.Digital",
+       "Screen.Accessibility.HearingImpaired",
+       "Showtime.Accessibility.AudioDescription",
+       "Showtime.Accessibility.ClosedCaption"
+      ],
+      "isExpired": false,
+      "data": {
+       "ticketing": [
+        {
+         "urls": [
+          "https://booking.landmarktheatres.com/launch/ticketing/33262cd4-09a1-514d-b884-99cd0b5fcead"
+         ],
+         "type": "DESKTOP",
+         "provider": "default"
+        },
+        {
+         "urls": [
+          "https://relay.mvtx.us/ticketing/dbz?code_theater=X0WLT&gid_entity=movie.movie._.327174&tags=Auditorium.Comfort.LuxurySeats,Auditorium.Comfort.ReservedSeating,Auditorium.Experience.LuxurySeats,Format.Projection.Digital,Screen.Accessibility.HearingImpaired,Showtime.Accessibility.AudioDescription,Showtime.Accessibility.ClosedCaption&perfd=20261009&perft=18:45&code=2D; ORG; 5.1; CC; DVS; HI; PLS; Reserved Seating"
+         ],
+         "type": "DESKTOP",
+         "provider": "relay"
+        }
+       ]
+      },
+      "occupancy": {
+       "rate": 34
+      },
+      "screen": {
+       "name": "2"
+      },
+      "nextShowtimes": []
+     }
+    ]
+   }
+  }
+ }
+}

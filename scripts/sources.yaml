@@ -1,0 +1,72 @@
+# Showtime sources. One scraper may list several theaters (see theaters.yaml,
+# whose `source` field points back here). `schedule` is documentation: the
+# ingest workflow runs every source once a day.
+- key: afisilver
+  name: "AFI Silver Theatre (silver.afi.com calendar)"
+  url: "https://silver.afi.com/calendar/"
+  schedule: "0 9 * * *"
+  module: "scripts.data_import.afisilver.run:AFISilverSource"
+  enabled: true
+
+- key: suns
+  name: "Suns Cinema (showtime listings API)"
+  url: "https://sunscinema.com/"
+  schedule: "5 9 * * *"
+  module: "scripts.data_import.suns.run:SunsSource"
+  enabled: true
+
+- key: avalon
+  name: "The Avalon Theatre (Agile Ticketing feed)"
+  url: "https://www.theavalon.org/films/"
+  schedule: "10 9 * * *"
+  module: "scripts.data_import.avalon.run:AvalonSource"
+  enabled: true
+
+- key: miracle
+  name: "Miracle Theatre (Veezi showtimes)"
+  url: "https://themiracletheatre.com/"
+  schedule: "15 9 * * *"
+  module: "scripts.data_import.miracle.run:MiracleSource"
+  enabled: true
+
+- key: greenbelt
+  name: "Greenbelt Cinema (film pages)"
+  url: "https://www.greenbeltcinema.org/"
+  schedule: "20 9 * * *"
+  module: "scripts.data_import.greenbelt.run:GreenbeltSource"
+  enabled: true
+
+- key: alamo
+  name: "Alamo Drafthouse DC market (schedule API)"
+  url: "https://drafthouse.com/dc"
+  schedule: "25 9 * * *"
+  module: "scripts.data_import.alamo.run:AlamoSource"
+  enabled: true
+
+- key: loc
+  name: "Library of Congress events (loc.gov JSON)"
+  url: "https://www.loc.gov/events/?fa=subject:film+and+video+screenings"
+  schedule: "30 9 * * *"
+  module: "scripts.data_import.loc.run:LOCSource"
+  enabled: true
+
+- key: smithsonian
+  name: "Smithsonian events calendar (Trumba feed)"
+  url: "https://www.si.edu/events"
+  schedule: "35 9 * * *"
+  module: "scripts.data_import.smithsonian.run:SmithsonianSource"
+  enabled: true
+
+- key: nga
+  name: "National Gallery of Art calendar (films)"
+  url: "https://www.nga.gov/calendar"
+  schedule: "40 9 * * *"
+  module: "scripts.data_import.nga.run:NGASource"
+  enabled: true
+
+- key: landmark
+  name: "Landmark Theatres (showtimes API)"
+  url: "https://www.landmarktheatres.com/"
+  schedule: "45 9 * * *"
+  module: "scripts.data_import.landmark.run:LandmarkSource"
+  enabled: true

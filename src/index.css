@@ -1,0 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Limelight&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { background: #141210; color: #f3ecd8; font-family: Georgia, serif; }
+::selection { background: #f2b134; color: #141210; }

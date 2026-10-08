@@ -1,0 +1,28 @@
+import { useParams, Link } from 'react-router-dom'
+import { Page } from '@/components/layout/Page'
+import { EmptyState } from '@/components/layout/EmptyState'
+import { areaBySlug, theatersInArea } from '@/lib/theaters'
+import { UpcomingAt } from './UpcomingAt'
+
+export function AreaPage() {
+  const { slug } = useParams()
+  const area = slug ? areaBySlug(slug) : undefined
+  if (!area) return <Page><EmptyState message="NOT FOUND" hint="No area by that name." /></Page>
+  const theaters = theatersInArea(area.slug)
+  return (
+    <Page>
+      <Link to="/areas" className="font-mono text-xs underline text-muted hover:text-marquee">← all areas</Link>
+      <h1 className="font-serif text-3xl font-bold text-cream mt-3">Movies in {area.name}</h1>
+      {area.blurb && <p className="font-serif text-base mt-2 text-cream/90">{area.blurb}</p>}
+      <ul className="font-mono text-xs mt-3 flex flex-wrap gap-x-4 gap-y-1">
+        {theaters.map(t => (
+          <li key={t.slug}><Link to={`/theaters/${t.slug}`} className="underline text-muted hover:text-marquee">{t.short_name}</Link></li>
+        ))}
+      </ul>
+      <h2 className="font-mono text-[10px] uppercase tracking-widest text-marquee border-b border-line pb-1 mt-6">Upcoming</h2>
+      {theaters.length === 0
+        ? <EmptyState message="NO THEATERS YET" hint="No covered theater in this area." />
+        : <UpcomingAt theaters={theaters.map(t => t.slug)} showTheater />}
+    </Page>
+  )
+}

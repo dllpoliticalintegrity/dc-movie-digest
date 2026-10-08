@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dc-movie-digest",
+  "compatibility_date": "2026-09-27",
+  // Static SPA: no Worker script, just the Vite build output. Unmatched paths
+  // (e.g. /week/2026-10-12, /theaters/afi-silver) fall back to index.html so
+  // React Router can handle them.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+  // Add custom domains here once a zone lives in the deploy account, e.g.
+  // "routes": [{ "pattern": "dcmoviedigest.com", "custom_domain": true }]
+}

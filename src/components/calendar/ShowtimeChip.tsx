@@ -1,0 +1,20 @@
+import type { ScreeningRow } from '@/lib/supabase-types'
+import { formatTime, isPast } from '@/lib/dates'
+import { theaterName } from '@/lib/theaters'
+import { FormatBadge } from './FormatBadge'
+
+/** One showtime: "7:00pm · AFI Silver [35mm]" — click for details. */
+export function ShowtimeChip({ s, onClick, showTheater = true }: { s: ScreeningRow; onClick: () => void; showTheater?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-baseline gap-1.5 border border-line bg-card px-2 py-1 hover:border-marquee text-left ${isPast(s.start_at) ? 'opacity-50' : ''}`}
+      data-past={isPast(s.start_at) || undefined}
+      title={s.series ?? undefined}
+    >
+      <span className="font-mono text-xs text-marquee">{formatTime(s.start_at)}</span>
+      {showTheater && <span className="font-mono text-[11px] text-cream">{theaterName(s.theater)}</span>}
+      <FormatBadge format={s.format} />
+    </button>
+  )
+}

@@ -1,0 +1,221 @@
+# Theaters covered by DC Movie Digest. The slug is what scrapers write into
+# screenings.theater and what the frontend keys on (/theaters/<slug>).
+#
+#   source   – key of the scraper in sources.yaml that lists this theater
+#   enabled  – false hides the theater from the site (no scraper yet)
+#   kind     – indoor | outdoor
+- slug: afi-silver
+  name: "AFI Silver Theatre and Cultural Center"
+  short_name: "AFI Silver"
+  address: "8633 Colesville Rd, Silver Spring, MD 20910"
+  neighborhood: "Downtown Silver Spring"
+  area: silver-spring-and-takoma
+  url: "https://silver.afi.com/"
+  kind: indoor
+  source: afisilver
+  enabled: true
+  notes: "Three screens, including the restored 1938 Silver Theatre; repertory series, festivals, 35mm and 70mm."
+
+- slug: suns-cinema
+  name: "Suns Cinema"
+  short_name: "Suns Cinema"
+  address: "3107 Mt Pleasant St NW, Washington, DC 20010"
+  neighborhood: "Mount Pleasant"
+  area: northwest-dc
+  url: "https://www.sunscinema.com/"
+  kind: indoor
+  source: suns
+  enabled: true
+  notes: "Forty-seat microcinema with a bar; cult, repertory and local programming."
+
+- slug: avalon
+  name: "The Avalon Theatre"
+  short_name: "Avalon"
+  address: "5612 Connecticut Ave NW, Washington, DC 20015"
+  neighborhood: "Chevy Chase DC"
+  area: northwest-dc
+  url: "https://www.theavalon.org/"
+  kind: indoor
+  source: avalon
+  enabled: true
+  notes: "DC's oldest operating movie house (1923), nonprofit; first-run art house plus classics and film-society series."
+
+- slug: miracle-theatre
+  name: "Miracle Theatre"
+  short_name: "Miracle"
+  address: "535 8th St SE, Washington, DC 20003"
+  neighborhood: "Barracks Row"
+  area: capitol-hill-and-northeast
+  url: "https://themiracletheatre.com/"
+  kind: indoor
+  source: miracle
+  enabled: true
+  notes: "Single-screen 1909 theater on Barracks Row; second-run, classics and family matinees."
+
+- slug: old-greenbelt
+  name: "Greenbelt Cinema (Old Greenbelt Theatre)"
+  short_name: "Greenbelt Cinema"
+  address: "129 Centerway, Greenbelt, MD 20770"
+  neighborhood: "Greenbelt"
+  area: silver-spring-and-takoma
+  url: "https://www.greenbeltcinema.org/"
+  kind: indoor
+  source: greenbelt
+  enabled: true
+  notes: "Nonprofit Art Deco house from 1938, three screens; indie, documentary and repertory programming."
+
+- slug: nga
+  name: "National Gallery of Art"
+  short_name: "National Gallery"
+  address: "4th St & Constitution Ave NW, Washington, DC 20565"
+  neighborhood: "National Mall"
+  area: downtown-and-national-mall
+  url: "https://www.nga.gov/calendar/film-programs"
+  kind: indoor
+  source: nga
+  enabled: true
+  notes: "Free film program in the East Building Auditorium: restorations, retrospectives, archival prints."
+
+- slug: e-street
+  name: "Landmark's E Street Cinema"
+  short_name: "E Street Cinema"
+  address: "555 11th St NW, Washington, DC 20004"
+  neighborhood: "Penn Quarter"
+  area: downtown-and-national-mall
+  url: "https://www.landmarktheatres.com/our-locations/x06oa-landmark-e-street-cinema/"
+  kind: indoor
+  source: landmark
+  enabled: false
+  notes: "Eight-screen art house downtown. Absent from Landmark's showtime data as of October 2026 (theater code X06OA returns no schedule); re-enable if it reappears."
+
+- slug: atlantic-plumbing
+  name: "Landmark's Atlantic Plumbing Cinema"
+  short_name: "Atlantic Plumbing"
+  address: "807 V St NW, Washington, DC 20001"
+  neighborhood: "Shaw"
+  area: northwest-dc
+  url: "https://www.landmarktheatres.com/theaters/x0wlt-landmark-atlantic-plumbing-cinema"
+  kind: indoor
+  source: landmark
+  enabled: true
+  notes: "Six-screen Landmark house in Shaw; first-run indies plus Landmark's matinee and repertory series."
+
+- slug: alamo-dc
+  name: "Alamo Drafthouse Cinema DC"
+  short_name: "Alamo DC"
+  address: "500 Rhode Island Ave NE, Washington, DC 20002"
+  neighborhood: "Bryant Street / Edgewood"
+  area: capitol-hill-and-northeast
+  url: "https://drafthouse.com/dc"
+  kind: indoor
+  source: alamo
+  enabled: true
+  notes: "Dine-in multiplex with a heavy repertory, 35mm and themed-series slate."
+
+- slug: alamo-crystal-city
+  name: "Alamo Drafthouse Cinema Crystal City"
+  short_name: "Alamo Crystal City"
+  address: "1660 Crystal Dr, Arlington, VA 22202"
+  neighborhood: "Crystal City"
+  area: northern-virginia
+  url: "https://drafthouse.com/dc/theater/crystal-city"
+  kind: indoor
+  source: alamo
+  enabled: true
+  notes: "Alamo's Arlington location; shares the DC market's repertory programming."
+
+- slug: hirshhorn
+  name: "Hirshhorn Museum and Sculpture Garden"
+  short_name: "Hirshhorn"
+  address: "Independence Ave SW & 7th St SW, Washington, DC 20560"
+  neighborhood: "National Mall"
+  area: downtown-and-national-mall
+  url: "https://hirshhorn.si.edu/events/"
+  kind: indoor
+  source: smithsonian
+  enabled: false
+  notes: "Artist films and screenings in the Ring Auditorium; free. hirshhorn.si.edu blocks automated fetches and its film program is not in the Smithsonian-wide calendar feed yet, so nothing is listed."
+
+- slug: freer
+  name: "National Museum of Asian Art (Freer Gallery)"
+  short_name: "Freer"
+  address: "1050 Independence Ave SW, Washington, DC 20560"
+  neighborhood: "National Mall"
+  area: downtown-and-national-mall
+  url: "https://asia.si.edu/whats-on/"
+  kind: indoor
+  source: smithsonian
+  enabled: true
+  notes: "Asian cinema in the Meyer Auditorium; free, often with introductions."
+
+- slug: library-of-congress
+  name: "Library of Congress"
+  short_name: "Library of Congress"
+  address: "101 Independence Ave SE, Washington, DC 20540"
+  neighborhood: "Capitol Hill"
+  area: downtown-and-national-mall
+  url: "https://www.loc.gov/events/"
+  kind: indoor
+  source: loc
+  enabled: true
+  notes: "Free screenings from the national collection in the Mary Pickford Theater and Coolidge Auditorium."
+
+- slug: packard-campus
+  name: "Library of Congress Packard Campus Theater"
+  short_name: "Packard Campus"
+  address: "19053 Mt Pony Rd, Culpeper, VA 22701"
+  neighborhood: "Culpeper"
+  area: northern-virginia
+  url: "https://www.loc.gov/programs/national-audio-visual-conservation-center/"
+  kind: indoor
+  source: loc
+  enabled: true
+  notes: "Free archival screenings, often on 35mm nitrate-era prints, an hour and a half from the District."
+
+- slug: national-archives
+  name: "National Archives (McGowan Theater)"
+  short_name: "National Archives"
+  address: "701 Constitution Ave NW, Washington, DC 20408"
+  neighborhood: "Penn Quarter"
+  area: downtown-and-national-mall
+  url: "https://www.archives.gov/calendar"
+  kind: indoor
+  source: null
+  enabled: false
+  notes: "Documentary and archival screenings; no scraper yet."
+
+- slug: bethesda-row
+  name: "Landmark's Bethesda Row Cinema"
+  short_name: "Bethesda Row"
+  address: "7235 Woodmont Ave, Bethesda, MD 20814"
+  neighborhood: "Downtown Bethesda"
+  area: bethesda-and-montgomery
+  url: "https://www.landmarktheatres.com/theaters/x06c1-landmark-bethesda-row-cinema"
+  kind: indoor
+  source: landmark
+  enabled: true
+  notes: "Landmark's Bethesda art house."
+
+- slug: arlington-drafthouse
+  name: "Arlington Cinema & Drafthouse"
+  short_name: "Arlington Drafthouse"
+  address: "2903 Columbia Pike, Arlington, VA 22204"
+  neighborhood: "Columbia Pike"
+  area: northern-virginia
+  url: "https://arlingtondrafthouse.com/"
+  kind: indoor
+  source: null
+  enabled: false
+  notes: "Second-run and cult screenings with food and drink; no scraper yet."
+
+- slug: angelika-mosaic
+  name: "Angelika Film Center & Café at Mosaic"
+  short_name: "Angelika Mosaic"
+  address: "2911 District Ave, Fairfax, VA 22031"
+  neighborhood: "Mosaic District"
+  area: northern-virginia
+  url: "https://angelikafilmcenter.com/mosaic"
+  kind: indoor
+  source: null
+  enabled: false
+  notes: "Art-house multiplex with classics series; no scraper yet."

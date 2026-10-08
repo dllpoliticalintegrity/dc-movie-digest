@@ -1,0 +1,76 @@
+{
+ "theater_id": 197,
+ "theater_name": "Suns Cinema",
+ "movies": [
+  {
+   "movie_id": 427223,
+   "movie_name": "HELLRAISER III: HELL ON EARTH",
+   "rating": "",
+   "runtime": "93",
+   "restrictions": "",
+   "release_year": "1992"
+  },
+  {
+   "movie_id": 151924,
+   "movie_name": "THE EXORCIST III",
+   "rating": "",
+   "runtime": "110",
+   "restrictions": "",
+   "release_year": "1990"
+  },
+  {
+   "movie_id": 239104,
+   "movie_name": "THE TEXAS CHAINSAW MASSACRE",
+   "rating": "",
+   "runtime": "83",
+   "restrictions": "",
+   "release_year": "1974"
+  },
+  {
+   "movie_id": 74359,
+   "movie_name": "PSYCHO",
+   "rating": "",
+   "runtime": "109",
+   "restrictions": "",
+   "release_year": "1960"
+  }
+ ],
+ "showtimes": [
+  {
+   "movie_id": 427223,
+   "qualifier": "",
+   "datetime": "20261008190000",
+   "purchase_url": "https://sunscinema.com/purchase/427323/"
+  },
+  {
+   "movie_id": 151924,
+   "qualifier": "",
+   "datetime": "20261008212000",
+   "purchase_url": "https://sunscinema.com/purchase/427324/"
+  },
+  {
+   "movie_id": 239104,
+   "qualifier": "",
+   "datetime": "20261009180000",
+   "purchase_url": "https://sunscinema.com/purchase/427325/"
+  },
+  {
+   "movie_id": 239104,
+   "qualifier": "",
+   "datetime": "20261009201500",
+   "purchase_url": "https://sunscinema.com/purchase/427327/"
+  },
+  {
+   "movie_id": 239104,
+   "qualifier": "",
+   "datetime": "20261009223000",
+   "purchase_url": "https://sunscinema.com/purchase/427328/"
+  },
+  {
+   "movie_id": 74359,
+   "qualifier": "",
+   "datetime": "20261010180000",
+   "purchase_url": "https://sunscinema.com/purchase/427329/"
+  }
+ ]
+}

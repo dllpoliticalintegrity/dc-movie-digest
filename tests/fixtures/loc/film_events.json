@@ -1,0 +1,691 @@
+{
+ "results": [
+  {
+   "access_restricted": false,
+   "aka": [
+    "http://www.loc.gov/item/event-423541/",
+    "wordpress:/events/?p=423541",
+    "http://www.loc.gov/item/event-423541/the-red-house-1947/2026-10-08/"
+   ],
+   "campaigns": [],
+   "date": "2026-10-08",
+   "dates": [
+    "[2026-10-08T23:30:00Z TO 2026-10-09T02:00:00Z]"
+   ],
+   "description": [
+    "Teenager Meg (Allene Roberts) and her friend Nath (Lon McCallister) investigate an abandoned red house hidden near her family\u2019s farm. Meg\u2019s adoptive father (Edward G. Robinson) desperately warns them away, concealing a disturbing secret connected to her past in this psychological mystery. Directed by Delmer Daves. Color, 100 min. NR. (Film)"
+   ],
+   "digitized": true,
+   "extract_timestamp": "2026-10-08T05:12:22.982Z",
+   "group": [
+    "events",
+    "wordpress-events"
+   ],
+   "hassegments": false,
+   "id": "http://www.loc.gov/item/event-423541/",
+   "image_url": [
+    "https://www.loc.gov/static/managed-content/uploads/sites/9/2025/06/Packard-headerID_vert-e1749861908847.jpg#h=460&w=350"
+   ],
+   "index": 1,
+   "item": {
+    "attendance_conditions": "none",
+    "audience": "public",
+    "building": "National Audio-Visual Conservation Center",
+    "building_address": {
+     "city": "Culpeper",
+     "state": "VA",
+     "street_address": "19053 Mount Pony Road",
+     "zipcode": "22701-7551"
+    },
+    "building_coordinates": "38.4429226,-77.9749263",
+    "building_key": "packard_theater",
+    "building_map_name": "National+Audio-Visual+Conservation+Center+Library+of+Congress",
+    "building_url": "/programs/audio-visual-conservation/about-this-program/campus-location/",
+    "campus": "Packard Campus",
+    "campus_url": "/",
+    "categories": [
+     "film and video screenings"
+    ],
+    "current": true,
+    "duration": "2:30:00",
+    "event_end": "2026-10-08T22:00:00-04:00",
+    "event_end_date": "2026-10-09T02:00:00Z",
+    "event_end_date_local": "2026-10-08T22:00:00",
+    "event_end_date_utc": "2026-10-09T02:00:00Z",
+    "event_end_time": "2026-10-09T02:00:00Z",
+    "event_end_time_local": "2026-10-08T22:00:00",
+    "event_end_time_utc": "2026-10-09T02:00:00Z",
+    "event_end_utc": "2026-10-09T02:00:00+00:00",
+    "event_id": "423541",
+    "event_rescheduled": "0",
+    "event_start": "2026-10-08T19:30:00-04:00",
+    "event_start_date": "2026-10-08T23:30:00Z",
+    "event_start_date_local": "2026-10-08T19:30:00",
+    "event_start_date_utc": "2026-10-08T23:30:00Z",
+    "event_start_time": "2026-10-08T23:30:00Z",
+    "event_start_time_local": "2026-10-08T19:30:00",
+    "event_start_time_utc": "2026-10-08T23:30:00Z",
+    "event_start_utc": "2026-10-08T23:30:00+00:00",
+    "event_status": "definite",
+    "event_to_be_recorded": true,
+    "event_updated": "0",
+    "featured_event": "0",
+    "featured_image": {
+     "attachment_id": "417243",
+     "file": "2025/06/Packard-headerID_vert-e1749861908847.jpg",
+     "height": 460,
+     "link": "/static/managed-content/uploads/sites/9/2025/06/Packard-headerID_vert-e1749861908847.jpg#h=460&w=350",
+     "width": 350
+    },
+    "lcnet": "0",
+    "livestream": "No",
+    "packard_campus": "packard_theater",
+    "profile": "events",
+    "room": "Packard Campus Theater",
+    "room_location_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+    "room_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+    "short_description": "Teenager Meg (Allene Roberts) and her friend Nath (Lon McCallister) investigate an abandoned red house hidden near her family\u2019s farm. Meg\u2019s adoptive father (Edward G. Robinson) desperately warns them away, concealing a disturbing secret connected to her past in this psychological mystery. Directed by Delmer Daves. Color, 100 min. NR. (Film)",
+    "sponsoring_division": [
+     "navcc"
+    ],
+    "sponsoring_divisions": [
+     "national audio-visual conservation center"
+    ],
+    "tag_line": "The Red House (1947) ",
+    "terms": {
+     "categories": [
+      "film and video screenings"
+     ],
+     "other": [],
+     "tags": []
+    },
+    "venue": {
+     "building": "National Audio-Visual Conservation Center",
+     "building_address": {
+      "city": "Culpeper",
+      "state": "VA",
+      "street_address": "19053 Mount Pony Road",
+      "zipcode": "22701-7551"
+     },
+     "building_coordinates": "38.4429226,-77.9749263",
+     "building_key": "packard_theater",
+     "building_map_name": "National+Audio-Visual+Conservation+Center+Library+of+Congress",
+     "building_url": "/programs/audio-visual-conservation/about-this-program/campus-location/",
+     "campus": "Packard Campus",
+     "campus_url": "/",
+     "room": "Packard Campus Theater",
+     "room_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+     "venue_building": "packard_theater",
+     "venue_campus": "packard_campus"
+    },
+    "venue_building": "packard_theater",
+    "venue_campus": "packard_campus"
+   },
+   "location": [
+    "in person",
+    "packard campus",
+    "visual conservation center",
+    "packard campus theater",
+    "national audio"
+   ],
+   "location_campus": [
+    "packard campus"
+   ],
+   "location_presence": [
+    "in person"
+   ],
+   "mime_type": [
+    "text/html"
+   ],
+   "online_format": [
+    "web page"
+   ],
+   "original_format": [
+    "event"
+   ],
+   "partof": [
+    "events at the library of congress",
+    "national audio-visual conservation center"
+   ],
+   "shelf_id": "2026-10-08|event|19:30:00|red-house-1947",
+   "subject": [
+    "film and video screenings",
+    "in-person"
+   ],
+   "subject_event_format": [
+    "in-person"
+   ],
+   "timestamp": "2026-10-08T10:37:04.311Z",
+   "title": "The Red House (1947)",
+   "type": [
+    "event"
+   ],
+   "url": "https://www.loc.gov/item/event-423541/the-red-house-1947/2026-10-08/"
+  },
+  {
+   "access_restricted": false,
+   "aka": [
+    "http://www.loc.gov/item/event-423544/",
+    "wordpress:/events/?p=423544",
+    "http://www.loc.gov/item/event-423544/the-red-shoes-1948/2026-10-09/"
+   ],
+   "campaigns": [],
+   "date": "2026-10-09",
+   "dates": [
+    "[2026-10-09T23:30:00Z TO 2026-10-10T02:00:00Z]"
+   ],
+   "description": [
+    "This exquisite and thrilling romantic drama shows ballerina Victoria Page (Moira Shearer) torn between love and devotion to dance. Celebrated for its vibrant Technicolor and dazzling ballet sequences, it has inspired generations of filmmakers, including Martin Scorsese. Directed by Michael Powell and Emeric Pressburger. Color, 135 min. NR. (Digital)"
+   ],
+   "digitized": true,
+   "extract_timestamp": "2026-10-08T05:12:22.982Z",
+   "group": [
+    "events",
+    "wordpress-events"
+   ],
+   "hassegments": false,
+   "id": "http://www.loc.gov/item/event-423544/",
+   "image_url": [
+    "https://www.loc.gov/static/managed-content/uploads/sites/9/2025/06/Packard-headerID_vert-e1749861908847.jpg#h=460&w=350"
+   ],
+   "index": 2,
+   "item": {
+    "attendance_conditions": "none",
+    "audience": "public",
+    "building": "National Audio-Visual Conservation Center",
+    "building_address": {
+     "city": "Culpeper",
+     "state": "VA",
+     "street_address": "19053 Mount Pony Road",
+     "zipcode": "22701-7551"
+    },
+    "building_coordinates": "38.4429226,-77.9749263",
+    "building_key": "packard_theater",
+    "building_map_name": "National+Audio-Visual+Conservation+Center+Library+of+Congress",
+    "building_url": "/programs/audio-visual-conservation/about-this-program/campus-location/",
+    "campus": "Packard Campus",
+    "campus_url": "/",
+    "categories": [
+     "film and video screenings"
+    ],
+    "current": true,
+    "duration": "2:30:00",
+    "event_end": "2026-10-09T22:00:00-04:00",
+    "event_end_date": "2026-10-10T02:00:00Z",
+    "event_end_date_local": "2026-10-09T22:00:00",
+    "event_end_date_utc": "2026-10-10T02:00:00Z",
+    "event_end_time": "2026-10-10T02:00:00Z",
+    "event_end_time_local": "2026-10-09T22:00:00",
+    "event_end_time_utc": "2026-10-10T02:00:00Z",
+    "event_end_utc": "2026-10-10T02:00:00+00:00",
+    "event_id": "423544",
+    "event_rescheduled": "0",
+    "event_start": "2026-10-09T19:30:00-04:00",
+    "event_start_date": "2026-10-09T23:30:00Z",
+    "event_start_date_local": "2026-10-09T19:30:00",
+    "event_start_date_utc": "2026-10-09T23:30:00Z",
+    "event_start_time": "2026-10-09T23:30:00Z",
+    "event_start_time_local": "2026-10-09T19:30:00",
+    "event_start_time_utc": "2026-10-09T23:30:00Z",
+    "event_start_utc": "2026-10-09T23:30:00+00:00",
+    "event_status": "definite",
+    "event_to_be_recorded": true,
+    "event_updated": "0",
+    "featured_event": "0",
+    "featured_image": {
+     "attachment_id": "417243",
+     "file": "2025/06/Packard-headerID_vert-e1749861908847.jpg",
+     "height": 460,
+     "link": "/static/managed-content/uploads/sites/9/2025/06/Packard-headerID_vert-e1749861908847.jpg#h=460&w=350",
+     "width": 350
+    },
+    "lcnet": "0",
+    "livestream": "No",
+    "packard_campus": "packard_theater",
+    "profile": "events",
+    "room": "Packard Campus Theater",
+    "room_location_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+    "room_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+    "short_description": "This exquisite and thrilling romantic drama shows ballerina Victoria Page (Moira Shearer) torn between love and devotion to dance. Celebrated for its vibrant Technicolor and dazzling ballet sequences, it has inspired generations of filmmakers, including Martin Scorsese. Directed by Michael Powell and Emeric Pressburger. Color, 135 min. NR. (Digital)",
+    "sponsoring_division": [
+     "navcc"
+    ],
+    "sponsoring_divisions": [
+     "national audio-visual conservation center"
+    ],
+    "tag_line": "The Red Shoes (1948) ",
+    "terms": {
+     "categories": [
+      "film and video screenings"
+     ],
+     "other": [],
+     "tags": []
+    },
+    "venue": {
+     "building": "National Audio-Visual Conservation Center",
+     "building_address": {
+      "city": "Culpeper",
+      "state": "VA",
+      "street_address": "19053 Mount Pony Road",
+      "zipcode": "22701-7551"
+     },
+     "building_coordinates": "38.4429226,-77.9749263",
+     "building_key": "packard_theater",
+     "building_map_name": "National+Audio-Visual+Conservation+Center+Library+of+Congress",
+     "building_url": "/programs/audio-visual-conservation/about-this-program/campus-location/",
+     "campus": "Packard Campus",
+     "campus_url": "/",
+     "room": "Packard Campus Theater",
+     "room_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+     "venue_building": "packard_theater",
+     "venue_campus": "packard_campus"
+    },
+    "venue_building": "packard_theater",
+    "venue_campus": "packard_campus"
+   },
+   "location": [
+    "in person",
+    "packard campus",
+    "visual conservation center",
+    "packard campus theater",
+    "national audio"
+   ],
+   "location_campus": [
+    "packard campus"
+   ],
+   "location_presence": [
+    "in person"
+   ],
+   "mime_type": [
+    "text/html"
+   ],
+   "online_format": [
+    "web page"
+   ],
+   "original_format": [
+    "event"
+   ],
+   "partof": [
+    "events at the library of congress",
+    "national audio-visual conservation center"
+   ],
+   "shelf_id": "2026-10-09|event|19:30:00|red-shoes-1948",
+   "subject": [
+    "film and video screenings",
+    "in-person"
+   ],
+   "subject_event_format": [
+    "in-person"
+   ],
+   "timestamp": "2026-10-08T10:37:04.311Z",
+   "title": "The Red Shoes (1948)",
+   "type": [
+    "event"
+   ],
+   "url": "https://www.loc.gov/item/event-423544/the-red-shoes-1948/2026-10-09/"
+  },
+  {
+   "access_restricted": false,
+   "aka": [
+    "http://www.loc.gov/item/event-423547/",
+    "wordpress:/events/?p=423547",
+    "http://www.loc.gov/item/event-423547/dracula-1931/2026-10-15/"
+   ],
+   "campaigns": [],
+   "date": "2026-10-15",
+   "dates": [
+    "[2026-10-15T23:30:00Z TO 2026-10-16T02:00:00Z]"
+   ],
+   "description": [
+    "Filmed at night on the same sets as Universal\u2019s English-language Dracula, this Spanish-language Gothic horror film follows Count Dracula (Carlos Villar\u00edas) to England, where he preys upon Eva Seward (Lupita Tovar) and faces vampire hunter Van Helsing (Eduardo Arozamena). Directed by George Melford. Black &amp; white, 104 min. Spanish with English subtitles. NR. (Digital)"
+   ],
+   "digitized": true,
+   "extract_timestamp": "2026-10-08T05:12:22.982Z",
+   "group": [
+    "events",
+    "wordpress-events"
+   ],
+   "hassegments": false,
+   "id": "http://www.loc.gov/item/event-423547/",
+   "image_url": [
+    "https://www.loc.gov/static/managed-content/uploads/sites/9/2025/06/Packard-headerID_vert-e1749861908847.jpg#h=460&w=350"
+   ],
+   "index": 3,
+   "item": {
+    "attendance_conditions": "none",
+    "audience": "public",
+    "building": "National Audio-Visual Conservation Center",
+    "building_address": {
+     "city": "Culpeper",
+     "state": "VA",
+     "street_address": "19053 Mount Pony Road",
+     "zipcode": "22701-7551"
+    },
+    "building_coordinates": "38.4429226,-77.9749263",
+    "building_key": "packard_theater",
+    "building_map_name": "National+Audio-Visual+Conservation+Center+Library+of+Congress",
+    "building_url": "/programs/audio-visual-conservation/about-this-program/campus-location/",
+    "campus": "Packard Campus",
+    "campus_url": "/",
+    "categories": [
+     "film and video screenings"
+    ],
+    "current": true,
+    "duration": "2:30:00",
+    "event_end": "2026-10-15T22:00:00-04:00",
+    "event_end_date": "2026-10-16T02:00:00Z",
+    "event_end_date_local": "2026-10-15T22:00:00",
+    "event_end_date_utc": "2026-10-16T02:00:00Z",
+    "event_end_time": "2026-10-16T02:00:00Z",
+    "event_end_time_local": "2026-10-15T22:00:00",
+    "event_end_time_utc": "2026-10-16T02:00:00Z",
+    "event_end_utc": "2026-10-16T02:00:00+00:00",
+    "event_id": "423547",
+    "event_rescheduled": "0",
+    "event_start": "2026-10-15T19:30:00-04:00",
+    "event_start_date": "2026-10-15T23:30:00Z",
+    "event_start_date_local": "2026-10-15T19:30:00",
+    "event_start_date_utc": "2026-10-15T23:30:00Z",
+    "event_start_time": "2026-10-15T23:30:00Z",
+    "event_start_time_local": "2026-10-15T19:30:00",
+    "event_start_time_utc": "2026-10-15T23:30:00Z",
+    "event_start_utc": "2026-10-15T23:30:00+00:00",
+    "event_status": "definite",
+    "event_to_be_recorded": true,
+    "event_updated": "0",
+    "featured_event": "0",
+    "featured_image": {
+     "attachment_id": "417243",
+     "file": "2025/06/Packard-headerID_vert-e1749861908847.jpg",
+     "height": 460,
+     "link": "/static/managed-content/uploads/sites/9/2025/06/Packard-headerID_vert-e1749861908847.jpg#h=460&w=350",
+     "width": 350
+    },
+    "lcnet": "0",
+    "livestream": "No",
+    "packard_campus": "packard_theater",
+    "profile": "events",
+    "room": "Packard Campus Theater",
+    "room_location_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+    "room_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+    "short_description": "Filmed at night on the same sets as Universal\u2019s English-language Dracula, this Spanish-language Gothic horror film follows Count Dracula (Carlos Villar\u00edas) to England, where he preys upon Eva Seward (Lupita Tovar) and faces vampire hunter Van Helsing (Eduardo Arozamena). Directed by George Melford. Black &amp; white, 104 min. Spanish with English subtitles. NR. (Digital)",
+    "sponsoring_division": [
+     "navcc"
+    ],
+    "sponsoring_divisions": [
+     "national audio-visual conservation center"
+    ],
+    "tag_line": "Dr\u00e1cula* (1931) ",
+    "terms": {
+     "categories": [
+      "film and video screenings"
+     ],
+     "other": [],
+     "tags": []
+    },
+    "venue": {
+     "building": "National Audio-Visual Conservation Center",
+     "building_address": {
+      "city": "Culpeper",
+      "state": "VA",
+      "street_address": "19053 Mount Pony Road",
+      "zipcode": "22701-7551"
+     },
+     "building_coordinates": "38.4429226,-77.9749263",
+     "building_key": "packard_theater",
+     "building_map_name": "National+Audio-Visual+Conservation+Center+Library+of+Congress",
+     "building_url": "/programs/audio-visual-conservation/about-this-program/campus-location/",
+     "campus": "Packard Campus",
+     "campus_url": "/",
+     "room": "Packard Campus Theater",
+     "room_url": "/programs/audio-visual-conservation/about-this-program/campus-features/",
+     "venue_building": "packard_theater",
+     "venue_campus": "packard_campus"
+    },
+    "venue_building": "packard_theater",
+    "venue_campus": "packard_campus"
+   },
+   "location": [
+    "in person",
+    "packard campus",
+    "visual conservation center",
+    "packard campus theater",
+    "national audio"
+   ],
+   "location_campus": [
+    "packard campus"
+   ],
+   "location_presence": [
+    "in person"
+   ],
+   "mime_type": [
+    "text/html"
+   ],
+   "online_format": [
+    "web page"
+   ],
+   "original_format": [
+    "event"
+   ],
+   "partof": [
+    "events at the library of congress",
+    "national audio-visual conservation center"
+   ],
+   "shelf_id": "2026-10-15|event|19:30:00|dracula-1931",
+   "subject": [
+    "film and video screenings",
+    "in-person"
+   ],
+   "subject_event_format": [
+    "in-person"
+   ],
+   "timestamp": "2026-10-08T10:37:04.311Z",
+   "title": "Dr\u00e1cula* (1931)",
+   "type": [
+    "event"
+   ],
+   "url": "https://www.loc.gov/item/event-423547/dracula-1931/2026-10-15/"
+  },
+  {
+   "access_restricted": false,
+   "aka": [
+    "http://www.loc.gov/item/event-421674/",
+    "wordpress:/events/?p=421674",
+    "http://www.loc.gov/item/event-421674/study-day-miles-davis-at-100/2026-11-07/"
+   ],
+   "campaigns": [],
+   "date": "2026-11-07",
+   "dates": [
+    "[2026-11-07T15:00:00Z TO 2026-11-07T21:30:00Z]"
+   ],
+   "description": [
+    "The Library of Congress pays tribute to the all-time giant trumpet player, composer, bandleader, painter, and cultural icon, Miles Davis. This five-part study day, featuring collection displays, panel discussions, a film and lectures, offers audiences the opportunity to discover, listen, learn and reflect on the transformative legacy of an artist who revolutionized not only music, but also art. Join us for a full day dedicated to the legacy of Miles Davis."
+   ],
+   "digitized": true,
+   "extract_timestamp": "2026-10-08T05:12:22.982Z",
+   "group": [
+    "events",
+    "wordpress-events"
+   ],
+   "hassegments": false,
+   "id": "http://www.loc.gov/item/event-421674/",
+   "image_url": [
+    "https://www.loc.gov/static/managed-content/uploads/sites/9/2026/07/EventPage-110726-Miles_Davis-credit_Bernard_Gotfryd_Library-_Congress_Prints_Photographs.jpg#h=300&w=300"
+   ],
+   "index": 12,
+   "item": {
+    "attendance_conditions": "ticket",
+    "audience": "public",
+    "building": "James Madison Building",
+    "building_address": {
+     "city": "Washington",
+     "state": "DC",
+     "street_address": "101 Independence Avenue SE",
+     "zipcode": "20540"
+    },
+    "building_coordinates": "38.8880611,-77.0046919",
+    "building_key": "madison_building",
+    "building_map_name": "James+Madison+Memorial+Building",
+    "building_url": "/visit/maps-and-floor-plans/james-madison-memorial-building/first-floor/",
+    "campus": "Main Campus",
+    "campus_url": "/",
+    "categories": [
+     "concerts and performances",
+     "courses and workshops",
+     "lectures and symposia",
+     "lectures and symposia",
+     "film and video screenings",
+     "exhibits and tours"
+    ],
+    "current": true,
+    "duration": "6:30:00",
+    "event_end": "2026-11-07T16:30:00-05:00",
+    "event_end_date": "2026-11-07T21:30:00Z",
+    "event_end_date_local": "2026-11-07T16:30:00",
+    "event_end_date_utc": "2026-11-07T21:30:00Z",
+    "event_end_time": "2026-11-07T21:30:00Z",
+    "event_end_time_local": "2026-11-07T16:30:00",
+    "event_end_time_utc": "2026-11-07T21:30:00Z",
+    "event_end_utc": "2026-11-07T21:30:00+00:00",
+    "event_id": "421674",
+    "event_rescheduled": "0",
+    "event_series": [
+     "america 250",
+     "concerts from the library of congress"
+    ],
+    "event_start": "2026-11-07T10:00:00-05:00",
+    "event_start_date": "2026-11-07T15:00:00Z",
+    "event_start_date_local": "2026-11-07T10:00:00",
+    "event_start_date_utc": "2026-11-07T15:00:00Z",
+    "event_start_time": "2026-11-07T15:00:00Z",
+    "event_start_time_local": "2026-11-07T10:00:00",
+    "event_start_time_utc": "2026-11-07T15:00:00Z",
+    "event_start_utc": "2026-11-07T15:00:00+00:00",
+    "event_status": "definite",
+    "event_to_be_recorded": true,
+    "event_updated": "0",
+    "featured_event": "0",
+    "featured_image": {
+     "attachment_id": "421856",
+     "file": "2026/07/EventPage-110726-Miles_Davis-credit_Bernard_Gotfryd_Library-_Congress_Prints_Photographs.jpg",
+     "height": 300,
+     "link": "/static/managed-content/uploads/sites/9/2026/07/EventPage-110726-Miles_Davis-credit_Bernard_Gotfryd_Library-_Congress_Prints_Photographs.jpg#h=300&w=300",
+     "width": 300
+    },
+    "floor": "6",
+    "lcnet": true,
+    "livestream": "No",
+    "madison_building": "Mumford Room (LM649)",
+    "profile": "events",
+    "registration_period": "20261107",
+    "registration_period_time": "T23:30:00Z",
+    "room": "Mumford Room (LM649)",
+    "room_location_url": "/visit/maps-and-floor-plans/special-events-spaces/mumford-room/",
+    "room_url": "/visit/maps-and-floor-plans/special-events-spaces/mumford-room/",
+    "schedule": "<p><strong>10:00-11:00 am\u00a0\u00a0<br />Davis and Evans: A Creative Partnership</strong><span><strong>\u00a0</strong><br /></span><span data-contrast=\"none\">Collection-Centered Talk</span><span>\u00a0<br /></span><span data-contrast=\"none\">Discover the remarkable partnership between Miles Davis and Gil Evans through materials from the\u00a0Library\u2019s\u00a0recent acquisition of the Gil Evans collection.\u00a0This collection,\u00a0not yet available to the public,\u00a0includes sketches\u00a0and manuscripts of famous\u00a0works including\u00a0\u201cSketches of Spain,\u201d \u201cMiles Ahead\u201d and \u201cPorgy and Bess.\u201d\u00a0Join\u00a0Tom\u00a0Barrick and Regina\u00a0Dziergas\u00a0of the\u00a0Music Division\u00a0as\u00a0they discuss the collection and the stories behind\u00a0the\u00a0Gil Evans Papers.    \u00a0</span><span>\u00a0<br /></span><span data-contrast=\"none\">Tom Barrick and Regina\u00a0Dziergas, Music Division</span><span>\u00a0<br /></span><span data-ccp-props=\"{}\">\u00a0</span></p><p><strong>11:15\u00a0am \u201312:30 pm\u00a0\u00a0<br />Miles Davis Then, Now and Later</strong><span><strong>\u00a0</strong><br /></span><span data-contrast=\"none\">Panel Discussion: Marcus J.\u00a0Moore,\u00a0Terri\u00a0Lyne\u00a0Carrigton, Willard Jenkins</span><span>\u00a0<br /></span><span data-contrast=\"none\">Reflect on Miles Davis\u2019s legacy from his own era to the present day while also imagining how future generations may preserve, interpret, and extend his cultural impact over the next one hundred years. Join a dynamic panel of jazz journalists, scholars, musicians, and artistic programmers for a wide-ranging conversation on Davis\u2019s enduring influence and its future evolution.</span><span data-ccp-props=\"{}\">\u00a0</span></p><p><span data-ccp-props=\"{}\">\u00a0</span></p><p><strong>1:30 pm\u00a0<br />\u201cMiles Davis:\u00a0Birth of the Cool\u201d\u00a0(Not Rated) (2019) (1h\u00a055m)\u00a0<br />Film Screening</strong><span><strong>\u00a0</strong><br /></span><span data-contrast=\"none\">Explore the man behind the legend in this documentary\u00a0on Miles Davis\u00a0by Stanley Nelson, featuring rare archival footage, photographs, and interviews from the Miles Davis Estate. The film traces Davis\u2019s groundbreaking six-\u00a0decade career, from his Juilliard years and landmark collaborations to his continual musical reinvention. It offers\u00a0an intimate portrait of one of the most influential figures in modern music.</span><span>\u00a0<br /></span><span data-ccp-props=\"{}\">\u00a0</span></p><p><strong>3:45 pm-4:30 pm\u00a0<br />Post-Film Discussion with\u00a0Film\u00a0Director Stanley Nelson</strong><span><strong>\u00a0</strong><br /></span><span data-contrast=\"none\">Join three-time Emmy Award\u2013winning director Stanley Nelson for an exclusive post-film discussion of his acclaimed documentary\u00a0\u201cMiles Davis: Birth of the Cool.\u201d\u00a0Nelson will reflect on the making of the film, including his unprecedented access to the Miles Davis Estate archives, which revealed never-before-seen footage, studio outtakes, and personal journals. The conversation will explore the challenges of distilling Davis\u2019s sprawling, five-decade career into a single narrative, while also confronting the complex intersections of his artistic genius and personal struggles.</span><span data-ccp-props=\"{}\">\u00a0</span></p><p><span data-ccp-props=\"{}\">\u00a0</span></p><p><span data-ccp-props=\"{}\">\u00a0</span></p><p><span data-ccp-props=\"{}\">\u00a0</span></p><p><span data-ccp-props=\"{}\">\u00a0</span></p><p><span data-ccp-props=\"{}\">\u00a0</span></p>",
+    "short_description": "The Library of Congress pays tribute to the all-time giant trumpet player, composer, bandleader, painter, and cultural icon, Miles Davis. This five-part study day, featuring collection displays, panel discussions, a film and lectures, offers audiences the opportunity to discover, listen, learn and reflect on the transformative legacy of an artist who revolutionized not only music, but also art. Join us for a full day dedicated to the legacy of Miles Davis. ",
+    "sponsoring_division": [
+     "music"
+    ],
+    "sponsoring_divisions": [
+     "music division"
+    ],
+    "tag_line": "Study Day: Miles Davis at 100 ",
+    "terms": {
+     "categories": [
+      "concerts and performances",
+      "lectures and symposia",
+      "courses and workshops",
+      "exhibits and tours",
+      "film and video screenings",
+      "lectures and symposia"
+     ],
+     "other": [
+      "conversations and interviews"
+     ],
+     "tags": []
+    },
+    "ticket_link": "https://www.etix.com/ticket/p/43088589",
+    "ticket_options": "tickets_required",
+    "tour_or_exhibit": "exhibit",
+    "venue": {
+     "building": "James Madison Building",
+     "building_address": {
+      "city": "Washington",
+      "state": "DC",
+      "street_address": "101 Independence Avenue SE",
+      "zipcode": "20540"
+     },
+     "building_coordinates": "38.8880611,-77.0046919",
+     "building_key": "madison_building",
+     "building_map_name": "James+Madison+Memorial+Building",
+     "building_url": "/visit/maps-and-floor-plans/james-madison-memorial-building/first-floor/",
+     "campus": "Main Campus",
+     "campus_url": "/",
+     "floor": "6",
+     "room": "Mumford Room (LM649)",
+     "room_url": "/visit/maps-and-floor-plans/special-events-spaces/mumford-room/",
+     "venue_building": "Madison",
+     "venue_campus": "main_campus"
+    },
+    "venue_building": "Madison",
+    "venue_campus": "main_campus"
+   },
+   "location": [
+    "james madison building",
+    "in person",
+    "lm649",
+    "mumford room",
+    "main campus"
+   ],
+   "location_campus": [
+    "main campus"
+   ],
+   "location_presence": [
+    "in person"
+   ],
+   "mime_type": [
+    "text/html",
+    "image/jpg"
+   ],
+   "online_format": [
+    "web page",
+    "image"
+   ],
+   "original_format": [
+    "event"
+   ],
+   "partof": [
+    "music division",
+    "concerts from the library of congress",
+    "events at the library of congress",
+    "america 250"
+   ],
+   "shelf_id": "2026-11-07|event|10:00:00|study-day-miles-davis-at-100",
+   "subject": [
+    "film and video screenings",
+    "concerts and performances",
+    "in-person",
+    "exhibits and tours",
+    "exhibit",
+    "courses and workshops",
+    "lectures and symposia"
+   ],
+   "subject_event_format": [
+    "in-person"
+   ],
+   "timestamp": "2026-10-08T07:08:58.833Z",
+   "title": "Study Day: Miles Davis at 100",
+   "type": [
+    "event"
+   ],
+   "url": "https://www.loc.gov/item/event-421674/study-day-miles-davis-at-100/2026-11-07/"
+  }
+ ],
+ "pagination": {
+  "of": 15,
+  "next": null,
+  "last": null,
+  "current": 1
+ }
+}

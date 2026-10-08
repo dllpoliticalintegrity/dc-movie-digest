@@ -1,0 +1,47 @@
+# env
+.env
+.env.local
+.env.*.local
+
+# data dumps
+*.csv
+
+# logs
+logs/
+
+# build output
+dist/
+build/
+
+# brainstorm working dir
+.superpowers/
+
+# supabase CLI cache
+supabase/.temp/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# cloudflare
+.wrangler/
+.dev.vars*
+
+# node / bun
+node_modules/
+.bun/
+# we use bun, not npm — keep package-lock out of the tree
+package-lock.json
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# playwright artifacts
+test-results/
+playwright-report/
+.playwright/

@@ -1,0 +1,228 @@
+{
+ "data": {
+  "allEvent": {
+   "nodes": [
+    {
+     "title": "Marquee Matinees - Monster Madness",
+     "type": "Film Series",
+     "path": "/events/80566-marquee-matinees-monster-madness",
+     "theaters": [
+      {
+       "id": "G019L"
+      },
+      {
+       "id": "G01CH"
+      },
+      {
+       "id": "G01SI"
+      },
+      {
+       "id": "X00U8"
+      },
+      {
+       "id": "X019B"
+      },
+      {
+       "id": "X01QW"
+      },
+      {
+       "id": "X06C1"
+      },
+      {
+       "id": "X07M6"
+      },
+      {
+       "id": "X081D"
+      },
+      {
+       "id": "X0873"
+      },
+      {
+       "id": "X0JYT"
+      }
+     ],
+     "relatedMovies": [
+      {
+       "movie": {
+        "id": "1729"
+       },
+       "showtimes": [
+        [
+         "2026-10-03 03:00:00",
+         "2026-10-04 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      },
+      {
+       "movie": {
+        "id": "6038"
+       },
+       "showtimes": [
+        [
+         "2026-10-10 03:00:00",
+         "2026-10-11 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      },
+      {
+       "movie": {
+        "id": "631"
+       },
+       "showtimes": [
+        [
+         "2026-10-17 03:00:00",
+         "2026-10-18 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      },
+      {
+       "movie": {
+        "id": "5144"
+       },
+       "showtimes": [
+        [
+         "2026-10-24 03:00:00",
+         "2026-10-25 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      },
+      {
+       "movie": {
+        "id": "47559"
+       },
+       "showtimes": [
+        [
+         "2026-10-31 03:00:00",
+         "2026-11-01 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      }
+     ]
+    },
+    {
+     "title": "Retro Replay - Vampires",
+     "type": "Film Series",
+     "path": "/events/49285-retro-replay-vampires",
+     "theaters": [
+      {
+       "id": "G019L"
+      },
+      {
+       "id": "G01CH"
+      },
+      {
+       "id": "X00QM"
+      },
+      {
+       "id": "X00QV"
+      },
+      {
+       "id": "X019B"
+      },
+      {
+       "id": "X01QW"
+      },
+      {
+       "id": "X02AK"
+      },
+      {
+       "id": "X03C1"
+      },
+      {
+       "id": "X05IO"
+      },
+      {
+       "id": "X06C1"
+      },
+      {
+       "id": "X081D"
+      },
+      {
+       "id": "X0JYT"
+      },
+      {
+       "id": "X0KAO"
+      },
+      {
+       "id": "X0XDF"
+      }
+     ],
+     "relatedMovies": [
+      {
+       "movie": {
+        "id": "3075"
+       },
+       "showtimes": [
+        [
+         "2026-10-06 03:00:00",
+         "2026-10-07 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      },
+      {
+       "movie": {
+        "id": "19259"
+       },
+       "showtimes": [
+        [
+         "2026-10-13 03:00:00",
+         "2026-10-14 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      },
+      {
+       "movie": {
+        "id": "138365"
+       },
+       "showtimes": [
+        [
+         "2026-10-20 03:00:00",
+         "2026-10-21 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      },
+      {
+       "movie": {
+        "id": "239839"
+       },
+       "showtimes": [
+        [
+         "2026-10-27 03:00:00",
+         "2026-10-28 03:00:00"
+        ]
+       ],
+       "showtimesTags": []
+      }
+     ]
+    },
+    {
+     "title": "Test Series Night",
+     "type": "Film Series",
+     "path": "/events/1-test",
+     "theaters": [
+      {
+       "id": "X0WLT"
+      }
+     ],
+     "relatedMovies": [
+      {
+       "movie": {
+        "id": "47101"
+       },
+       "showtimes": [],
+       "showtimesTags": []
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
