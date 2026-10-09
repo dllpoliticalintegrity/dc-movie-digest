@@ -13,6 +13,9 @@ export type Theater = {
   /** very short label for calendar cells, e.g. "AFI", "AlamoCC" */
   code?: string
   address: string
+  /** WGS84 coordinates, filled by scripts/geocode_theaters.py */
+  lat?: number
+  lng?: number
   neighborhood: string
   area: string
   url: string

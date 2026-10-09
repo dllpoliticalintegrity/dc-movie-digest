@@ -8,7 +8,8 @@ export function TheatersPage() {
     <Page>
       <h1 className="font-serif text-3xl font-bold text-cream">Theaters</h1>
       <p className="font-serif text-base mt-2 text-cream/90">
-        Every screen whose listings feed this site, grouped by area. Click a theater for its upcoming schedule.
+        Every screen whose listings feed this site, grouped by area. Click a theater for its upcoming schedule,
+        or <Link to="/map" className="underline text-marquee">explore them on the map</Link>.
       </p>
       {AREAS.map(area => {
         const list = THEATERS.filter(t => t.area === area.slug)

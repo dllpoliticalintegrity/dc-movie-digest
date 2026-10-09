@@ -6,3 +6,17 @@
 
 html, body { background: #141210; color: #f3ecd8; font-family: Georgia, serif; }
 ::selection { background: #f2b134; color: #141210; }
+
+/* Leaflet, restyled for the dark marquee theme */
+.leaflet-container { background: #141210; font-family: "JetBrains Mono", ui-monospace, monospace; }
+.leaflet-control-attribution { background: rgba(20, 18, 16, 0.8) !important; color: #9a927f; font-size: 10px; }
+.leaflet-container .leaflet-control-attribution a { color: #f2b134; }
+.leaflet-container a.text-marquee { color: #f2b134; }
+.leaflet-container a.text-muted { color: #9a927f; }
+.leaflet-bar a { background: #1d1a16; color: #f3ecd8; border-color: #2e2a24; }
+.leaflet-bar a:hover { background: #2e2a24; color: #f2b134; }
+.dcmd-popup .leaflet-popup-content-wrapper, .dcmd-popup .leaflet-popup-tip { background: #1d1a16; color: #f3ecd8; border: 1px solid #f2b134; }
+.dcmd-popup .leaflet-popup-close-button { color: #9a927f; }
+.dcmd-popup a.leaflet-popup-close-button:hover { color: #f2b134; }
+.dcmd-tooltip { background: #1d1a16; color: #f3ecd8; border: 1px solid #2e2a24; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; box-shadow: none; }
+.dcmd-tooltip::before { display: none; }

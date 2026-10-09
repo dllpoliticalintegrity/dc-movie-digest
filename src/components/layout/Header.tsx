@@ -4,6 +4,7 @@ const links = [
   { to: '/', label: 'Calendar', end: true },
   { to: '/week', label: 'This week' },
   { to: '/theaters', label: 'Theaters' },
+  { to: '/map', label: 'Map' },
   { to: '/areas', label: 'Areas' },
   { to: '/about', label: 'About' },
 ]

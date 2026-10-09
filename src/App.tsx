@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { ListingsPage } from './pages/ListingsPage'
 import { MonthPage } from './pages/MonthPage'
@@ -7,6 +8,8 @@ import { AreasPage } from './pages/AreasPage'
 import { AreaPage } from './pages/AreaPage'
 import { ScreeningPage } from './pages/ScreeningPage'
 import { AboutPage } from './pages/AboutPage'
+
+const MapPage = lazy(() => import('./pages/MapPage').then(m => ({ default: m.MapPage })))
 
 export default function App() {
   return (
@@ -20,6 +23,7 @@ export default function App() {
       <Route path="/areas" element={<AreasPage />} />
       <Route path="/areas/:slug" element={<AreaPage />} />
       <Route path="/screening/:id" element={<ScreeningPage />} />
+      <Route path="/map" element={<Suspense fallback={<div className="font-mono text-xs text-muted p-6">Loading map…</div>}><MapPage /></Suspense>} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
