@@ -1,19 +1,26 @@
 import { useState } from 'react'
 import type { FilmDay } from '@/lib/films'
+import { posterCandidates } from '@/lib/posters'
 
-/** The film's TMDB poster, or a typographic stand-in when TMDB has none (or the image fails). */
-export function PosterArt({ film, className = '' }: { film: FilmDay; className?: string }) {
-  const src = film.showtimes.find(s => s.tmdb_poster)?.tmdb_poster ?? null
-  const [failed, setFailed] = useState(false)
-  if (src && !failed) {
+/**
+ * The film's poster (TMDB first, then the theater's own artwork), trying the
+ * next candidate when an image fails, or a typographic stand-in when none loads.
+ */
+export function PosterArt({ film, shared, className = '' }: { film: FilmDay; shared?: ReadonlySet<string>; className?: string }) {
+  const candidates = posterCandidates(film, shared)
+  const [failed, setFailed] = useState<string[]>([])
+  const src = candidates.find(u => !failed.includes(u)) ?? null
+  if (src) {
     return (
       <img
+        key={src}
         src={src}
         alt={`Poster for ${film.title}`}
         loading="lazy"
         width={342}
         height={513}
-        onError={() => setFailed(true)}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(f => [...f, src])}
         className={`aspect-[2/3] w-full object-cover bg-line ${className}`}
       />
     )

@@ -12,10 +12,12 @@ export interface FilmPopoutProps {
   onClose: () => void
   onSelect: (s: ScreeningRow) => void
   suspended?: boolean
+  /** images to skip as posters (see sharedImages) */
+  shared?: ReadonlySet<string>
 }
 
 /** One film's showtimes for the week, day by day, opened from its poster. */
-export function FilmPopout({ film, onClose, onSelect, suspended = false }: FilmPopoutProps) {
+export function FilmPopout({ film, shared, onClose, onSelect, suspended = false }: FilmPopoutProps) {
   const byDay = useMemo(() => groupByDay(film.showtimes), [film])
   const days = Object.keys(byDay).sort()
   const theaters = new Set(film.showtimes.map(s => s.theater)).size
@@ -29,7 +31,7 @@ export function FilmPopout({ film, onClose, onSelect, suspended = false }: FilmP
   return (
     <Dialog labelledBy="film-popout-title" onClose={onClose} suspended={suspended} testId="film-popout-backdrop" wide>
       <div className="flex gap-4">
-        <div className="w-24 sm:w-32 shrink-0"><PosterArt film={film} /></div>
+        <div className="w-24 sm:w-32 shrink-0"><PosterArt film={film} shared={shared} /></div>
         <div className="min-w-0 pr-6">
           {series && <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">{series}</div>}
           <h2 id="film-popout-title" className="font-serif text-xl font-bold text-cream">

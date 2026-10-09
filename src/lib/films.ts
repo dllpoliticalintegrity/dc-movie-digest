@@ -12,12 +12,30 @@ export type FilmDay = {
   showtimes: ScreeningRow[]
 }
 
-export function filmKey(s: Pick<ScreeningRow, 'title' | 'film_year'>): string {
-  const t = s.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-  return `${t}|${s.film_year ?? ''}`
+/** Title reduced to letters and digits, so "Chain Saw" and "Chainsaw", or "Heart Of" and "Heart of", match. */
+function titleKey(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '')
 }
 
-/** Group screenings by film (title + year), each with its showtimes sorted by time. */
+export function filmKey(s: Pick<ScreeningRow, 'title' | 'film_year'>): string {
+  return `${titleKey(s.title)}|${s.film_year ?? ''}`
+}
+
+function absorb(into: FilmDay, from: FilmDay) {
+  into.showtimes.push(...from.showtimes)
+  into.director ??= from.director
+  into.runtime_min ??= from.runtime_min
+  into.film_year ??= from.film_year
+}
+
+/**
+ * Group screenings by film, each with its showtimes sorted by time.
+ *
+ * Films are keyed by title + year, then two kinds of near-duplicates are folded
+ * together, because theaters describe the same film differently: a listing
+ * with no year joins the same title listed with a year (the busiest one if
+ * there are several), and listings matched to the same TMDB film merge.
+ */
 export function groupByFilm(rows: ScreeningRow[]): FilmDay[] {
   const map = new Map<string, FilmDay>()
   for (const s of rows) {
@@ -29,9 +47,32 @@ export function groupByFilm(rows: ScreeningRow[]): FilmDay[] {
     }
     film.director ??= s.director
     film.runtime_min ??= s.runtime_min
-    film.film_year ??= s.film_year
     film.showtimes.push(s)
   }
+
+  const byTitle = new Map<string, FilmDay[]>()
+  for (const f of map.values()) {
+    const k = titleKey(f.title)
+    const list = byTitle.get(k)
+    if (list) list.push(f); else byTitle.set(k, [f])
+  }
+  for (const list of byTitle.values()) {
+    const dated = list.filter(f => f.film_year !== null)
+    if (dated.length === 0) continue
+    const target = dated.reduce((a, b) => (b.showtimes.length > a.showtimes.length ? b : a))
+    for (const f of list) {
+      if (f.film_year === null) { absorb(target, f); map.delete(f.key) }
+    }
+  }
+
+  const byTmdb = new Map<number, FilmDay>()
+  for (const f of Array.from(map.values())) {
+    const id = f.showtimes.find(s => (s.tmdb_id ?? 0) > 0)?.tmdb_id
+    if (!id) continue
+    const target = byTmdb.get(id)
+    if (target) { absorb(target, f); map.delete(f.key) } else byTmdb.set(id, f)
+  }
+
   const films = Array.from(map.values())
   for (const f of films) f.showtimes.sort((a, b) => a.start_at.localeCompare(b.start_at))
   // earliest showtime first, then title

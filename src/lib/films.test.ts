@@ -7,6 +7,8 @@ describe('films', () => {
     expect(filmKey({ title: 'Chinatown', film_year: 1974 })).toBe('chinatown|1974')
     expect(filmKey({ title: 'CHINATOWN!', film_year: 1974 })).toBe('chinatown|1974')
     expect(filmKey({ title: 'Heat', film_year: null })).toBe('heat|')
+    expect(filmKey({ title: 'The Texas Chain Saw Massacre', film_year: 1974 }))
+      .toBe(filmKey({ title: 'The Texas Chainsaw Massacre', film_year: 1974 }))
   })
 
   it('groups showtimes of one film across theaters, earliest film first', () => {
@@ -59,5 +61,30 @@ describe('films', () => {
     const now = new Date(2026, 9, 9)
     expect(topFilms(films, 3, now).map(f => f.title)).toEqual(['New A', 'Old C', 'Print E'])
     expect(topFilms(films, 10, now)).toHaveLength(5)
+  })
+})
+
+describe('groupByFilm near-duplicates', () => {
+  it('folds a listing with no year into the same title with a year', () => {
+    const films = groupByFilm([
+      screening('a', '2026-10-10T20:00:00Z', 'Digger', { film_year: 2026, theater: 'bethesda-row' }),
+      screening('b', '2026-10-10T21:00:00Z', 'Digger', { theater: 'alamo-dc' }),
+      screening('c', '2026-10-10T22:00:00Z', 'DIGGER', { film_year: 2026, theater: 'avalon' }),
+    ])
+    expect(films).toHaveLength(1)
+    expect(films[0].film_year).toBe(2026)
+    expect(films[0].showtimes.map(s => s.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('keeps different years apart and merges listings matched to the same TMDB film', () => {
+    const films = groupByFilm([
+      screening('a', '2026-10-10T20:00:00Z', 'Nosferatu', { film_year: 1922 }),
+      screening('b', '2026-10-10T21:00:00Z', 'Nosferatu', { film_year: 2024 }),
+      screening('c', '2026-10-10T22:00:00Z', "Pan's Labyrinth 20th Anniversary", { tmdb_id: 1417 }),
+      screening('d', '2026-10-10T23:00:00Z', "Pan's Labyrinth", { film_year: 2006, tmdb_id: 1417 }),
+    ])
+    expect(films.map(f => `${f.title}|${f.film_year}|${f.showtimes.length}`)).toEqual([
+      'Nosferatu|1922|1', 'Nosferatu|2024|1', "Pan's Labyrinth 20th Anniversary|2006|2",
+    ])
   })
 })

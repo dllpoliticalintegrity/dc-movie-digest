@@ -7,6 +7,7 @@ import { WeekPager } from '@/components/calendar/WeekPager'
 import { ScreeningDetailModal } from '@/components/calendar/ScreeningDetailModal'
 import { FormatBadge } from '@/components/calendar/FormatBadge'
 import { PosterArt } from '@/components/posters/PosterArt'
+import { sharedImages } from '@/lib/posters'
 import { FilmPopout } from '@/components/posters/FilmPopout'
 import { useFilterState } from '@/hooks/useFilterState'
 import { useWeekNavigation } from '@/hooks/useWeekNavigation'
@@ -26,6 +27,7 @@ export function PostersPage() {
   const { weekStart, search, pagerProps } = useWeekNavigation('/posters', film !== null || open !== null)
   const { screenings, loading, error } = useScreeningsForWeek(weekStart, f.theaters ?? undefined, f.formats, f.era, f.multiplex)
   const films = useMemo(() => sortFilms(groupByFilm(screenings), sort), [screenings, sort])
+  const shared = useMemo(() => sharedImages(screenings), [screenings])
   const closeFilm = useCallback(() => setFilm(null), [])
 
   return (
@@ -76,17 +78,17 @@ export function PostersPage() {
 
       {!loading && !error && films.length > 0 && (
         <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-6 mt-4" data-testid="poster-grid">
-          {films.map(film => <PosterCard key={film.key} film={film} onOpen={() => setFilm(film)} />)}
+          {films.map(film => <PosterCard key={film.key} film={film} shared={shared} onOpen={() => setFilm(film)} />)}
         </ul>
       )}
 
-      {film && <FilmPopout film={film} onClose={closeFilm} onSelect={setOpen} suspended={open !== null} />}
+      {film && <FilmPopout film={film} shared={shared} onClose={closeFilm} onSelect={setOpen} suspended={open !== null} />}
       <ScreeningDetailModal screening={open} onClose={() => setOpen(null)} />
     </Page>
   )
 }
 
-function PosterCard({ film, onOpen }: { film: FilmDay; onOpen: () => void }) {
+function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlySet<string>; onOpen: () => void }) {
   const theaters = new Set(film.showtimes.map(s => s.theater)).size
   const gauge = film.showtimes.find(s => s.format && FILM_GAUGES.has(s.format))?.format ?? null
   return (
@@ -97,7 +99,7 @@ function PosterCard({ film, onOpen }: { film: FilmDay; onOpen: () => void }) {
         className="group block w-full text-left"
       >
         <div className="relative overflow-hidden border border-line group-hover:border-marquee transition-colors">
-          <PosterArt film={film} className="group-hover:opacity-90" />
+          <PosterArt film={film} shared={shared} className="group-hover:opacity-90" />
           {gauge && <span className="absolute top-1.5 left-1.5 bg-screen/90 px-0.5"><FormatBadge format={gauge} /></span>}
         </div>
         <div className="mt-1.5 font-serif text-sm text-cream leading-tight line-clamp-2 group-hover:text-marquee">{film.title}</div>
