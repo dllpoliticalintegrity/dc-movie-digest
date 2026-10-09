@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useCallback, useMemo } from 'react'
 import { THEATERS } from '@/lib/theaters'
 import { isFormat } from '@/lib/formats'
+import { isEra, type Era } from '@/lib/era'
 
 const STORAGE_KEY = 'dcmd.theaters'
 const known = new Set(THEATERS.map(t => t.slug))
@@ -28,6 +29,7 @@ export type View = 'films' | 'list'
  * Filter state lives in the query string so every view is linkable:
  *   ?theaters=afi-silver,suns-cinema   only these theaters (absent = all)
  *   ?formats=35mm,70mm                 only these projection formats
+ *   ?era=rerelease                     rereleases (older films) or ?era=new for new releases
  *   ?view=list                         flat chronological list instead of grouped by film
  * The theater selection is also remembered in localStorage and applied when a
  * URL carries no `theaters` parameter, like a "my theaters" preference.
@@ -45,6 +47,8 @@ export function useFilterState() {
 
   const formats = useMemo(() => (params.get('formats') ?? '').split(',').filter(isFormat), [params])
   const view: View = params.get('view') === 'list' ? 'list' : 'films'
+  const eraParam = params.get('era')
+  const era: Era = isEra(eraParam) ? eraParam : 'all'
 
   const setTheaters = useCallback((list: string[] | null) => {
     save(list)
@@ -75,6 +79,14 @@ export function useFilterState() {
     })
   }, [setParams])
 
+  const setEra = useCallback((e: Era) => {
+    setParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (e === 'all') next.delete('era'); else next.set('era', e)
+      return next
+    })
+  }, [setParams])
+
   const setView = useCallback((v: View) => {
     setParams(prev => {
       const next = new URLSearchParams(prev)
@@ -87,11 +99,11 @@ export function useFilterState() {
     save(null)
     setParams(prev => {
       const next = new URLSearchParams(prev)
-      next.delete('theaters'); next.delete('formats')
+      next.delete('theaters'); next.delete('formats'); next.delete('era')
       return next
     })
   }, [setParams])
 
-  const hasFilters = theaters !== null || formats.length > 0
-  return { theaters, formats, view, hasFilters, setTheaters, toggleTheater, toggleFormat, setView, clear }
+  const hasFilters = theaters !== null || formats.length > 0 || era !== 'all'
+  return { theaters, formats, era, view, hasFilters, setTheaters, toggleTheater, toggleFormat, setEra, setView, clear }
 }

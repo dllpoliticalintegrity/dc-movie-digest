@@ -54,4 +54,16 @@ describe('useFilterState', () => {
     expect(result.current.formats).toEqual([])
     expect(window.localStorage.getItem('dcmd.theaters')).toBeNull()
   })
+
+  it('reads the era from the query string and clears it with the rest', () => {
+    const { result } = renderHook(() => useFilterState(), { wrapper: wrapper('/?era=rerelease') })
+    expect(result.current.era).toBe('rerelease')
+    expect(result.current.hasFilters).toBe(true)
+    act(() => result.current.setEra('new'))
+    expect(result.current.era).toBe('new')
+    act(() => result.current.clear())
+    expect(result.current.era).toBe('all')
+    const bogus = renderHook(() => useFilterState(), { wrapper: wrapper('/?era=vintage') })
+    expect(bogus.result.current.era).toBe('all')
+  })
 })

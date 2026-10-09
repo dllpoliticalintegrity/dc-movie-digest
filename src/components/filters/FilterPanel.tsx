@@ -2,14 +2,17 @@ import { useState } from 'react'
 import { AREAS, THEATERS } from '@/lib/theaters'
 import { FORMATS, formatLabel } from '@/lib/formats'
 import type { View } from '@/hooks/useFilterState'
+import { ERAS, ERA_LABELS, type Era } from '@/lib/era'
 
 export interface FilterPanelProps {
   theaters: string[] | null
   formats: string[]
+  era: Era
   view: View
   onToggleTheater: (slug: string) => void
   onSetTheaters: (list: string[] | null) => void
   onToggleFormat: (f: string) => void
+  onSetEra: (e: Era) => void
   onSetView: (v: View) => void
   onClear: () => void
 }
@@ -20,6 +23,7 @@ export function FilterPanel(p: FilterPanelProps) {
   const selected = new Set(p.theaters ?? THEATERS.map(t => t.slug))
   const summary = p.theaters === null ? 'all theaters' : `${p.theaters.length} of ${THEATERS.length} theaters`
   const fmtSummary = p.formats.length > 0 ? ` · ${p.formats.map(formatLabel).join(', ')}` : ''
+  const eraSummary = p.era !== 'all' ? ` · ${ERA_LABELS[p.era]}` : ''
 
   return (
     <div className="font-mono text-xs">
@@ -31,11 +35,23 @@ export function FilterPanel(p: FilterPanelProps) {
         >
           {open ? 'hide filters' : 'filters'}
         </button>
-        <span className="text-muted">{summary}{fmtSummary}</span>
-        {(p.theaters !== null || p.formats.length > 0) && (
+        <span className="text-muted">{summary}{fmtSummary}{eraSummary}</span>
+        {(p.theaters !== null || p.formats.length > 0 || p.era !== 'all') && (
           <button onClick={p.onClear} className="underline text-muted hover:text-marquee">clear</button>
         )}
-        <span className="ml-auto flex gap-1" role="group" aria-label="view">
+        <span className="ml-auto flex gap-1" role="group" aria-label="era">
+          {ERAS.map(e => (
+            <button
+              key={e}
+              onClick={() => p.onSetEra(e)}
+              aria-pressed={p.era === e}
+              className={`px-2 py-1 border ${p.era === e ? 'border-marquee text-marquee' : 'border-line text-muted hover:text-cream'}`}
+            >
+              {e === 'all' ? 'all' : ERA_LABELS[e]}
+            </button>
+          ))}
+        </span>
+        <span className="flex gap-1" role="group" aria-label="view">
           {(['films', 'list'] as View[]).map(v => (
             <button
               key={v}
@@ -55,6 +71,9 @@ export function FilterPanel(p: FilterPanelProps) {
             <button onClick={() => p.onSetTheaters(null)} className="underline text-muted hover:text-marquee">all</button>
             <button onClick={() => p.onSetTheaters([])} className="underline text-muted hover:text-marquee">none</button>
             <span className="text-muted/70">— your choice is remembered on this device</span>
+          </div>
+          <div className="text-[10px] text-muted/70">
+            "New releases" are films from this year or last; "rereleases" are older. Films with no known year appear only under "all".
           </div>
           {AREAS.map(area => {
             const list = THEATERS.filter(t => t.area === area.slug)

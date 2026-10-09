@@ -14,7 +14,7 @@ const monday = new Date('2026-10-12T00:00:00Z')
 function renderSection(props: Partial<ComponentProps<typeof WeekSection>> = {}) {
   return render(
     <MemoryRouter>
-      <WeekSection weekStart={monday} theaters={null} formats={[]} view="films" hasFilters={false} onClearFilters={() => {}} onSelect={() => {}} {...props} />
+      <WeekSection weekStart={monday} theaters={null} formats={[]} era="all" view="films" hasFilters={false} onClearFilters={() => {}} onSelect={() => {}} {...props} />
     </MemoryRouter>,
   )
 }

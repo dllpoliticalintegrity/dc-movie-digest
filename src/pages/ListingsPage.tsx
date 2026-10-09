@@ -64,10 +64,12 @@ export function ListingsPage() {
       <FilterPanel
         theaters={f.theaters}
         formats={f.formats}
+        era={f.era}
         view={f.view}
         onToggleTheater={f.toggleTheater}
         onSetTheaters={f.setTheaters}
         onToggleFormat={f.toggleFormat}
+        onSetEra={f.setEra}
         onSetView={f.setView}
         onClear={f.clear}
       />
@@ -82,6 +84,7 @@ export function ListingsPage() {
           weekStart={weekStart}
           theaters={f.theaters}
           formats={f.formats}
+          era={f.era}
           view={f.view}
           hasFilters={f.hasFilters}
           onClearFilters={f.clear}

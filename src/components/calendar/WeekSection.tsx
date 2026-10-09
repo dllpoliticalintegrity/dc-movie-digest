@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { ScreeningRow } from '@/lib/supabase-types'
 import { useScreeningsForWeek } from '@/hooks/useScreenings'
 import type { View } from '@/hooks/useFilterState'
+import type { Era } from '@/lib/era'
 import { sevenDays, formatWeekRange, formatDayHeading, isoDateString, todayStamp } from '@/lib/dates'
 import { groupByDay } from '@/lib/films'
 import { DayList } from './DayList'
@@ -10,6 +11,7 @@ export interface WeekSectionProps {
   weekStart: Date
   theaters: string[] | null
   formats: string[]
+  era: Era
   view: View
   hasFilters: boolean
   onClearFilters: () => void
@@ -20,8 +22,8 @@ export interface WeekSectionProps {
  * One "page" of the listings: a sticky week header followed by the seven days
  * of that week, each with its screenings grouped by film (or as a flat list).
  */
-export function WeekSection({ weekStart, theaters, formats, view, hasFilters, onClearFilters, onSelect }: WeekSectionProps) {
-  const { screenings, loading, error } = useScreeningsForWeek(weekStart, theaters ?? undefined, formats)
+export function WeekSection({ weekStart, theaters, formats, era, view, hasFilters, onClearFilters, onSelect }: WeekSectionProps) {
+  const { screenings, loading, error } = useScreeningsForWeek(weekStart, theaters ?? undefined, formats, era)
   const days = useMemo(() => sevenDays(weekStart), [weekStart])
   const today = isoDateString(todayStamp())
   const isCurrentWeek = days.some(d => isoDateString(d) === today)

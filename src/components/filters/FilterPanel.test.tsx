@@ -5,8 +5,8 @@ import { THEATERS } from '@/lib/theaters'
 
 function renderPanel(over: Partial<Parameters<typeof FilterPanel>[0]> = {}) {
   const props = {
-    theaters: null, formats: [], view: 'films' as const,
-    onToggleTheater: vi.fn(), onSetTheaters: vi.fn(), onToggleFormat: vi.fn(), onSetView: vi.fn(), onClear: vi.fn(),
+    theaters: null, formats: [], era: 'all' as const, view: 'films' as const,
+    onToggleTheater: vi.fn(), onSetTheaters: vi.fn(), onToggleFormat: vi.fn(), onSetEra: vi.fn(), onSetView: vi.fn(), onClear: vi.fn(),
     ...over,
   }
   render(<FilterPanel {...props} />)
@@ -31,6 +31,16 @@ describe('FilterPanel', () => {
   it('shows a partial selection count and a clear link', () => {
     const p = renderPanel({ theaters: ['afi-silver'], formats: ['70mm'] })
     expect(screen.getByText(`1 of ${THEATERS.length} theaters · 70mm`)).toBeInTheDocument()
+    fireEvent.click(screen.getByText('clear'))
+    expect(p.onClear).toHaveBeenCalled()
+  })
+
+  it('offers an era toggle and summarizes it', () => {
+    const p = renderPanel({ era: 'rerelease' })
+    expect(screen.getByRole('button', { name: 'rereleases' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('all theaters · rereleases')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'new releases' }))
+    expect(p.onSetEra).toHaveBeenCalledWith('new')
     fireEvent.click(screen.getByText('clear'))
     expect(p.onClear).toHaveBeenCalled()
   })

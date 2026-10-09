@@ -7,7 +7,7 @@ Repertory, art-house and museum film showtimes around Washington, DC, pulled dai
 Two halves separated by Supabase:
 
 - **Ingestion**: Python scrapers in GitHub Actions (daily cron) → write to `staging_screenings` → SQL `promote_pending_screenings()` garbage-filters into `public.screenings` → `prune_stale_screenings()` drops future showtimes a full re-listing no longer contains (cancellations, reschedules). An optional TMDB step fills year / director / poster for films a theater lists bare.
-- **Frontend**: Vite + React + TS + Tailwind SPA, served as static assets by a Cloudflare Worker, reads `public.screenings` via supabase-js. Theaters and areas are not in the database: they live in `scripts/theaters.yaml` and `scripts/areas.yaml`, which both the scrapers and the frontend read.
+- **Frontend**: Vite + React + TS + Tailwind SPA, served as static assets by a Cloudflare Worker, reads `public.screenings` via supabase-js. Listings filter by theater, projection format and era (new releases = films from this year or last; rereleases = anything older; films with no known year only appear under "all"). Theaters and areas are not in the database: they live in `scripts/theaters.yaml` and `scripts/areas.yaml`, which both the scrapers and the frontend read.
 
 See [`docs/2026-10-08-dc-movie-digest-design.md`](docs/2026-10-08-dc-movie-digest-design.md) for the full design.
 

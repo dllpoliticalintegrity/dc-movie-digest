@@ -70,7 +70,7 @@ Every source is fixture-tested against a trimmed real response saved on 2026-10-
 
 Routes: `/` and `/week/:isoDate` (listings), `/theaters`, `/theaters/:slug`, `/areas`, `/areas/:slug`, `/screening/:id`, `/about`.
 
-Filter state is the query string: `?theaters=a,b` (absent = all, or the remembered localStorage choice; empty = explicitly all), `?formats=35mm,70mm`, `?view=list`. Weeks run Monday–Sunday in the viewer's local time; a 10pm show stays on its evening. Showtimes that started over an hour ago are dimmed.
+Filter state is the query string: `?theaters=a,b` (absent = all, or the remembered localStorage choice; empty = explicitly all), `?formats=35mm,70mm`, `?era=new|rerelease` (new = `film_year >= current year - 1`, rerelease = `film_year <= current year - 2`, unknown years only under all), `?view=list`. Weeks run Monday–Sunday in the viewer's local time; a 10pm show stays on its evening. Showtimes that started over an hour ago are dimmed.
 
 Look: a dark auditorium with amber marquee accents (`screen #141210`, `cream #f3ecd8`, `marquee #f2b134`, `reel #d7263d` for film-gauge badges), Limelight for the masthead, Georgia for titles, JetBrains Mono for times and metadata.
 
