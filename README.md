@@ -25,6 +25,13 @@ See [`docs/2026-10-08-dc-movie-digest-design.md`](docs/2026-10-08-dc-movie-diges
 | Freer Gallery (National Museum of Asian Art) | National Mall | Smithsonian Trumba calendar feed |
 | National Gallery of Art | National Mall | calendar HTML (films filter) |
 | Landmark Atlantic Plumbing, Bethesda Row | Shaw, Bethesda | Landmark showtimes API + static movie/series queries |
+| 13 AMC theaters (Georgetown, Courthouse Plaza, Shirlington, Hoffman Center, Tysons, Worldgate, Wheaton, Montgomery, Rio, Rivertowne, Academy, Capital Center, Center Park) | DC, Northern Virginia, Montgomery, Prince George's | Fandango listings JSON (see below) |
+| 9 Regal theaters (Gallery Place, Ballston, Kingstowne, Springfield, Fairfax, Majestic, Rockville, Hyattsville, Laurel) | DC, Northern Virginia, Silver Spring, Montgomery, Prince George's | Fandango listings JSON (see below) |
+| Smithsonian IMAX: Lockheed Martin (Air and Space, on the Mall) and Airbus (Udvar-Hazy Center) | National Mall, Chantilly | BigScreen Cinema Guide schedule pages |
+
+**Multiplexes.** AMC and Regal answer scripted requests to their own sites with Cloudflare challenges, so both scrapers read the JSON that fandango.com's theater pages load (`/napi/theaterCalendar/{id}`, `/napi/theaterMovieShowtimes/{id}`). That API is undocumented and Fandango's terms of use restrict automated access; the scrapers keep to a 14-day window, one request per theater-day with a pause, and `enabled: false` on the `amc` / `regal` entries in `sources.yaml` turns them off. Together they list about 1,000 showtimes a day, so the site shows only their special screenings by default (a series such as Fathom Events, re-releases and repertory bookings, a film print, or a film at least two years old) and the filter panel's "AMC & Regal: every showtime" switch (`?multiplex=all`) shows the rest. Each multiplex's own page lists everything.
+
+**Smithsonian IMAX.** si.edu and its ticket seller block scripted requests and the Smithsonian events feed has no IMAX shows, so the `imax` scraper reads the BigScreen Cinema Guide's per-day schedule pages (a third-party listings site; check its terms before relying on it) and links to the official si.edu theater pages. The Samuel C. Johnson IMAX at Natural History closed in 2017.
 
 Known gaps, all documented in `theaters.yaml` notes: the Hirshhorn's site blocks automated fetches and its film program is not in the Smithsonian feed; Landmark's E Street Cinema has disappeared from Landmark's own data; nga.gov sits behind a Cloudflare challenge that may block GitHub's runners (the scraper logs a warning and stages nothing when that happens).
 

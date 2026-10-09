@@ -3,6 +3,7 @@ import type { ScreeningRow } from '@/lib/supabase-types'
 import { useScreeningsForWeek } from '@/hooks/useScreenings'
 import type { View } from '@/hooks/useFilterState'
 import type { Era } from '@/lib/era'
+import type { MultiplexMode } from '@/lib/theaters'
 import { sevenDays, formatWeekRange, formatDayHeading, isoDateString, todayStamp } from '@/lib/dates'
 import { groupByDay } from '@/lib/films'
 import { DayList } from './DayList'
@@ -12,6 +13,7 @@ export interface WeekSectionProps {
   theaters: string[] | null
   formats: string[]
   era: Era
+  multiplex?: MultiplexMode
   view: View
   hasFilters: boolean
   onClearFilters: () => void
@@ -22,8 +24,8 @@ export interface WeekSectionProps {
  * One "page" of the listings: a sticky week header followed by the seven days
  * of that week, each with its screenings grouped by film (or as a flat list).
  */
-export function WeekSection({ weekStart, theaters, formats, era, view, hasFilters, onClearFilters, onSelect }: WeekSectionProps) {
-  const { screenings, loading, error } = useScreeningsForWeek(weekStart, theaters ?? undefined, formats, era)
+export function WeekSection({ weekStart, theaters, formats, era, multiplex, view, hasFilters, onClearFilters, onSelect }: WeekSectionProps) {
+  const { screenings, loading, error } = useScreeningsForWeek(weekStart, theaters ?? undefined, formats, era, multiplex)
   const days = useMemo(() => sevenDays(weekStart), [weekStart])
   const today = isoDateString(todayStamp())
   const isCurrentWeek = days.some(d => isoDateString(d) === today)

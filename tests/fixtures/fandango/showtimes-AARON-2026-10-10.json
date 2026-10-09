@@ -1,0 +1,385 @@
+{
+ "viewModel": {
+  "theater": {
+   "isTicketing": true,
+   "details": {
+    "id": "AARON",
+    "name": "Regal Majestic & IMAX",
+    "chainCode": "REGL",
+    "chainName": "Regal",
+    "address1": "900 Ellsworth Drive",
+    "address2": "",
+    "city": "Silver Spring",
+    "state": "MD",
+    "zip": "20910",
+    "fullAddress": "900 Ellsworth Drive, Silver Spring, MD 20910",
+    "geo": {
+     "latitude": 38.9964,
+     "longitude": -77.0256
+    },
+    "isOpen": true,
+    "isTemporarilyClosed": false,
+    "hasShowtimes": true,
+    "phone": "844-462-7342",
+    "sluggedName": "regal-majestic-and-imax",
+    "theaterPageUrl": "/regal-majestic-and-imax-aaron/theater-page"
+   }
+  },
+  "movies": [
+   {
+    "id": 243819,
+    "title": "Spider-Man: Brand New Day (2026)",
+    "runtime": 145,
+    "releaseDate": "2026-07-31",
+    "rating": "PG13",
+    "mopURI": "/spider-man-brand-new-day-2026-243819/movie-overview",
+    "genres": [
+     "Action/Adventure",
+     "Sci-Fi/Fantasy"
+    ],
+    "variants": [
+     {
+      "filmFormatHeader": "3D",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1009,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "200": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "300": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "400": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "500": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "full": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg"
+          },
+          "name": "RealD 3D",
+          "description": "RealD is the most widely used digital 3D cinema technology."
+         },
+         {
+          "id": 1014,
+          "imageUrl": null,
+          "name": "Digital 3D",
+          "description": "Digital 3D describes presentations  where three-dimensional "
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time"
+         },
+         {
+          "id": 2012,
+          "imageUrl": null,
+          "name": "No passes",
+          "description": "Vouchers and coupons for free or discounted admission cannot"
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sou"
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the "
+         },
+         {
+          "id": 1071,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Added comfort is available with Recliner Seats adjustable to"
+         },
+         {
+          "id": 1283,
+          "imageUrl": null,
+          "name": "Stadium Seating",
+          "description": "This auditorium has stadium seating."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 246116,
+        "showtimes": [
+         {
+          "date": "12:00p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-32b2bba38098b8eb26029b49d09976d8fa9b43d252f2eab0b38e77bdc63ca858",
+          "id": 567083845,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "12 o'clock PM",
+          "ticketingDate": "2026-10-10+12:00",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "3D",
+            "order": 7
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-10%2B12%3A00&from=mov_det_showtimes&source=desktop&mid=246116&tid=AARON&dfam=webbrowser&showtimehashcode=v2-32b2bba38098b8eb26029b49d09976d8fa9b43d252f2eab0b38e77bdc63ca858"
+         },
+         {
+          "date": "6:40p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-b9e663ac45984283f03cdd18c659a28e9df6041b27c852107ae7af58da34cf50",
+          "id": 567083815,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "6:40 PM",
+          "ticketingDate": "2026-10-10+18:40",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "3D",
+            "order": 7
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-10%2B18%3A40&from=mov_det_showtimes&source=desktop&mid=246116&tid=AARON&dfam=webbrowser&showtimehashcode=v2-b9e663ac45984283f03cdd18c659a28e9df6041b27c852107ae7af58da34cf50"
+         }
+        ],
+        "amenityString": "Digital 3D, Reserved seating, No passes, Closed caption, Accessibility devices available, Recliner Seats, Stadium Seating",
+        "amenitiesWithImage": [
+         {
+          "id": 1009,
+          "name": "RealD 3D"
+         }
+        ]
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--3d",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--3d"
+     },
+     {
+      "filmFormatHeader": "Standard",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time"
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sou"
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the "
+         },
+         {
+          "id": 1071,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Added comfort is available with Recliner Seats adjustable to"
+         },
+         {
+          "id": 1283,
+          "imageUrl": null,
+          "name": "Stadium Seating",
+          "description": "This auditorium has stadium seating."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 243819,
+        "showtimes": [
+         {
+          "date": "3:20p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-5d15bf7889d7918690af69dd99acb7daba0a753890a3f7a3c3a9ad9796c8b72c",
+          "id": 567083814,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "3:20 PM",
+          "ticketingDate": "2026-10-10+15:20",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-10%2B15%3A20&from=mov_det_showtimes&source=desktop&mid=243819&tid=AARON&dfam=webbrowser&showtimehashcode=v2-5d15bf7889d7918690af69dd99acb7daba0a753890a3f7a3c3a9ad9796c8b72c"
+         },
+         {
+          "date": "10:00p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-4495e8a193605932d41c41141f27edbfa235a768ca697dade71daa494aa16849",
+          "id": 567083844,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "10 o'clock PM",
+          "ticketingDate": "2026-10-10+22:00",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-10%2B22%3A00&from=mov_det_showtimes&source=desktop&mid=243819&tid=AARON&dfam=webbrowser&showtimehashcode=v2-4495e8a193605932d41c41141f27edbfa235a768ca697dade71daa494aa16849"
+         }
+        ],
+        "amenityString": "Reserved seating, Closed caption, Accessibility devices available, Recliner Seats, Stadium Seating",
+        "amenitiesWithImage": []
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--standard",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--standard"
+     }
+    ],
+    "hasMatinee": false,
+    "isFavorite": false
+   },
+   {
+    "id": 241283,
+    "title": "The Odyssey (2026)",
+    "runtime": 172,
+    "releaseDate": "2026-07-17",
+    "rating": "R",
+    "mopURI": "/the-odyssey-2026-241283/movie-overview",
+    "genres": [
+     "Action/Adventure",
+     "Sci-Fi/Fantasy"
+    ],
+    "variants": [
+     {
+      "filmFormatHeader": "Premium Format",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1002,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "200": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "300": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "400": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "500": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "full": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg"
+          },
+          "name": "IMAX",
+          "description": "IMAX® digital projection uses dual projectors with sub-pixel"
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time"
+         },
+         {
+          "id": 2012,
+          "imageUrl": null,
+          "name": "No passes",
+          "description": "Vouchers and coupons for free or discounted admission cannot"
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sou"
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the "
+         },
+         {
+          "id": 1247,
+          "imageUrl": null,
+          "name": "Luxury Rockers",
+          "description": "Auditorium features wide leather seats."
+         },
+         {
+          "id": 1283,
+          "imageUrl": null,
+          "name": "Stadium Seating",
+          "description": "This auditorium has stadium seating."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 245897,
+        "showtimes": [
+         {
+          "date": "12:20p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-63344bfae8cd70fb0dc54bd1166b2b3eeb265d6a14b6db3445336622b1912d72",
+          "id": 567083809,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "12:20 PM",
+          "ticketingDate": "2026-10-10+12:20",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "IMAX",
+            "order": 2
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-10%2B12%3A20&from=mov_det_showtimes&source=desktop&mid=245897&tid=AARON&dfam=webbrowser&showtimehashcode=v2-63344bfae8cd70fb0dc54bd1166b2b3eeb265d6a14b6db3445336622b1912d72"
+         },
+         {
+          "date": "7:30p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-0639a45f232266c478d907ca2146e510a5afd3ba1064da589697b2afdb462757",
+          "id": 567083810,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "7:30 PM",
+          "ticketingDate": "2026-10-10+19:30",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "IMAX",
+            "order": 2
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-10%2B19%3A30&from=mov_det_showtimes&source=desktop&mid=245897&tid=AARON&dfam=webbrowser&showtimehashcode=v2-0639a45f232266c478d907ca2146e510a5afd3ba1064da589697b2afdb462757"
+         }
+        ],
+        "amenityString": "Reserved seating, No passes, Closed caption, Accessibility devices available, Luxury Rockers, Stadium Seating",
+        "amenitiesWithImage": [
+         {
+          "id": 1002,
+          "name": "IMAX"
+         }
+        ]
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--premium-experience",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--premium-experience"
+     }
+    ],
+    "hasMatinee": false,
+    "isFavorite": false
+   }
+  ],
+  "date": "2026-10-10",
+  "formats": [
+   "IMAX",
+   "3D"
+  ]
+ }
+}

@@ -24,7 +24,7 @@ export function PostersPage() {
   const [open, setOpen] = useState<ScreeningRow | null>(null)
   const [sort, setSort] = useState<Sort>('featured')
   const { weekStart, search, pagerProps } = useWeekNavigation('/posters', film !== null || open !== null)
-  const { screenings, loading, error } = useScreeningsForWeek(weekStart, f.theaters ?? undefined, f.formats, f.era)
+  const { screenings, loading, error } = useScreeningsForWeek(weekStart, f.theaters ?? undefined, f.formats, f.era, f.multiplex)
   const films = useMemo(() => sortFilms(groupByFilm(screenings), sort), [screenings, sort])
   const closeFilm = useCallback(() => setFilm(null), [])
 
@@ -42,6 +42,8 @@ export function PostersPage() {
         onSetEra={f.setEra}
         onSetView={f.setView}
         onClear={f.clear}
+        multiplex={f.multiplex}
+        onSetMultiplex={f.setMultiplex}
         viewSwitch={false}
       />
 

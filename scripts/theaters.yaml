@@ -5,6 +5,8 @@
 #   source   – key of the scraper in sources.yaml that lists this theater
 #   enabled  – false hides the theater from the site (no scraper yet)
 #   kind     – indoor | outdoor
+#   multiplex – true for chain multiplexes; the site shows only their special
+#               screenings (re-releases, events, film prints) unless asked for all
 - slug: afi-silver
   name: "AFI Silver Theatre and Cultural Center"
   short_name: "AFI Silver"
@@ -73,7 +75,7 @@
   lat: 39.001029
   lng: -76.876518
   neighborhood: "Greenbelt"
-  area: silver-spring-and-takoma
+  area: prince-georges
   url: "https://www.greenbeltcinema.org/"
   kind: indoor
   source: greenbelt
@@ -274,3 +276,389 @@
   source: null
   enabled: false
   notes: "Art-house multiplex with classics series; no scraper yet."
+
+# --- Multiplexes (AMC and Regal). Showtimes come from Fandango's listings;
+# fandango_id is Fandango's theater id, chain_path the page on the chain's own site.
+- slug: amc-georgetown
+  name: "AMC Georgetown 14"
+  short_name: "AMC Georgetown"
+  code: "AMC Gtown"
+  address: "3111 K St NW, Washington, DC 20007"
+  lat: 38.9026
+  lng: -77.0614
+  neighborhood: "Georgetown"
+  area: northwest-dc
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-georgetown-14"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAQPV
+  source: amc
+  enabled: true
+
+- slug: amc-courthouse-plaza
+  name: "AMC Courthouse Plaza 8"
+  short_name: "AMC Courthouse"
+  code: "AMC CtHse"
+  address: "2150 Clarendon Blvd, Arlington, VA 22201"
+  lat: 38.89011
+  lng: -77.08702
+  neighborhood: "Courthouse"
+  area: northern-virginia
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-courthouse-plaza-8"
+  kind: indoor
+  multiplex: true
+  fandango_id: AADAK
+  source: amc
+  enabled: true
+
+- slug: amc-shirlington
+  name: "AMC Shirlington 7"
+  short_name: "AMC Shirlington"
+  code: "AMC Shirl"
+  address: "2772 S Randolph St, Arlington, VA 22206"
+  lat: 38.8411
+  lng: -77.089
+  neighborhood: "Shirlington"
+  area: northern-virginia
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-shirlington-7"
+  kind: indoor
+  multiplex: true
+  fandango_id: AABXO
+  source: amc
+  enabled: true
+
+- slug: amc-hoffman-center
+  name: "AMC Hoffman Center 22"
+  short_name: "AMC Hoffman"
+  code: "AMC Hoff"
+  address: "206 Hoffman St, Alexandria, VA 22314"
+  lat: 38.8023
+  lng: -77.07056
+  neighborhood: "Eisenhower Valley"
+  area: northern-virginia
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-hoffman-center-22"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAPNJ
+  source: amc
+  enabled: true
+
+- slug: amc-tysons-corner
+  name: "AMC Tysons Corner 16"
+  short_name: "AMC Tysons"
+  code: "AMC Tysns"
+  address: "7850 Tysons Corner Center, McLean, VA 22102"
+  lat: 38.9199
+  lng: -77.2238
+  neighborhood: "Tysons"
+  area: northern-virginia
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-tysons-corner-16"
+  kind: indoor
+  multiplex: true
+  fandango_id: AATSO
+  source: amc
+  enabled: true
+
+- slug: amc-worldgate
+  name: "AMC Worldgate 9"
+  short_name: "AMC Worldgate"
+  code: "AMC Wrldg"
+  address: "13025 Worldgate Dr, Herndon, VA 20170"
+  lat: 38.95743
+  lng: -77.40114
+  neighborhood: "Herndon"
+  area: northern-virginia
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-worldgate-9"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAWZK
+  source: amc
+  enabled: true
+
+- slug: amc-wheaton
+  name: "AMC Wheaton Mall 9"
+  short_name: "AMC Wheaton"
+  code: "AMC Whtn"
+  address: "11006 Veirs Mill Rd, Wheaton, MD 20902"
+  lat: 39.0355
+  lng: -77.052
+  neighborhood: "Wheaton"
+  area: bethesda-and-montgomery
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-wheaton-mall-9"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAXYX
+  source: amc
+  enabled: true
+
+- slug: amc-montgomery
+  name: "AMC Montgomery 16"
+  short_name: "AMC Montgomery"
+  code: "AMC Mont"
+  address: "7101 Democracy Blvd, Bethesda, MD 20817"
+  lat: 39.0244
+  lng: -77.147
+  neighborhood: "Westfield Montgomery"
+  area: bethesda-and-montgomery
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-montgomery-16"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAXJH
+  source: amc
+  enabled: true
+
+- slug: amc-rio
+  name: "AMC Rio Cinemas 18"
+  short_name: "AMC Rio"
+  code: "AMC Rio"
+  address: "9811 Washingtonian Blvd, Gaithersburg, MD 20878"
+  lat: 39.1152
+  lng: -77.1979
+  neighborhood: "Gaithersburg"
+  area: bethesda-and-montgomery
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-rio-cinemas-18"
+  kind: indoor
+  multiplex: true
+  fandango_id: AABXD
+  source: amc
+  enabled: true
+
+- slug: amc-rivertowne
+  name: "AMC Rivertowne 12"
+  short_name: "AMC Rivertowne"
+  code: "AMC Rvrtn"
+  address: "6075 Oxon Hill Rd, Oxon Hill, MD 20745"
+  lat: 38.80639
+  lng: -76.98042
+  neighborhood: "Oxon Hill"
+  area: prince-georges
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-rivertowne-12"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAXOB
+  source: amc
+  enabled: true
+
+- slug: amc-academy
+  name: "AMC Academy 8"
+  short_name: "AMC Academy"
+  code: "AMC Acad"
+  address: "6198 Greenbelt Rd, Greenbelt, MD 20770"
+  lat: 39.0
+  lng: -76.91
+  neighborhood: "Greenbelt"
+  area: prince-georges
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-academy-8"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAXYW
+  source: amc
+  enabled: true
+
+- slug: amc-capital-center
+  name: "AMC Magic Johnson Capital Center 12"
+  short_name: "AMC Capital Ctr"
+  code: "AMC Largo"
+  address: "800 Shoppers Way, Largo, MD 20774"
+  lat: 38.9007
+  lng: -76.847
+  neighborhood: "Largo"
+  area: prince-georges
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-magic-johnson-capital-center-12"
+  kind: indoor
+  multiplex: true
+  fandango_id: AASWP
+  source: amc
+  enabled: true
+
+- slug: amc-center-park
+  name: "AMC Center Park 8"
+  short_name: "AMC Center Park"
+  code: "AMC CtrPk"
+  address: "4001 Powder Mill Rd, Beltsville, MD 20705"
+  lat: 39.0463
+  lng: -76.9386
+  neighborhood: "Beltsville"
+  area: prince-georges
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c/amc-center-park-8"
+  kind: indoor
+  multiplex: true
+  fandango_id: AABOX
+  source: amc
+  enabled: true
+
+- slug: regal-gallery-place
+  name: "Regal Gallery Place & 4DX"
+  short_name: "Regal Gallery Pl"
+  code: "Rgl GalPl"
+  address: "701 7th St NW, Washington, DC 20001"
+  lat: 38.89883
+  lng: -77.02177
+  neighborhood: "Chinatown"
+  area: downtown-and-national-mall
+  url: "https://www.regmovies.com/theatres/regal-gallery-place-4dx-1551"
+  kind: indoor
+  multiplex: true
+  fandango_id: AATAR
+  source: regal
+  enabled: true
+
+- slug: regal-ballston
+  name: "Regal Ballston Quarter"
+  short_name: "Regal Ballston"
+  code: "Rgl Balls"
+  address: "671 N Glebe Rd, Arlington, VA 22203"
+  lat: 38.8775
+  lng: -77.1104
+  neighborhood: "Ballston"
+  area: northern-virginia
+  url: "https://www.regmovies.com/theatres/regal-ballston-quarter-0296"
+  kind: indoor
+  multiplex: true
+  fandango_id: AANHF
+  source: regal
+  enabled: true
+
+- slug: regal-kingstowne
+  name: "Regal Kingstowne ScreenX & RPX"
+  short_name: "Regal Kingstowne"
+  code: "Rgl Kings"
+  address: "5910 Kingstowne Towne Center, Alexandria, VA 22315"
+  lat: 38.7719
+  lng: -77.13844
+  neighborhood: "Kingstowne"
+  area: northern-virginia
+  url: "https://www.regmovies.com/theatres/regal-kingstowne-rpx-1865"
+  kind: indoor
+  multiplex: true
+  fandango_id: AATUQ
+  source: regal
+  enabled: true
+
+- slug: regal-springfield
+  name: "Regal Springfield Town Center"
+  short_name: "Regal Springfield"
+  code: "Rgl Sprng"
+  address: "6859 Springfield Mall, Springfield, VA 22150"
+  lat: 38.77477
+  lng: -77.17419
+  neighborhood: "Springfield"
+  area: northern-virginia
+  url: "https://www.regmovies.com/theatres/regal-springfield-town-center-0595"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAXHI
+  source: regal
+  enabled: true
+
+- slug: regal-fairfax
+  name: "Regal Fairfax Towne Center"
+  short_name: "Regal Fairfax"
+  code: "Rgl Fairf"
+  address: "4110 West Ox Rd, Fairfax, VA 22033"
+  lat: 38.867
+  lng: -77.3668
+  neighborhood: "Fair Lakes"
+  area: northern-virginia
+  url: "https://www.regmovies.com/theatres/regal-fairfax-towne-center-1275"
+  kind: indoor
+  multiplex: true
+  fandango_id: AADYA
+  source: regal
+  enabled: true
+
+- slug: regal-majestic
+  name: "Regal Majestic & IMAX"
+  short_name: "Regal Majestic"
+  code: "Rgl Majst"
+  address: "900 Ellsworth Dr, Silver Spring, MD 20910"
+  lat: 38.9964
+  lng: -77.0256
+  neighborhood: "Downtown Silver Spring"
+  area: silver-spring-and-takoma
+  url: "https://www.regmovies.com/theatres/regal-majestic-1862"
+  kind: indoor
+  multiplex: true
+  fandango_id: AARON
+  source: regal
+  enabled: true
+
+- slug: regal-rockville
+  name: "Regal Rockville Center"
+  short_name: "Regal Rockville"
+  code: "Rgl Rockv"
+  address: "199 E Montgomery Ave, Rockville, MD 20850"
+  lat: 39.0848
+  lng: -77.1517
+  neighborhood: "Rockville Town Square"
+  area: bethesda-and-montgomery
+  url: "https://www.regmovies.com/theatres/regal-rockville-center-0336"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAIXZ
+  source: regal
+  enabled: true
+
+- slug: regal-hyattsville
+  name: "Regal Hyattsville Royale"
+  short_name: "Regal Hyattsville"
+  code: "Rgl Hyatt"
+  address: "6505 America Blvd, Hyattsville, MD 20782"
+  lat: 38.9691
+  lng: -76.9526
+  neighborhood: "Prince George's Plaza"
+  area: prince-georges
+  url: "https://www.regmovies.com/theatres/regal-hyattsville-royale-1863"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAUND
+  source: regal
+  enabled: true
+
+- slug: regal-laurel
+  name: "Regal Laurel Towne Centre"
+  short_name: "Regal Laurel"
+  code: "Rgl Laurl"
+  address: "14716 Baltimore Ave, Laurel, MD 20707"
+  lat: 39.0928
+  lng: -76.8558
+  neighborhood: "Laurel"
+  area: prince-georges
+  url: "https://www.regmovies.com/theatres/regal-laurel-towne-centre-0563"
+  kind: indoor
+  multiplex: true
+  fandango_id: AAXIB
+  source: regal
+  enabled: true
+
+# --- Smithsonian IMAX (schedules via the BigScreen Cinema Guide; see scripts/data_import/imax)
+- slug: lockheed-martin-imax
+  name: "Lockheed Martin IMAX Theater, National Air and Space Museum"
+  short_name: "Lockheed IMAX"
+  code: "NASM IMAX"
+  address: "600 Independence Ave SW, Washington, DC 20560"
+  lat: 38.88816
+  lng: -77.01986
+  neighborhood: "National Mall"
+  area: downtown-and-national-mall
+  url: "https://www.si.edu/theaters/lockheedmartin"
+  kind: indoor
+  source: imax
+  enabled: true
+  notes: "The Air and Space Museum's IMAX on the Mall: science documentaries by day and a Hollywood feature on the last Monday of each month. Daytime tickets are sold at the box office."
+
+- slug: airbus-imax
+  name: "Airbus IMAX Theater, Steven F. Udvar-Hazy Center"
+  short_name: "Airbus IMAX"
+  code: "Airbus"
+  address: "14390 Air and Space Museum Pkwy, Chantilly, VA 20151"
+  lat: 38.91111
+  lng: -77.44401
+  neighborhood: "Chantilly"
+  area: northern-virginia
+  url: "https://www.si.edu/theaters/airbus"
+  kind: indoor
+  source: imax
+  enabled: true
+  notes: "Laser IMAX at the Udvar-Hazy Center near Dulles: documentaries by day and a Hollywood feature most evenings."
+

@@ -70,3 +70,27 @@
   schedule: "45 9 * * *"
   module: "scripts.data_import.landmark.run:LandmarkSource"
   enabled: true
+
+# AMC and Regal block scripted requests to their own sites, so both read
+# Fandango's undocumented listings JSON. Fandango's terms restrict automated
+# access; set enabled: false here to drop them.
+- key: amc
+  name: "AMC theaters (Fandango listings)"
+  url: "https://www.amctheatres.com/movie-theatres/washington-d-c"
+  schedule: "50 9 * * *"
+  module: "scripts.data_import.amc.run:AMCSource"
+  enabled: true
+
+- key: regal
+  name: "Regal theaters (Fandango listings)"
+  url: "https://www.regmovies.com/"
+  schedule: "55 9 * * *"
+  module: "scripts.data_import.regal.run:RegalSource"
+  enabled: true
+
+- key: imax
+  name: "Smithsonian IMAX theaters (BigScreen Cinema Guide listings)"
+  url: "https://www.si.edu/theaters"
+  schedule: "0 10 * * *"
+  module: "scripts.data_import.imax.run:IMAXSource"
+  enabled: true

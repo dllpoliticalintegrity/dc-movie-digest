@@ -35,6 +35,8 @@ export function ListingsPage() {
         onSetEra={f.setEra}
         onSetView={f.setView}
         onClear={f.clear}
+        multiplex={f.multiplex}
+        onSetMultiplex={f.setMultiplex}
       />
 
       <div className="mt-6">
@@ -52,6 +54,7 @@ export function ListingsPage() {
           theaters={f.theaters}
           formats={f.formats}
           era={f.era}
+          multiplex={f.multiplex}
           view={f.view}
           hasFilters={f.hasFilters}
           onClearFilters={f.clear}

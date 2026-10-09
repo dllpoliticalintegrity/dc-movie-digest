@@ -44,4 +44,18 @@ describe('FilterPanel', () => {
     fireEvent.click(screen.getByText('clear'))
     expect(p.onClear).toHaveBeenCalled()
   })
+
+  it('switches multiplexes between special screenings and every showtime', () => {
+    const onSetMultiplex = vi.fn()
+    renderPanel({ multiplex: 'specials', onSetMultiplex })
+    fireEvent.click(screen.getByText('filters'))
+    expect(screen.getByRole('button', { name: 'special screenings' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'every showtime' }))
+    expect(onSetMultiplex).toHaveBeenCalledWith('all')
+  })
+
+  it('summarizes the every-showtime choice', () => {
+    renderPanel({ multiplex: 'all', onSetMultiplex: vi.fn() })
+    expect(screen.getByText('all theaters · every multiplex showtime')).toBeInTheDocument()
+  })
 })

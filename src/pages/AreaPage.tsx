@@ -22,7 +22,12 @@ export function AreaPage() {
       <h2 className="font-mono text-[10px] uppercase tracking-widest text-marquee border-b border-line pb-1 mt-6">Upcoming</h2>
       {theaters.length === 0
         ? <EmptyState message="NO THEATERS YET" hint="No covered theater in this area." />
-        : <UpcomingAt theaters={theaters.map(t => t.slug)} showTheater />}
+        : <UpcomingAt theaters={theaters.map(t => t.slug)} showTheater multiplex="specials" />}
+      {theaters.some(t => t.multiplex) && (
+        <p className="font-mono text-[10px] text-muted mt-4">
+          AMC and Regal theaters show only their special screenings here (re-releases, events, film prints); each theater&apos;s own page lists every showtime.
+        </p>
+      )}
     </Page>
   )
 }

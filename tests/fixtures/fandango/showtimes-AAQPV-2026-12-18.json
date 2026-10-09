@@ -1,0 +1,969 @@
+{
+ "viewModel": {
+  "theater": {
+   "isTicketing": true,
+   "details": {
+    "address1": "3111 K Street N.W.",
+    "address2": "",
+    "agePolicy": "...",
+    "amenities": [
+     {
+      "code": "ListeningDevices",
+      "name": "Listening Devices",
+      "id": "oO7N27wM",
+      "shortDescription": "Indicates whether a theater has listening devices available."
+     },
+     {
+      "code": "MobileTicket",
+      "name": "Mobile Tickets",
+      "id": "Gk5jd7Xl",
+      "shortDescription": "Indicates whether a theater support Mobile Tickets."
+     }
+    ],
+    "chainCode": "AMC",
+    "chainName": "AMC",
+    "city": "Washington",
+    "feeDisclosure": "Prices and fees include estimated tax per ticket.",
+    "geo": {
+     "latitude": 38.9026,
+     "longitude": -77.0614
+    },
+    "hasShowtimes": true,
+    "isTicketing": true,
+    "name": "AMC Georgetown 14",
+    "phone": null,
+    "state": "DC",
+    "theaterMessage": "AMC reserves the right to exercise special pricing options for unique in-theatre experiences.<br><br>\r\nFeature Presentations Start 10-15 Minutes Following Published Showtimes.<br><br>Metro accessible via Metro connection buses.<br><br>To find a film presented in 3D, look for the \"Digital 3D\" description. Some locations do not have Digital 3D available. All 3D, IMAX, alternative content, and premium services are subject to additional surcharges.",
+    "tqpMessageHeader": "",
+    "tqpMessageBody": "<b>R-Rated Age Policy:</b> For R-rated movies only, guests under 17 must be accompanied by a guardian who is 21 or older. Please be prepared to show ID at the theatre.",
+    "country": "US",
+    "amenitiesString": "Listening Devices,Mobile Tickets,Print at Home Tickets,Wheelchair Accessible,Ticket Kiosk,Stadium Seating,IMAX,Reserved Seating,Concession Pickup",
+    "chainLogoImage": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster.png/0/images/theaterpromo/amc_2022_v2.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/theaterpromo/amc_2022_v2.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster.png/0/images/theaterpromo/amc_2022_v2.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster.png/0/images/theaterpromo/amc_2022_v2.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster.png/0/images/theaterpromo/amc_2022_v2.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster.png/0/images/theaterpromo/amc_2022_v2.jpg"
+     },
+     "uri": "images/theaterpromo/amc_2022_v2.jpg"
+    },
+    "concessionAmenity": [
+     {
+      "name": "Concession Pickup",
+      "overlayDescription": "Buy your movie ticket, then order popcorn, candy, soda, and more for pickup at the concession area."
+     }
+    ],
+    "formattedID": "aaqpv",
+    "fullAddress": "3111 K Street N.W., Washington, DC 20007",
+    "hasConcessions": true,
+    "hasReservedSeating": true,
+    "id": "AAQPV",
+    "isOpen": true,
+    "isTemporarilyClosed": false,
+    "mapURI": "https://www.google.com/maps/search/?api=1&query=3111%20K%20Street%20N.W.%2C%20Washington%2C%20DC%2020007",
+    "promotedAmenities": [
+     {
+      "name": "Mobile Tickets",
+      "shortName": "Mobile",
+      "overlayName": "Mobile Tickets",
+      "overlayDescription": "Scan mobile tickets on the app or email.",
+      "description": "Send your ticket to your mobile device, go directly to the ticket taker and skip the box office line at many theaters.",
+      "icon": "icon icon-theater-amenity--mobile-ticketing",
+      "iconWhite": "icon icon-theater-amenity--mobile-ticketing--white"
+     },
+     {
+      "name": "Print at Home Tickets",
+      "shortName": "Print",
+      "overlayName": "Print Tickets",
+      "overlayDescription": "Print your tickets, scan at the theater.",
+      "description": "Print your tickets, go directly to the ticket taker and skip the box office line at many theaters.",
+      "icon": "icon icon-theater-amenity--print-at-home",
+      "iconWhite": "icon icon-theater-amenity--print-at-home--white"
+     },
+     {
+      "name": "Ticket Kiosk",
+      "shortName": "Kiosk",
+      "overlayName": "Ticket Kiosk",
+      "overlayDescription": "Pick up tickets at a self-service kiosk.",
+      "description": "Pick up your tickets at the self-service kiosk and skip the box office line at many theaters.",
+      "icon": "icon icon-theater-amenity--ticket-kiosk",
+      "iconWhite": "icon icon-theater-amenity--ticket-kiosk--white"
+     }
+    ],
+    "sluggedName": "amc-georgetown-14",
+    "theaterPageUrl": "/amc-georgetown-14-aaqpv/theater-page",
+    "zip": "20007",
+    "cityStateZip": "Washington, DC 20007"
+   }
+  },
+  "movies": [
+   {
+    "id": 237176,
+    "title": "Avengers: Doomsday (2026)",
+    "runtime": 0,
+    "releaseDate": "2026-12-18",
+    "rating": "Not Rated",
+    "poster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/237176/avengersdoomsday-posterart-presale.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/237176/avengersdoomsday-posterart-presale.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/237176/avengersdoomsday-posterart-presale.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/237176/avengersdoomsday-posterart-presale.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/237176/avengersdoomsday-posterart-presale.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/237176/avengersdoomsday-posterart-presale.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/237176/avengersdoomsday-posterart-presale.jpg"
+    },
+    "mopURI": "/avengers-doomsday-2026-237176/movie-overview",
+    "genres": [
+     "Action/Adventure",
+     "Sci-Fi/Fantasy"
+    ],
+    "variants": [
+     {
+      "filmFormatHeader": "Premium Format",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1123,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "200": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "300": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "400": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "500": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "full": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg"
+          },
+          "name": "Dolby Cinema @ AMC",
+          "description": "Dolby Cinema at AMC turns your movie into a state-of-the-art cinematic event. A million-to-one contrast ratio and ultra-vivid colors transform your viewing experience. Moving audio technology moves sound around in a 3D space, even above you. Spacious, reserved seats reverberate with the action."
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1150,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Kick back in an extra-comfy recliner and enjoy the show."
+         },
+         {
+          "id": 1607,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "200": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "300": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "400": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "500": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "full": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+          },
+          "name": "Infinity Vision",
+          "description": "Infinity Vision auditoriums meet rigorous technical standards, including a focus on the largest screens for maximum scale, the latest projection technology for superior brightness and clarity, and premium audio formats for fully immersive sound."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 237176,
+        "showtimes": [
+         {
+          "date": "7:15a",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-5406e61edf49822a155ec247759970804466067b939c0604b694b47358e8d8f6",
+          "id": 557227335,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "7:15 AM",
+          "ticketingDate": "2026-12-18+07:15",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "Infinity Vision",
+            "order": 3
+           },
+           {
+            "filterName": "Dolby Cinema",
+            "order": 4
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B07%3A15&from=mov_det_showtimes&source=desktop&mid=237176&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-5406e61edf49822a155ec247759970804466067b939c0604b694b47358e8d8f6"
+         },
+         {
+          "date": "11:00a",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-71d2d6546810ccd12479ff889c5d60d753ae9c861e2b7b368211727d6d5f8ff8",
+          "id": 556254693,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "11 o'clock AM",
+          "ticketingDate": "2026-12-18+11:00",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "Infinity Vision",
+            "order": 3
+           },
+           {
+            "filterName": "Dolby Cinema",
+            "order": 4
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B11%3A00&from=mov_det_showtimes&source=desktop&mid=237176&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-71d2d6546810ccd12479ff889c5d60d753ae9c861e2b7b368211727d6d5f8ff8"
+         },
+         {
+          "date": "2:00a",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-62a97107dd3e0c5fbf5d0b4d8d908b83831d3ae5de302261616363631c8a6894",
+          "id": 557227336,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "2 o'clock AM",
+          "ticketingDate": "2026-12-19+02:00",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "Infinity Vision",
+            "order": 3
+           },
+           {
+            "filterName": "Dolby Cinema",
+            "order": 4
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-19%2B02%3A00&from=mov_det_showtimes&source=desktop&mid=237176&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-62a97107dd3e0c5fbf5d0b4d8d908b83831d3ae5de302261616363631c8a6894"
+         }
+        ],
+        "amenityString": "Reserved seating, Closed caption, Accessibility devices available, Recliner Seats",
+        "amenitiesWithImage": [
+         {
+          "id": 1123,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "200": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "300": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "400": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "500": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg",
+            "full": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/9edd0680-8828-11f0-a588-3b078e6b3d8a--dolby-cinema-horizontal.svg"
+          },
+          "name": "Dolby Cinema @ AMC",
+          "description": "Dolby Cinema at AMC turns your movie into a state-of-the-art cinematic event. A million-to-one contrast ratio and ultra-vivid colors transform your viewing experience. Moving audio technology moves sound around in a 3D space, even above you. Spacious, reserved seats reverberate with the action."
+         },
+         {
+          "id": 1607,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "200": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "300": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "400": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "500": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "full": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+          },
+          "name": "Infinity Vision",
+          "description": "Infinity Vision auditoriums meet rigorous technical standards, including a focus on the largest screens for maximum scale, the latest projection technology for superior brightness and clarity, and premium audio formats for fully immersive sound."
+         }
+        ]
+       },
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1212,
+          "imageUrl": null,
+          "name": "PRIME at AMC",
+          "description": "A \"wow\" factor for all your senses. Reserve your recliner and get ready to see the action brought to life with a brilliant, larger-than-life screen and vibrant color. It\u2019s the kind of experience that pulls you in and doesn\u2019t let go."
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1150,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Kick back in an extra-comfy recliner and enjoy the show."
+         },
+         {
+          "id": 1607,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "200": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "300": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "400": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "500": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "full": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+          },
+          "name": "Infinity Vision",
+          "description": "Infinity Vision auditoriums meet rigorous technical standards, including a focus on the largest screens for maximum scale, the latest projection technology for superior brightness and clarity, and premium audio formats for fully immersive sound."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 237176,
+        "showtimes": [
+         {
+          "date": "4:00p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-4b702be11250fbbbb565efa0a5071bf8b61acd51575b6422a2cacdf59ee0abbb",
+          "id": 557208183,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "4 o'clock PM",
+          "ticketingDate": "2026-12-18+16:00",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "Infinity Vision",
+            "order": 3
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B16%3A00&from=mov_det_showtimes&source=desktop&mid=237176&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-4b702be11250fbbbb565efa0a5071bf8b61acd51575b6422a2cacdf59ee0abbb"
+         }
+        ],
+        "amenityString": "PRIME at AMC, Reserved seating, Closed caption, Accessibility devices available, Recliner Seats",
+        "amenitiesWithImage": [
+         {
+          "id": 1607,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "200": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "300": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "400": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "500": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "full": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+          },
+          "name": "Infinity Vision",
+          "description": "Infinity Vision auditoriums meet rigorous technical standards, including a focus on the largest screens for maximum scale, the latest projection technology for superior brightness and clarity, and premium audio formats for fully immersive sound."
+         }
+        ]
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--premium-experience",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--premium-experience"
+     },
+     {
+      "filmFormatHeader": "3D",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1009,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "200": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "300": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "400": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "500": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "full": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg"
+          },
+          "name": "RealD 3D",
+          "description": "RealD is the most widely used digital 3D cinema technology."
+         },
+         {
+          "id": 1478,
+          "imageUrl": null,
+          "name": "Laser at AMC",
+          "description": "Experience movies with even more brilliant brightness, dynamic detail, and crystal-clear contrast with Laser at AMC. It\u2019s a new era in cinema quality!"
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1150,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Kick back in an extra-comfy recliner and enjoy the show."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 246492,
+        "showtimes": [
+         {
+          "date": "7:45a",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-f9fc40af087836578249b0fd6fb871bf74138eade1e5a0220b3ebd68b9cb886d",
+          "id": 560048654,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "7:45 AM",
+          "ticketingDate": "2026-12-18+07:45",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "3D",
+            "order": 7
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B07%3A45&from=mov_det_showtimes&source=desktop&mid=246492&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-f9fc40af087836578249b0fd6fb871bf74138eade1e5a0220b3ebd68b9cb886d"
+         },
+         {
+          "date": "11:30a",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-5aa547b70ab2e42beae3f411b1efff5f218870a8047ea565e08a560a8988898f",
+          "id": 560048653,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "11:30 AM",
+          "ticketingDate": "2026-12-18+11:30",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "3D",
+            "order": 7
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B11%3A30&from=mov_det_showtimes&source=desktop&mid=246492&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-5aa547b70ab2e42beae3f411b1efff5f218870a8047ea565e08a560a8988898f"
+         }
+        ],
+        "amenityString": "Laser at AMC, Reserved seating, Closed caption, Accessibility devices available, Recliner Seats",
+        "amenitiesWithImage": [
+         {
+          "id": 1009,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "200": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "300": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "400": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "500": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg",
+            "full": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/88ae9ea0-8828-11f0-ab6e-6bc4e16d49df--reald3d.svg"
+          },
+          "name": "RealD 3D",
+          "description": "RealD is the most widely used digital 3D cinema technology."
+         }
+        ]
+       },
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1257,
+          "imageUrl": null,
+          "name": "PRIME 3D at AMC",
+          "description": "A \"wow\" factor for all your senses. Reserve your recliner and get ready to see the action brought to life with a brilliant, larger-than-life screen and vibrant color. It\u2019s the kind of experience that pulls you in and doesn\u2019t let go."
+         },
+         {
+          "id": 1014,
+          "imageUrl": null,
+          "name": "Digital 3D",
+          "description": "Digital 3D describes presentations  where three-dimensional images are projected digitally."
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1150,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Kick back in an extra-comfy recliner and enjoy the show."
+         },
+         {
+          "id": 1607,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "200": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "300": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "400": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "500": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "full": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+          },
+          "name": "Infinity Vision",
+          "description": "Infinity Vision auditoriums meet rigorous technical standards, including a focus on the largest screens for maximum scale, the latest projection technology for superior brightness and clarity, and premium audio formats for fully immersive sound."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 246492,
+        "showtimes": [
+         {
+          "date": "7:45p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-d0b37aaedbe24f0d24db99640da8b45de4db27ef807c822c481bf68463f09009",
+          "id": 557208184,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "7:45 PM",
+          "ticketingDate": "2026-12-18+19:45",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "Infinity Vision",
+            "order": 3
+           },
+           {
+            "filterName": "3D",
+            "order": 7
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B19%3A45&from=mov_det_showtimes&source=desktop&mid=246492&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-d0b37aaedbe24f0d24db99640da8b45de4db27ef807c822c481bf68463f09009"
+         }
+        ],
+        "amenityString": "PRIME 3D at AMC, Digital 3D, Reserved seating, Closed caption, Accessibility devices available, Recliner Seats",
+        "amenitiesWithImage": [
+         {
+          "id": 1607,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "200": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "300": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "400": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "500": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg",
+            "full": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/2b411020-7af0-11f1-a158-a1288b53df76--brck_gfx00_ribbon_anim_12k_v037_print_3x.svg"
+          },
+          "name": "Infinity Vision",
+          "description": "Infinity Vision auditoriums meet rigorous technical standards, including a focus on the largest screens for maximum scale, the latest projection technology for superior brightness and clarity, and premium audio formats for fully immersive sound."
+         }
+        ]
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--3d",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--3d"
+     },
+     {
+      "filmFormatHeader": "Standard",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1478,
+          "imageUrl": null,
+          "name": "Laser at AMC",
+          "description": "Experience movies with even more brilliant brightness, dynamic detail, and crystal-clear contrast with Laser at AMC. It\u2019s a new era in cinema quality!"
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1150,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Kick back in an extra-comfy recliner and enjoy the show."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 237176,
+        "showtimes": [
+         {
+          "date": "8:45a",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-2712b37ab2224fa6b769d45350ca2446562c4231d190e95b154e86864c033369",
+          "id": 560048656,
+          "isSoldOut": false,
+          "matineeMessage": "20% OFF",
+          "message": null,
+          "screenReaderTime": "8:45 AM",
+          "ticketingDate": "2026-12-18+08:45",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B08%3A45&from=mov_det_showtimes&source=desktop&mid=237176&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-2712b37ab2224fa6b769d45350ca2446562c4231d190e95b154e86864c033369"
+         },
+         {
+          "date": "12:30p",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-537188ecc2e4340195b0749f8d8fcd27834c601ee6cd88ae199e0b45c2e8a772",
+          "id": 560048660,
+          "isSoldOut": false,
+          "matineeMessage": "20% OFF",
+          "message": null,
+          "screenReaderTime": "12:30 PM",
+          "ticketingDate": "2026-12-18+12:30",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B12%3A30&from=mov_det_showtimes&source=desktop&mid=237176&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-537188ecc2e4340195b0749f8d8fcd27834c601ee6cd88ae199e0b45c2e8a772"
+         },
+         {
+          "date": "12:00a",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-89a4d3e7d13ca18f1f72f8970d352bca5291ab1a49c7ad3ad8a3f11bad61d8e8",
+          "id": 560048658,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "12 o'clock AM",
+          "ticketingDate": "2026-12-19+00:00",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-19%2B00%3A00&from=mov_det_showtimes&source=desktop&mid=237176&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-89a4d3e7d13ca18f1f72f8970d352bca5291ab1a49c7ad3ad8a3f11bad61d8e8"
+         }
+        ],
+        "amenityString": "Laser at AMC, Reserved seating, Closed caption, Accessibility devices available, Recliner Seats",
+        "amenitiesWithImage": []
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--standard",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--standard"
+     }
+    ],
+    "hasMatinee": true,
+    "isFavorite": false
+   },
+   {
+    "id": 244800,
+    "title": "Dune: Part Three (2026)",
+    "runtime": 0,
+    "releaseDate": "2026-12-18",
+    "rating": "Not Rated",
+    "poster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/244800/DUNE_PART_3_TSR_Apple_Poster_2764x4096.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/244800/DUNE_PART_3_TSR_Apple_Poster_2764x4096.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/244800/DUNE_PART_3_TSR_Apple_Poster_2764x4096.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/244800/DUNE_PART_3_TSR_Apple_Poster_2764x4096.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/244800/DUNE_PART_3_TSR_Apple_Poster_2764x4096.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/244800/DUNE_PART_3_TSR_Apple_Poster_2764x4096.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/244800/DUNE_PART_3_TSR_Apple_Poster_2764x4096.jpg"
+    },
+    "mopURI": "/dune-part-three-2026-244800/movie-overview",
+    "genres": [
+     "Action/Adventure",
+     "Sci-Fi/Fantasy"
+    ],
+    "variants": [
+     {
+      "filmFormatHeader": "Premium Format",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1002,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "200": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "300": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "400": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "500": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "full": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg"
+          },
+          "name": "IMAX",
+          "description": "IMAX\u00ae digital projection uses dual projectors with sub-pixel alignment to produce clear, high contrast images, with powerful, laser-aligned digital sound and customized theatre geometry, creating the world's most immersive digital movie experience."
+         },
+         {
+          "id": 1120,
+          "imageUrl": null,
+          "name": "IMAX with Laser",
+          "description": "IMAX with laser represents a quantum leap in cinema technology \u2013 providing audiences with the sharpest, brightest, clearest and most vivid digital images ever, combined with a whole new level of immersive audio."
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 246859,
+        "showtimes": [
+         {
+          "date": "8:30a",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-27918e6293b63195e4c3841f2c49c802e886fa99205e1e02d9ad461558336df5",
+          "id": 560466538,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "8:30 AM",
+          "ticketingDate": "2026-12-18+08:30",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "IMAX",
+            "order": 2
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B08%3A30&from=mov_det_showtimes&source=desktop&mid=246859&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-27918e6293b63195e4c3841f2c49c802e886fa99205e1e02d9ad461558336df5"
+         },
+         {
+          "date": "12:00p",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-fbb2f4cd0bf4c9b11a477754df9d458e47f9f69209c357691e9f5273dc9eb8cf",
+          "id": 560466543,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "12 o'clock PM",
+          "ticketingDate": "2026-12-18+12:00",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "IMAX",
+            "order": 2
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B12%3A00&from=mov_det_showtimes&source=desktop&mid=246859&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-fbb2f4cd0bf4c9b11a477754df9d458e47f9f69209c357691e9f5273dc9eb8cf"
+         },
+         {
+          "date": "1:45a",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-6739168d1026c4ba23c707dcf5b1b15cde6318945d150ad0ace240c2226a757d",
+          "id": 560466539,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "1:45 AM",
+          "ticketingDate": "2026-12-19+01:45",
+          "type": "available",
+          "filmFormat": [
+           {
+            "filterName": "IMAX",
+            "order": 2
+           }
+          ],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-19%2B01%3A45&from=mov_det_showtimes&source=desktop&mid=246859&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-6739168d1026c4ba23c707dcf5b1b15cde6318945d150ad0ace240c2226a757d"
+         }
+        ],
+        "amenityString": "IMAX with Laser, Reserved seating, Closed caption, Accessibility devices available",
+        "amenitiesWithImage": [
+         {
+          "id": 1002,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "200": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "300": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "400": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "500": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg",
+            "full": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg"
+           },
+           "uri": "https://images.fandango.com/cms/assets/8ef537b0-8828-11f0-a588-3b078e6b3d8a--imax.svg"
+          },
+          "name": "IMAX",
+          "description": "IMAX\u00ae digital projection uses dual projectors with sub-pixel alignment to produce clear, high contrast images, with powerful, laser-aligned digital sound and customized theatre geometry, creating the world's most immersive digital movie experience."
+         }
+        ]
+       },
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1212,
+          "imageUrl": null,
+          "name": "PRIME at AMC",
+          "description": "A \"wow\" factor for all your senses. Reserve your recliner and get ready to see the action brought to life with a brilliant, larger-than-life screen and vibrant color. It\u2019s the kind of experience that pulls you in and doesn\u2019t let go."
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1150,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Kick back in an extra-comfy recliner and enjoy the show."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 246860,
+        "showtimes": [
+         {
+          "date": "9:00a",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-f3e85840e94c70d3ba1b6ef88dfcb8431908572fc01d138edb39488aae6d4753",
+          "id": 560466535,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "9 o'clock AM",
+          "ticketingDate": "2026-12-18+09:00",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B09%3A00&from=mov_det_showtimes&source=desktop&mid=246860&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-f3e85840e94c70d3ba1b6ef88dfcb8431908572fc01d138edb39488aae6d4753"
+         },
+         {
+          "date": "12:30p",
+          "expired": false,
+          "hasMatineeMessage": true,
+          "showtimeHashCode": "v2-485ede4cf17d1f36d24814adbd481311d6ea10036e6a228cdd2c3e16baa66f81",
+          "id": 560466537,
+          "isSoldOut": false,
+          "matineeMessage": "UP TO 15% OFF",
+          "message": null,
+          "screenReaderTime": "12:30 PM",
+          "ticketingDate": "2026-12-18+12:30",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-12-18%2B12%3A30&from=mov_det_showtimes&source=desktop&mid=246860&tid=AAQPV&dfam=webbrowser&showtimehashcode=v2-485ede4cf17d1f36d24814adbd481311d6ea10036e6a228cdd2c3e16baa66f81"
+         }
+        ],
+        "amenityString": "PRIME at AMC, Reserved seating, Closed caption, Accessibility devices available, Recliner Seats",
+        "amenitiesWithImage": []
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--premium-experience",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--premium-experience"
+     }
+    ],
+    "hasMatinee": true,
+    "isFavorite": false
+   }
+  ],
+  "date": "2026-12-18",
+  "formats": [
+   "IMAX",
+   "Infinity Vision",
+   "Dolby Cinema",
+   "3D"
+  ]
+ }
+}

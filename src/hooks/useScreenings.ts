@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import type { ScreeningRow } from '@/lib/supabase-types'
 import { addDays, localMidnightIso } from '@/lib/dates'
 import { eraYearBounds, type Era } from '@/lib/era'
+import { multiplexSpecialsFilter, type MultiplexMode } from '@/lib/theaters'
 
 export type { ScreeningRow }
 
@@ -17,6 +18,8 @@ export type ScreeningQuery = {
   formats?: string[]
   /** new releases vs rereleases (undefined = all) */
   era?: Era
+  /** at AMC and Regal, list only special screenings (default) or every showtime */
+  multiplex?: MultiplexMode
 }
 
 type Result = { key: string; screenings: ScreeningRow[]; error: string | null }
@@ -27,6 +30,7 @@ const MAX_ROWS = 20000
 
 async function fetchAllScreenings(q: ScreeningQuery, era: Era): Promise<ScreeningRow[]> {
   const { minYear, maxYear } = eraYearBounds(era)
+  const specials = q.multiplex === 'all' ? null : multiplexSpecialsFilter(q.theaters)
   const out: ScreeningRow[] = []
   for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
     let query = supabase.from('screenings').select('*')
@@ -39,6 +43,7 @@ async function fetchAllScreenings(q: ScreeningQuery, era: Era): Promise<Screenin
     if (q.formats && q.formats.length > 0) query = query.in('format', q.formats)
     if (minYear !== undefined) query = query.gte('film_year', minYear)   // null years drop out of both buckets
     if (maxYear !== undefined) query = query.lte('film_year', maxYear)
+    if (specials) query = query.or(specials)
     const { data, error } = await query
     if (error) throw new Error(error.message)
     const rows = (data ?? []) as ScreeningRow[]
@@ -52,7 +57,8 @@ export function useScreenings(q: ScreeningQuery) {
   const theatersKey = q.theaters?.join(',') ?? '*'
   const formatsKey = q.formats?.join(',') ?? ''
   const era = q.era ?? 'all'
-  const key = `${q.from}|${q.to}|${theatersKey}|${formatsKey}|${era}`
+  const multiplex = q.multiplex ?? 'specials'
+  const key = `${q.from}|${q.to}|${theatersKey}|${formatsKey}|${era}|${multiplex}`
   // The result remembers which query it answers; a different key means "loading".
   const [result, setResult] = useState<Result>({ key: '', screenings: [], error: null })
 
@@ -75,12 +81,13 @@ export function useScreenings(q: ScreeningQuery) {
  * (a UTC-midnight day stamp). The range is converted to local midnight so
  * late shows land on the evening they happen for the viewer.
  */
-export function useScreeningsForWeek(monday: Date, theaters?: string[], formats?: string[], era?: Era) {
+export function useScreeningsForWeek(monday: Date, theaters?: string[], formats?: string[], era?: Era, multiplex?: MultiplexMode) {
   return useScreenings({
     from: localMidnightIso(monday),
     to: localMidnightIso(addDays(monday, 7)),
     theaters,
     formats,
     era,
+    multiplex,
   })
 }

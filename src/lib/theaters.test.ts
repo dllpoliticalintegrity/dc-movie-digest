@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { THEATERS, ALL_THEATERS, AREAS, theaterBySlug, theaterName, theaterCode, theatersInArea, SOURCES } from './theaters'
+import { THEATERS, ALL_THEATERS, AREAS, theaterBySlug, theaterName, theaterCode, theatersInArea, SOURCES, MULTIPLEX_SLUGS, isMultiplex, multiplexSpecialsFilter } from './theaters'
 
 describe('theater registry', () => {
   it('every theater points at a known area and every enabled theater at an enabled source', () => {
@@ -25,5 +25,20 @@ describe('theater registry', () => {
     expect(theaterCode('afi-silver')).toBe('AFI')
     expect(theaterCode('alamo-crystal-city')).toBe('AlamoCC')
     expect(theaterCode('nope')).toBe('nope')
+  })
+})
+
+describe('multiplexes', () => {
+  it('flags the AMC and Regal theaters, each with a Fandango id', () => {
+    expect(MULTIPLEX_SLUGS).toContain('amc-georgetown')
+    expect(MULTIPLEX_SLUGS).toContain('regal-gallery-place')
+    expect(isMultiplex('afi-silver')).toBe(false)
+    for (const slug of MULTIPLEX_SLUGS) expect(theaterBySlug(slug)?.fandango_id, slug).toMatch(/^[A-Z]{5}$/)
+  })
+
+  it('builds a specials filter scoped to the multiplexes in the query', () => {
+    const f = multiplexSpecialsFilter(['afi-silver', 'regal-majestic'], new Date(2026, 5, 1))
+    expect(f).toBe('theater.not.in.(regal-majestic),series.not.is.null,format.in.(35mm,70mm,16mm,imax70),film_year.lte.2024')
+    expect(multiplexSpecialsFilter(['afi-silver'])).toBeNull()
   })
 })

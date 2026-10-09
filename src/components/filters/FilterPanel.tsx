@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AREAS, THEATERS } from '@/lib/theaters'
+import { AREAS, MULTIPLEX_SLUGS, THEATERS, type MultiplexMode } from '@/lib/theaters'
 import { FORMATS, formatLabel } from '@/lib/formats'
 import type { View } from '@/hooks/useFilterState'
 import { ERAS, ERA_LABELS, type Era } from '@/lib/era'
@@ -17,6 +17,9 @@ export interface FilterPanelProps {
   onClear: () => void
   /** show the by-film / by-time switch (the month grid has no such modes) */
   viewSwitch?: boolean
+  /** AMC / Regal: special screenings only, or every showtime (switch hidden when absent) */
+  multiplex?: MultiplexMode
+  onSetMultiplex?: (m: MultiplexMode) => void
 }
 
 /** Collapsible panel: which theaters' listings to show (remembered), formats, and the view mode. */
@@ -26,6 +29,8 @@ export function FilterPanel(p: FilterPanelProps) {
   const summary = p.theaters === null ? 'all theaters' : `${p.theaters.length} of ${THEATERS.length} theaters`
   const fmtSummary = p.formats.length > 0 ? ` · ${p.formats.map(formatLabel).join(', ')}` : ''
   const eraSummary = p.era !== 'all' ? ` · ${ERA_LABELS[p.era]}` : ''
+  const multiplexSummary = p.multiplex === 'all' ? ' · every multiplex showtime' : ''
+  const showMultiplex = p.onSetMultiplex !== undefined && MULTIPLEX_SLUGS.length > 0
 
   return (
     <div className="font-mono text-xs">
@@ -37,8 +42,8 @@ export function FilterPanel(p: FilterPanelProps) {
         >
           {open ? 'hide filters' : 'filters'}
         </button>
-        <span className="text-muted">{summary}{fmtSummary}{eraSummary}</span>
-        {(p.theaters !== null || p.formats.length > 0 || p.era !== 'all') && (
+        <span className="text-muted">{summary}{fmtSummary}{eraSummary}{multiplexSummary}</span>
+        {(p.theaters !== null || p.formats.length > 0 || p.era !== 'all' || p.multiplex === 'all') && (
           <button onClick={p.onClear} className="underline text-muted hover:text-marquee">clear</button>
         )}
         <span className="ml-auto flex gap-1" role="group" aria-label="era">
@@ -74,6 +79,26 @@ export function FilterPanel(p: FilterPanelProps) {
             <button onClick={() => p.onSetTheaters([])} className="underline text-muted hover:text-marquee">none</button>
             <span className="text-muted/70">— your choice is remembered on this device</span>
           </div>
+          {showMultiplex && (
+            <div>
+              <div className="text-[10px] uppercase tracking-widest text-muted mb-1">AMC &amp; Regal</div>
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="multiplex showtimes">
+                {(['specials', 'all'] as MultiplexMode[]).map(m => (
+                  <button
+                    key={m}
+                    onClick={() => p.onSetMultiplex?.(m)}
+                    aria-pressed={(p.multiplex ?? 'specials') === m}
+                    className={`px-2 py-0.5 border ${(p.multiplex ?? 'specials') === m ? 'border-marquee text-marquee' : 'border-line text-muted hover:text-cream'}`}
+                  >
+                    {m === 'specials' ? 'special screenings' : 'every showtime'}
+                  </button>
+                ))}
+                <span className="text-[10px] text-muted/70">
+                  special = re-releases, Fathom events, repertory bookings and film prints
+                </span>
+              </div>
+            </div>
+          )}
           <div className="text-[10px] text-muted/70">
             "New releases" are films from this year or last; "rereleases" are older. Films with no known year appear only under "all".
           </div>

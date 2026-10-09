@@ -1,0 +1,841 @@
+{
+ "viewModel": {
+  "theater": {
+   "isTicketing": true,
+   "details": {
+    "address1": "701 Seventh Street NW",
+    "address2": "",
+    "agePolicy": "<p>Child tickets are valid for children 11 years and under. Senior tickets are valid for adults 60 years and older. Not all ticket types are available for all performances. Valid IDs will be required to attend \"R\" movies. You must be at least 17 years of age or have your parent accompany you to view the movie. Age requirement may be higher in certain states and localities. IDs will be checked at the theatre. Children 6 and under are not allowed to attend Rated R features.</p>",
+    "amenities": [
+     {
+      "code": "BeerAndWine",
+      "name": "Beer and Wine",
+      "id": "Lb3Am3qG",
+      "shortDescription": "Indicates whether the theater offers beer and wine."
+     },
+     {
+      "code": "DigitalProjection",
+      "name": "Digital Projection",
+      "id": "Z65OQ7lJ",
+      "shortDescription": "Indicates whether a theater has Digital Projection auditoriums."
+     },
+     {
+      "code": "ListeningDevices",
+      "name": "Listening Devices",
+      "id": "oO7N27wM",
+      "shortDescription": "Indicates whether a theater has listening devices available."
+     },
+     {
+      "code": "MobileTicket",
+      "name": "Mobile Tickets",
+      "id": "Gk5jd7Xl",
+      "shortDescription": "Indicates whether a theater support Mobile Tickets."
+     },
+     {
+      "code": "PrintAtHome",
+      "name": "Print at Home Tickets",
+      "id": "RV54A31M",
+      "shortDescription": "Indicates whether a theater has Print at Home enabled."
+     },
+     {
+      "code": "ReservedSeating",
+      "name": "Reserved Seating",
+      "id": "RnElk7PO",
+      "shortDescription": "Indicates whether a theater has Reserved Seating enabled."
+     },
+     {
+      "code": "AllStadium",
+      "name": "Stadium Seating",
+      "id": "zq5Rk3ex",
+      "shortDescription": "Indicates whether the theater has all stadium seating."
+     },
+     {
+      "code": "Kiosk",
+      "name": "Ticket Kiosk",
+      "id": "NJEX4EX1",
+      "shortDescription": "Indicates whether a theater has a kiosk on site."
+     },
+     {
+      "code": "Wheelchair",
+      "name": "Wheelchair Accessible",
+      "id": "6NExo7mG",
+      "shortDescription": "Indicates whether a theater has wheel chair seating."
+     }
+    ],
+    "chainCode": "REGL",
+    "chainName": "Regal",
+    "city": "Washington",
+    "feeDisclosure": "Prices and fees include estimated tax per ticket.",
+    "geo": {
+     "latitude": 38.89883,
+     "longitude": -77.02177
+    },
+    "hasShowtimes": true,
+    "isTicketing": true,
+    "name": "Regal Gallery Place & 4DX",
+    "phone": "202-393-2121",
+    "state": "DC",
+    "theaterMessage": null,
+    "tqpMessageHeader": "",
+    "tqpMessageBody": "",
+    "country": "US",
+    "amenitiesString": "Beer and Wine,Digital Projection,Listening Devices,Mobile Tickets,Print at Home Tickets,Reserved Seating,Stadium Seating,Ticket Kiosk,Wheelchair Accessible",
+    "chainLogoImage": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster.png/0/images/theaterlogos/tlp_newregallogo_v4.gif",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/theaterlogos/tlp_newregallogo_v4.gif",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster.png/0/images/theaterlogos/tlp_newregallogo_v4.gif",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster.png/0/images/theaterlogos/tlp_newregallogo_v4.gif",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster.png/0/images/theaterlogos/tlp_newregallogo_v4.gif",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster.png/0/images/theaterlogos/tlp_newregallogo_v4.gif"
+     },
+     "uri": "images/theaterlogos/tlp_newregallogo_v4.gif"
+    },
+    "concessionAmenity": [],
+    "formattedID": "aatar",
+    "fullAddress": "701 Seventh Street NW, Washington, DC 20001",
+    "hasConcessions": false,
+    "hasReservedSeating": true,
+    "id": "AATAR",
+    "isOpen": true,
+    "isTemporarilyClosed": false,
+    "mapURI": "https://www.google.com/maps/search/?api=1&query=701%20Seventh%20Street%20NW%2C%20Washington%2C%20DC%2020001",
+    "mobileChainLogoImage": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/theaterlogos/regal_TM_logo_horizontal_white.png",
+    "promotedAmenities": [
+     {
+      "name": "Mobile Tickets",
+      "shortName": "Mobile",
+      "overlayName": "Mobile Tickets",
+      "overlayDescription": "Scan mobile tickets on the app or email.",
+      "description": "Send your ticket to your mobile device, go directly to the ticket taker and skip the box office line at many theaters.",
+      "icon": "icon icon-theater-amenity--mobile-ticketing",
+      "iconWhite": "icon icon-theater-amenity--mobile-ticketing--white"
+     },
+     {
+      "name": "Print at Home Tickets",
+      "shortName": "Print",
+      "overlayName": "Print Tickets",
+      "overlayDescription": "Print your tickets, scan at the theater.",
+      "description": "Print your tickets, go directly to the ticket taker and skip the box office line at many theaters.",
+      "icon": "icon icon-theater-amenity--print-at-home",
+      "iconWhite": "icon icon-theater-amenity--print-at-home--white"
+     },
+     {
+      "name": "Ticket Kiosk",
+      "shortName": "Kiosk",
+      "overlayName": "Ticket Kiosk",
+      "overlayDescription": "Pick up tickets at a self-service kiosk.",
+      "description": "Pick up your tickets at the self-service kiosk and skip the box office line at many theaters.",
+      "icon": "icon icon-theater-amenity--ticket-kiosk",
+      "iconWhite": "icon icon-theater-amenity--ticket-kiosk--white"
+     }
+    ],
+    "sluggedName": "regal-gallery-place-and-4dx",
+    "theaterPageUrl": "/regal-gallery-place-and-4dx-aatar/theater-page",
+    "zip": "20001",
+    "cityStateZip": "Washington, DC 20001"
+   }
+  },
+  "movies": [
+   {
+    "id": 41270,
+    "title": "In the Mouth of Madness",
+    "runtime": 95,
+    "releaseDate": null,
+    "rating": "R",
+    "poster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg"
+    },
+    "darkPoster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/41270/in_the_mouth_of_madness.jpg"
+    },
+    "mopURI": "/in-the-mouth-of-madness-41270/movie-overview",
+    "genres": [
+     "Horror"
+    ],
+    "variants": [
+     {
+      "filmFormatHeader": "Standard",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1071,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Added comfort is available with Recliner Seats adjustable to multiple positions and with padded footrests."
+         },
+         {
+          "id": 1283,
+          "imageUrl": null,
+          "name": "Stadium Seating",
+          "description": "This auditorium has stadium seating."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 41270,
+        "showtimes": [
+         {
+          "date": "12:00p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-36c78e2d396e65c840490453e9a4d159bf18cab587521bb7cca3f6cfe50c9b47",
+          "id": 564107254,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "12 o'clock PM",
+          "ticketingDate": "2026-10-09+12:00",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B12%3A00&from=mov_det_showtimes&source=desktop&mid=41270&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-36c78e2d396e65c840490453e9a4d159bf18cab587521bb7cca3f6cfe50c9b47"
+         },
+         {
+          "date": "2:30p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-35cbb48e456d2e1a08d0a1baa9d63a463f698df13457c4b98f8c5a6b95eb13ab",
+          "id": 564107255,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "2:30 PM",
+          "ticketingDate": "2026-10-09+14:30",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B14%3A30&from=mov_det_showtimes&source=desktop&mid=41270&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-35cbb48e456d2e1a08d0a1baa9d63a463f698df13457c4b98f8c5a6b95eb13ab"
+         },
+         {
+          "date": "5:00p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-ac99859c5db94a3253192ce2ee7fc4ae9eb0253a40072fd4a1c0de2e0ebe0789",
+          "id": 564107256,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "5 o'clock PM",
+          "ticketingDate": "2026-10-09+17:00",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B17%3A00&from=mov_det_showtimes&source=desktop&mid=41270&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-ac99859c5db94a3253192ce2ee7fc4ae9eb0253a40072fd4a1c0de2e0ebe0789"
+         },
+         {
+          "date": "7:30p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-4d5d46555ff40702c207ed4d40dfb7bf24382f75594416908a43d505b40fc48c",
+          "id": 564107257,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "7:30 PM",
+          "ticketingDate": "2026-10-09+19:30",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B19%3A30&from=mov_det_showtimes&source=desktop&mid=41270&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-4d5d46555ff40702c207ed4d40dfb7bf24382f75594416908a43d505b40fc48c"
+         },
+         {
+          "date": "10:00p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-b87895782a8057b1a4a317b7318dea7e18203e2555b11dc49fd9a5193c0ec457",
+          "id": 564107258,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "10 o'clock PM",
+          "ticketingDate": "2026-10-09+22:00",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B22%3A00&from=mov_det_showtimes&source=desktop&mid=41270&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-b87895782a8057b1a4a317b7318dea7e18203e2555b11dc49fd9a5193c0ec457"
+         }
+        ],
+        "amenityString": "Reserved seating, Closed caption, Recliner Seats, Stadium Seating",
+        "amenitiesWithImage": []
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--standard",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--standard"
+     }
+    ],
+    "hasMatinee": false,
+    "isFavorite": false
+   },
+   {
+    "id": 247432,
+    "title": "Monster Mia",
+    "runtime": 81,
+    "releaseDate": "2026-10-09",
+    "rating": "Not Rated",
+    "poster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/247432/Monster Mia.jpg"
+    },
+    "darkPoster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/247432/Monster%20Mia.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/247432/Monster Mia.jpg"
+    },
+    "mopURI": "/monster-mia-247432/movie-overview",
+    "genres": [
+     "Action/Adventure",
+     "Animation",
+     "Comedy",
+     "Kids & Family",
+     "Sci-Fi/Fantasy"
+    ],
+    "variants": [
+     {
+      "filmFormatHeader": "Standard",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1071,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Added comfort is available with Recliner Seats adjustable to multiple positions and with padded footrests."
+         },
+         {
+          "id": 1283,
+          "imageUrl": null,
+          "name": "Stadium Seating",
+          "description": "This auditorium has stadium seating."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 247432,
+        "showtimes": [
+         {
+          "date": "11:55a",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-db2aa99ded4e8815c7cf3c015fd4d37df1da7cde6872b98731b1a7f0648bc48e",
+          "id": 566689923,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "11:55 AM",
+          "ticketingDate": "2026-10-09+11:55",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B11%3A55&from=mov_det_showtimes&source=desktop&mid=247432&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-db2aa99ded4e8815c7cf3c015fd4d37df1da7cde6872b98731b1a7f0648bc48e"
+         },
+         {
+          "date": "2:10p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-3c14cfe1c80073982d70a38c0dfd024cf6e5415ccec2772ccb37e50b83bc0fcd",
+          "id": 564145830,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "2:10 PM",
+          "ticketingDate": "2026-10-09+14:10",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B14%3A10&from=mov_det_showtimes&source=desktop&mid=247432&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-3c14cfe1c80073982d70a38c0dfd024cf6e5415ccec2772ccb37e50b83bc0fcd"
+         },
+         {
+          "date": "4:25p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-5d2df0666a23e80ff1a2beb523f441d72c497edf73662e320a8e83db49d9b23d",
+          "id": 564145831,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "4:25 PM",
+          "ticketingDate": "2026-10-09+16:25",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B16%3A25&from=mov_det_showtimes&source=desktop&mid=247432&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-5d2df0666a23e80ff1a2beb523f441d72c497edf73662e320a8e83db49d9b23d"
+         }
+        ],
+        "amenityString": "Reserved seating, Recliner Seats, Stadium Seating",
+        "amenitiesWithImage": []
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--standard",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--standard"
+     }
+    ],
+    "hasMatinee": false,
+    "isFavorite": false
+   },
+   {
+    "id": 246464,
+    "title": "Other Mommy (2026)",
+    "runtime": 93,
+    "releaseDate": "2026-10-09",
+    "rating": "R",
+    "poster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg"
+    },
+    "darkPoster": {
+     "size": {
+      "100": "https://images.fandango.com/ImageRenderer/100/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "200": "https://images.fandango.com/ImageRenderer/200/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "300": "https://images.fandango.com/ImageRenderer/300/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "400": "https://images.fandango.com/ImageRenderer/400/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "500": "https://images.fandango.com/ImageRenderer/500/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg",
+      "full": "https://images.fandango.com/ImageRenderer/0/0/redesign/static/img/default_poster--dark-mode.png/0/images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg"
+     },
+     "uri": "images/MasterRepository/fandango/246464/OTM_1Sheet4_RedStanding_RGB_1.jpg"
+    },
+    "mopURI": "/other-mommy-2026-246464/movie-overview",
+    "genres": [
+     "Horror",
+     "Mystery & Thriller"
+    ],
+    "variants": [
+     {
+      "filmFormatHeader": "Premium Format",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 1074,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/render/interlace/quality-65/resize-100/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "200": "https://images.fandango.com/render/interlace/quality-65/resize-200/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "300": "https://images.fandango.com/render/interlace/quality-65/resize-300/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "400": "https://images.fandango.com/render/interlace/quality-65/resize-400/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "500": "https://images.fandango.com/render/interlace/quality-65/resize-500/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "full": "https://images.fandango.com/render/interlace/quality-65/resize-0/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png"
+           },
+           "uri": "images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png"
+          },
+          "name": "4DX",
+          "description": "A premier movie experience that combines digital 3D technology with seat movement plus realistic effects like wind, fog and scents. NOTICE: When purchasing a 4DX ticket you confirm that you understand, agree to and will comply with the 4DX Safety Guidelines. You enter at your own risk and 4DX accepts no liability for any injury or damage suffered as a result of viewing a presentation in a theatre equipped with 4DX Motion Chairs. 4DX available for guests ages 4 and up. All children must be 3.5 feet or taller. "
+         },
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 2012,
+          "imageUrl": null,
+          "name": "No passes",
+          "description": "Vouchers and coupons for free or discounted admission cannot be used for this showing. Refer to your pass for details."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1071,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Added comfort is available with Recliner Seats adjustable to multiple positions and with padded footrests."
+         },
+         {
+          "id": 1283,
+          "imageUrl": null,
+          "name": "Stadium Seating",
+          "description": "This auditorium has stadium seating."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 246464,
+        "showtimes": [
+         {
+          "date": "12:20p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-6ec1508720ecff213d3ab16803da58e612582975e09ae2419fdc98a0cd6f75bd",
+          "id": 564115422,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "12:20 PM",
+          "ticketingDate": "2026-10-09+12:20",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B12%3A20&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-6ec1508720ecff213d3ab16803da58e612582975e09ae2419fdc98a0cd6f75bd"
+         },
+         {
+          "date": "2:50p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-81b0e833269338570e1c01d91cf2dbe5da45fe872c8e35d84b7ac0332ecc02b8",
+          "id": 564115423,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "2:50 PM",
+          "ticketingDate": "2026-10-09+14:50",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B14%3A50&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-81b0e833269338570e1c01d91cf2dbe5da45fe872c8e35d84b7ac0332ecc02b8"
+         },
+         {
+          "date": "5:20p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-785718b285cda09fd12227518f3ddcad9d2dbe20ca2761453dd513748d6a29bc",
+          "id": 564115424,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "5:20 PM",
+          "ticketingDate": "2026-10-09+17:20",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B17%3A20&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-785718b285cda09fd12227518f3ddcad9d2dbe20ca2761453dd513748d6a29bc"
+         },
+         {
+          "date": "7:40p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-a693b5e4d268386ed35775b7dc956c66b0076703f230156578172f9259a8da61",
+          "id": 564115425,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "7:40 PM",
+          "ticketingDate": "2026-10-09+19:40",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B19%3A40&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-a693b5e4d268386ed35775b7dc956c66b0076703f230156578172f9259a8da61"
+         },
+         {
+          "date": "10:10p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-cf91f9862222a9ba1eee6c5369ff14469b39ecdf552c5010995a67a77a0d53b3",
+          "id": 564115426,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "10:10 PM",
+          "ticketingDate": "2026-10-09+22:10",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B22%3A10&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-cf91f9862222a9ba1eee6c5369ff14469b39ecdf552c5010995a67a77a0d53b3"
+         }
+        ],
+        "amenityString": "Reserved seating, No passes, Closed caption, Accessibility devices available, Recliner Seats, Stadium Seating",
+        "amenitiesWithImage": [
+         {
+          "id": 1074,
+          "imageUrl": {
+           "size": {
+            "100": "https://images.fandango.com/render/interlace/quality-65/resize-100/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "200": "https://images.fandango.com/render/interlace/quality-65/resize-200/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "300": "https://images.fandango.com/render/interlace/quality-65/resize-300/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "400": "https://images.fandango.com/render/interlace/quality-65/resize-400/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "500": "https://images.fandango.com/render/interlace/quality-65/resize-500/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png",
+            "full": "https://images.fandango.com/render/interlace/quality-65/resize-0/images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png"
+           },
+           "uri": "images.fandango.com/cms/assets/2bac7690-9a75-11f1-a158-a1288b53df76--4DX4@3x.png"
+          },
+          "name": "4DX",
+          "description": "A premier movie experience that combines digital 3D technology with seat movement plus realistic effects like wind, fog and scents. NOTICE: When purchasing a 4DX ticket you confirm that you understand, agree to and will comply with the 4DX Safety Guidelines. You enter at your own risk and 4DX accepts no liability for any injury or damage suffered as a result of viewing a presentation in a theatre equipped with 4DX Motion Chairs. 4DX available for guests ages 4 and up. All children must be 3.5 feet or taller. "
+         }
+        ]
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--premium-experience",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--premium-experience"
+     },
+     {
+      "filmFormatHeader": "Standard",
+      "amenityGroups": [
+       {
+        "lateNightMsg": "",
+        "amenities": [
+         {
+          "id": 2011,
+          "imageUrl": null,
+          "name": "Reserved seating",
+          "description": "This showtime allows you to reserve your seats ahead of time."
+         },
+         {
+          "id": 1012,
+          "imageUrl": null,
+          "name": "Closed caption",
+          "description": "Closed Captioning devices display a movie's dialogue and sound effects as text; captions are not shown on the main screen.  Devices available by request."
+         },
+         {
+          "id": 1029,
+          "imageUrl": null,
+          "name": "Accessibility devices available",
+          "description": "Descriptive Video devices provide audio descriptions of the movie to accommodate the needs of visually impaired guests. Devices available by request."
+         },
+         {
+          "id": 1071,
+          "imageUrl": null,
+          "name": "Recliner Seats",
+          "description": "Added comfort is available with Recliner Seats adjustable to multiple positions and with padded footrests."
+         },
+         {
+          "id": 1283,
+          "imageUrl": null,
+          "name": "Stadium Seating",
+          "description": "This auditorium has stadium seating."
+         }
+        ],
+        "hasReservedSeating": true,
+        "isDolby": false,
+        "movieVariantId": 246464,
+        "showtimes": [
+         {
+          "date": "12:40p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-68adf4154ae6076d7f281db6a74a2cc622245f444faee0bfff2cf72b9eae4f1b",
+          "id": 564115429,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "12:40 PM",
+          "ticketingDate": "2026-10-09+12:40",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B12%3A40&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-68adf4154ae6076d7f281db6a74a2cc622245f444faee0bfff2cf72b9eae4f1b"
+         },
+         {
+          "date": "2:10p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-e367a096aef815f49ada926e6839d44a89888dcd7fcf7011c424bcfb66b44200",
+          "id": 567350289,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "2:10 PM",
+          "ticketingDate": "2026-10-09+14:10",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B14%3A10&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-e367a096aef815f49ada926e6839d44a89888dcd7fcf7011c424bcfb66b44200"
+         },
+         {
+          "date": "3:05p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-79b79a72b25fc95fad73671b941bf4d79a665522491ea8f3cde57f1c46ff84d6",
+          "id": 564115427,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "3:05 PM",
+          "ticketingDate": "2026-10-09+15:05",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B15%3A05&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-79b79a72b25fc95fad73671b941bf4d79a665522491ea8f3cde57f1c46ff84d6"
+         },
+         {
+          "date": "4:40p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-279fe6e6287cabc92cc2d6e2d8a0f3913b47aeffe1be1d3acc907e148c066c7b",
+          "id": 567350290,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "4:40 PM",
+          "ticketingDate": "2026-10-09+16:40",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B16%3A40&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-279fe6e6287cabc92cc2d6e2d8a0f3913b47aeffe1be1d3acc907e148c066c7b"
+         },
+         {
+          "date": "5:25p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-e9e48bd4deb42121c4bde902ff5049ea04d76d6cfb70b6a94c2e128b06763e43",
+          "id": 564115430,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "5:25 PM",
+          "ticketingDate": "2026-10-09+17:25",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B17%3A25&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-e9e48bd4deb42121c4bde902ff5049ea04d76d6cfb70b6a94c2e128b06763e43"
+         },
+         {
+          "date": "6:50p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-6b046bdf7b682056e16561b70302413fccdb6f99f39f11a235d2ec61bf847d71",
+          "id": 567350288,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "6:50 PM",
+          "ticketingDate": "2026-10-09+18:50",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B18%3A50&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-6b046bdf7b682056e16561b70302413fccdb6f99f39f11a235d2ec61bf847d71"
+         },
+         {
+          "date": "7:10p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-3e8fff0f5f6aa5efaded162923cf89a48da6aef10870eab927be9d7d9f60b4cd",
+          "id": 567350291,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "7:10 PM",
+          "ticketingDate": "2026-10-09+19:10",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B19%3A10&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-3e8fff0f5f6aa5efaded162923cf89a48da6aef10870eab927be9d7d9f60b4cd"
+         },
+         {
+          "date": "8:00p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-e0fdb981c220cce929d89ce41ae6fc8f394d8e6be82ac9f7a48b908fe5721ab3",
+          "id": 564115431,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "8 o'clock PM",
+          "ticketingDate": "2026-10-09+20:00",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B20%3A00&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-e0fdb981c220cce929d89ce41ae6fc8f394d8e6be82ac9f7a48b908fe5721ab3"
+         },
+         {
+          "date": "9:20p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-c88a19327f46e1d4e1d203c4f0e3381eee2cc6bd2f8500f9d4165f6848fc431b",
+          "id": 567350287,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "9:20 PM",
+          "ticketingDate": "2026-10-09+21:20",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B21%3A20&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-c88a19327f46e1d4e1d203c4f0e3381eee2cc6bd2f8500f9d4165f6848fc431b"
+         },
+         {
+          "date": "10:20p",
+          "expired": false,
+          "hasMatineeMessage": false,
+          "showtimeHashCode": "v2-c82bcdad361d8d79a728e442a3dbbcbebbcea02163719bc706ba986875df24e3",
+          "id": 564115432,
+          "isSoldOut": false,
+          "matineeMessage": "",
+          "message": null,
+          "screenReaderTime": "10:20 PM",
+          "ticketingDate": "2026-10-09+22:20",
+          "type": "available",
+          "filmFormat": [],
+          "ticketingJumpPageURL": "https://tickets.fandango.com/transaction/ticketing/mobile/jump.aspx?sdate=2026-10-09%2B22%3A20&from=mov_det_showtimes&source=desktop&mid=246464&tid=AATAR&dfam=webbrowser&showtimehashcode=v2-c82bcdad361d8d79a728e442a3dbbcbebbcea02163719bc706ba986875df24e3"
+         }
+        ],
+        "amenityString": "Reserved seating, Closed caption, Accessibility devices available, Recliner Seats, Stadium Seating",
+        "amenitiesWithImage": []
+       }
+      ],
+      "amenityGroupClassName": "shared-showtimes__amenity-group-card--standard",
+      "filmFormatHeaderClassName": "shared-showtimes__title-header--standard"
+     }
+    ],
+    "hasMatinee": false,
+    "isFavorite": false,
+    "offer": {
+     "id": 620,
+     "endDate": "2026-10-26T06:59:00",
+     "label": "SPECIAL OFFER",
+     "title": "Don't miss Other Mommy",
+     "description": "Buy 3 tickets to Other Mommy, get 1 ticket free (equal or lesser price, up to $15 total ticket price and fees) with code OTHERMOMMYB3G1.",
+     "flagTitle": "SPECIAL OFFER",
+     "offerTypeId": 1,
+     "targetTypeId": 3,
+     "termsAndConditions": "Limited time offer. While supplies last. There is a limited quantity of Code redemptions allowed in this promotion. Log into your Fandango account on Fandango.com or via the Fandango app between 5:00am PT on 9/15/26 and 11:59pm PT on 10/25/26, purchase three (3) or more tickets to see Other Mommy, and use the Fandango Promotional Code OTHERMOMMYB3G1 (\u201cCode\u201d) to get up to $15 off one (1) additional ticket for the same showtime (equal or lesser value, up to $15 total ticket price and associated fees and charges). Code must be entered at checkout. Code expires and can no longer be used after 11:59pm PT on 10/25/26, or when Other Mommy is no longer in theaters, or when the limit of Code redemptions is reached, whichever comes first. Only valid for purchase of movie tickets made at Fandango.com or via the Fandango app and cannot be redeemed directly at any theater box office. You must have a Fandango account, and be logged into your account, to use the Code. Fandango is free to join; you must be 18 years of age or older to create a Fandango account. If lost or stolen, cannot be replaced. No cash value, except as required by law. Void where prohibited. Not valid with any other offer. Offer valid in U.S. only (excluding U.S territories and where prohibited by law). Non-transferable. Limit one (1) Code redemption per person. One-time use only. Not for resale; void if sold or exchanged. You may have to pay taxes additionally. If cost of the ticket (and associated fees and charges) obtained through the Code is more than Code\u2019s maximum discount, then you must pay the difference. Any price difference between total transaction price and Code\u2019s maximum discount will not be refunded. Fandango reserves the right to modify or cancel this offer at any time and without notice. This offer and redemption of the Code are subject to Fandango\u2019s Terms and Policies at www.fandango.com/terms-and-policies.",
+     "image": "https://images.fandango.com/images/offers/620/1/FAN_GWP_DGA-OtherMommyB3G1Offer_620x350_V1_lg.jpg",
+     "memberRestrictions": "None",
+     "offerText": "SPECIAL OFFER",
+     "url": "/offers/details/620/dont-miss-other-mommy",
+     "icon": "gift-box"
+    }
+   }
+  ],
+  "date": "2026-10-09",
+  "formats": [
+   "70MM",
+   "3D"
+  ]
+ }
+}

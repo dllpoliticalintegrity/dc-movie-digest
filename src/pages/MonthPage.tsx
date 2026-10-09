@@ -41,7 +41,7 @@ export function MonthPage() {
   const last = rows[rows.length - 1][6]
 
   const f = useFilterState()
-  const { screenings, loading, error } = useScreeningsForRange(first, last, f.theaters ?? undefined, f.formats, f.era)
+  const { screenings, loading, error } = useScreeningsForRange(first, last, f.theaters ?? undefined, f.formats, f.era, f.multiplex)
   const [open, setOpen] = useState<ScreeningRow | null>(null)
   const [expanded, setExpanded] = useState<Date | null>(null)
   const expandedScreenings = useMemo(
@@ -90,6 +90,8 @@ export function MonthPage() {
         onSetEra={f.setEra}
         onSetView={f.setView}
         onClear={f.clear}
+        multiplex={f.multiplex}
+        onSetMultiplex={f.setMultiplex}
         viewSwitch={false}
       />
 

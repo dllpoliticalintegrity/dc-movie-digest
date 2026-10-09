@@ -6,14 +6,15 @@ import { groupByDay } from '@/lib/films'
 import { DayList } from '@/components/calendar/DayList'
 import { ScreeningDetailModal } from '@/components/calendar/ScreeningDetailModal'
 import { EmptyState } from '@/components/layout/EmptyState'
+import type { MultiplexMode } from '@/lib/theaters'
 
 const DAYS_AHEAD = 60
 
 /** Every upcoming screening at the given theaters, grouped by day (used by theater and area pages). */
-export function UpcomingAt({ theaters, showTheater }: { theaters: string[]; showTheater: boolean }) {
+export function UpcomingAt({ theaters, showTheater, multiplex = 'all' }: { theaters: string[]; showTheater: boolean; multiplex?: MultiplexMode }) {
   const from = useMemo(() => localMidnightIso(todayStamp()), [])
   const to = useMemo(() => localMidnightIso(addDays(todayStamp(), DAYS_AHEAD)), [])
-  const { screenings, loading, error } = useScreenings({ from, to, theaters })
+  const { screenings, loading, error } = useScreenings({ from, to, theaters, multiplex })
   const byDay = useMemo(() => groupByDay(screenings), [screenings])
   const [open, setOpen] = useState<ScreeningRow | null>(null)
   const days = Object.keys(byDay).sort()

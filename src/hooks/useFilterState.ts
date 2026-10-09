@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { useCallback, useMemo } from 'react'
-import { THEATERS } from '@/lib/theaters'
+import { THEATERS, isMultiplexMode, type MultiplexMode } from '@/lib/theaters'
 import { isFormat } from '@/lib/formats'
 import { isEra, type Era } from '@/lib/era'
 
@@ -31,6 +31,7 @@ export type View = 'films' | 'list'
  *   ?formats=35mm,70mm                 only these projection formats
  *   ?era=rerelease                     rereleases (older films) or ?era=new for new releases
  *   ?view=list                         flat chronological list instead of grouped by film
+ *   ?multiplex=all                     every AMC / Regal showtime, not just their special screenings
  * The theater selection is also remembered in localStorage and applied when a
  * URL carries no `theaters` parameter, like a "my theaters" preference.
  */
@@ -49,6 +50,8 @@ export function useFilterState() {
   const view: View = params.get('view') === 'list' ? 'list' : 'films'
   const eraParam = params.get('era')
   const era: Era = isEra(eraParam) ? eraParam : 'all'
+  const multiplexParam = params.get('multiplex')
+  const multiplex: MultiplexMode = isMultiplexMode(multiplexParam) ? multiplexParam : 'specials'
 
   const setTheaters = useCallback((list: string[] | null) => {
     save(list)
@@ -87,6 +90,14 @@ export function useFilterState() {
     })
   }, [setParams])
 
+  const setMultiplex = useCallback((m: MultiplexMode) => {
+    setParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (m === 'specials') next.delete('multiplex'); else next.set('multiplex', m)
+      return next
+    })
+  }, [setParams])
+
   const setView = useCallback((v: View) => {
     setParams(prev => {
       const next = new URLSearchParams(prev)
@@ -99,11 +110,11 @@ export function useFilterState() {
     save(null)
     setParams(prev => {
       const next = new URLSearchParams(prev)
-      next.delete('theaters'); next.delete('formats'); next.delete('era')
+      next.delete('theaters'); next.delete('formats'); next.delete('era'); next.delete('multiplex')
       return next
     })
   }, [setParams])
 
-  const hasFilters = theaters !== null || formats.length > 0 || era !== 'all'
-  return { theaters, formats, era, view, hasFilters, setTheaters, toggleTheater, toggleFormat, setEra, setView, clear }
+  const hasFilters = theaters !== null || formats.length > 0 || era !== 'all' || multiplex !== 'specials'
+  return { theaters, formats, era, view, multiplex, hasFilters, setTheaters, toggleTheater, toggleFormat, setEra, setMultiplex, setView, clear }
 }
