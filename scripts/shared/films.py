@@ -6,8 +6,10 @@ import html as html_mod
 import re
 from typing import Any
 
-FORMATS: tuple[str, ...] = ("35mm", "70mm", "16mm", "dcp", "digital", "video")
+FORMATS: tuple[str, ...] = ("35mm", "70mm", "16mm", "imax70", "imax", "dcp", "digital", "video")
 
+_IMAX70_RE = re.compile(r"\bIMAX\s*70\s?mm\b|\b70\s?mm\s*IMAX\b|\bIMAX\s*70\b(?!\s*-)", re.I)
+_IMAX_RE = re.compile(r"\bIMAX\b", re.I)
 _FORMAT_RE = re.compile(
     r"\b(?P<fmt>70\s?mm|35\s?mm|16\s?mm|DCP|4K\s+(?:DCP|digital|restoration)|digital|VHS|Blu-?ray)\b", re.I
 )
@@ -39,9 +41,14 @@ def detect_format(*texts: str | None) -> str | None:
     """Canonical projection format mentioned anywhere in the given texts, else None.
 
     Film gauges win over 'digital' so '35mm print, digital trailers' → '35mm'.
+    "IMAX 70mm" / "70mm IMAX" → 'imax70' (a film print); any other IMAX → 'imax'.
     """
     joined = " ".join(t for t in texts if t)
+    if _IMAX70_RE.search(joined):
+        return "imax70"
     found: set[str] = set()
+    if _IMAX_RE.search(joined):
+        found.add("imax")
     for m in _FORMAT_RE.finditer(joined):
         raw = m.group("fmt").lower().replace(" ", "")
         if raw.startswith("70mm"):
@@ -56,7 +63,7 @@ def detect_format(*texts: str | None) -> str | None:
             found.add("video")
         elif raw == "digital":
             found.add("digital")
-    for fmt in ("70mm", "35mm", "16mm", "dcp", "video", "digital"):
+    for fmt in ("70mm", "35mm", "16mm", "imax", "dcp", "video", "digital"):
         if fmt in found:
             return fmt
     return None

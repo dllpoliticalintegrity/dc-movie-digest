@@ -21,6 +21,33 @@ export type ScreeningQuery = {
 
 type Result = { key: string; screenings: ScreeningRow[]; error: string | null }
 
+/** Supabase caps a response at 1,000 rows, and a month of multiplex listings runs past that. */
+const PAGE_SIZE = 1000
+const MAX_ROWS = 20000
+
+async function fetchAllScreenings(q: ScreeningQuery, era: Era): Promise<ScreeningRow[]> {
+  const { minYear, maxYear } = eraYearBounds(era)
+  const out: ScreeningRow[] = []
+  for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
+    let query = supabase.from('screenings').select('*')
+      .gte('start_at', q.from)
+      .lt('start_at', q.to)
+      .order('start_at', { ascending: true })
+      .order('id', { ascending: true })   // a stable order so pages never overlap
+      .range(from, from + PAGE_SIZE - 1)
+    if (q.theaters) query = query.in('theater', q.theaters)
+    if (q.formats && q.formats.length > 0) query = query.in('format', q.formats)
+    if (minYear !== undefined) query = query.gte('film_year', minYear)   // null years drop out of both buckets
+    if (maxYear !== undefined) query = query.lte('film_year', maxYear)
+    const { data, error } = await query
+    if (error) throw new Error(error.message)
+    const rows = (data ?? []) as ScreeningRow[]
+    out.push(...rows)
+    if (rows.length < PAGE_SIZE) break
+  }
+  return out
+}
+
 export function useScreenings(q: ScreeningQuery) {
   const theatersKey = q.theaters?.join(',') ?? '*'
   const formatsKey = q.formats?.join(',') ?? ''
@@ -31,21 +58,10 @@ export function useScreenings(q: ScreeningQuery) {
 
   useEffect(() => {
     let cancelled = false
-    let query = supabase.from('screenings').select('*')
-      .gte('start_at', q.from)
-      .lt('start_at', q.to)
-      .order('start_at', { ascending: true })
-      .limit(2000)
-    if (q.theaters) query = query.in('theater', q.theaters)
-    if (q.formats && q.formats.length > 0) query = query.in('format', q.formats)
-    const { minYear, maxYear } = eraYearBounds(era)
-    if (minYear !== undefined) query = query.gte('film_year', minYear)   // null years drop out of both buckets
-    if (maxYear !== undefined) query = query.lte('film_year', maxYear)
-
-    query.then(({ data, error }) => {
-      if (cancelled) return
-      setResult({ key, screenings: error ? [] : ((data ?? []) as ScreeningRow[]), error: error ? error.message : null })
-    })
+    fetchAllScreenings(q, era).then(
+      rows => { if (!cancelled) setResult({ key, screenings: rows, error: null }) },
+      (e: Error) => { if (!cancelled) setResult({ key, screenings: [], error: e.message }) },
+    )
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` captures every field of q
   }, [key])

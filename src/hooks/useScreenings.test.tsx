@@ -5,10 +5,15 @@ import { useScreenings } from './useScreenings'
 const calls: Record<string, unknown[][]> = {}
 vi.mock('@/lib/supabase', () => {
   const chain: Record<string, unknown> = {}
-  for (const m of ['select', 'gte', 'lt', 'lte', 'in', 'order', 'limit']) {
+  for (const m of ['select', 'gte', 'lt', 'lte', 'in', 'order', 'limit', 'range']) {
     chain[m] = (...args: unknown[]) => { (calls[m] ??= []).push(args); return chain }
   }
-  chain.then = (resolve: (v: unknown) => void) => Promise.resolve({ data: [], error: null }).then(resolve)
+  chain.then = (resolve: (v: unknown) => void) => {
+    // first page full, second page short: the hook should ask for exactly two pages
+    const page = (calls.range?.length ?? 1) - 1
+    const rows = page === 0 ? Array.from({ length: 1000 }, (_, i) => ({ id: `r${i}` })) : [{ id: 'last' }]
+    return Promise.resolve({ data: rows, error: null }).then(resolve)
+  }
   return { supabase: { from: () => chain } }
 })
 
@@ -29,6 +34,13 @@ describe('useScreenings era filter', () => {
     const { result } = renderHook(() => useScreenings({ ...base, era: 'rerelease' }))
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(calls.lte).toContainEqual(['film_year', year - 2])
+  })
+
+  it('pages past the 1,000-row cap until a short page comes back', async () => {
+    const { result } = renderHook(() => useScreenings(base))
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(calls.range).toEqual([[0, 999], [1000, 1999]])
+    expect(result.current.screenings).toHaveLength(1001)
   })
 
   it('applies no year bound by default', async () => {

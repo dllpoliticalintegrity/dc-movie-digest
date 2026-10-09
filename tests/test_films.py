@@ -17,6 +17,15 @@ def test_detect_format_prefers_film_gauges():
     assert detect_format("nothing here", None) is None
 
 
+def test_detect_format_imax():
+    assert detect_format("Oppenheimer in IMAX 70mm") == "imax70"
+    assert detect_format("70mm IMAX presentation") == "imax70"
+    assert detect_format("IMAX with Laser") == "imax"
+    assert detect_format("IMAX 3D") == "imax"
+    assert detect_format("IMAX", "35mm print") == "35mm"     # a film gauge still wins
+    assert detect_format("Maximal") is None
+
+
 def test_parse_runtime():
     assert parse_runtime("1h 52m") == 112
     assert parse_runtime("Color, 100 min. NR.") == 100

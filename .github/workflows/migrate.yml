@@ -1,0 +1,42 @@
+name: migrate
+# Applies supabase/migrations/*.sql in order. Every migration is written to be
+# re-runnable, so applying the whole folder again is safe.
+#
+# Needs the repository secret SUPABASE_DB_URL: Supabase dashboard -> Connect ->
+# "Session pooler" connection string (GitHub's runners cannot reach the
+# IPv6-only direct connection), with the database password filled in.
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "One migration file name to apply (default: all, in order)"
+        required: false
+        default: "all"
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required secret
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing repository secret SUPABASE_DB_URL (Supabase -> Connect -> Session pooler URI) — see README -> Deploy"
+            exit 1
+          fi
+      - name: Install psql
+        run: command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+      - name: Apply migrations
+        run: |
+          if [ "${{ github.event.inputs.file }}" = "all" ] || [ -z "${{ github.event.inputs.file }}" ]; then
+            files=$(ls supabase/migrations/*.sql | sort)
+          else
+            files="supabase/migrations/${{ github.event.inputs.file }}"
+          fi
+          for f in $files; do
+            echo "::group::$f"
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+            echo "::endgroup::"
+          done
