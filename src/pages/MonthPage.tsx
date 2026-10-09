@@ -1,0 +1,113 @@
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
+import { useState, useMemo, useCallback, useEffect } from 'react'
+import { Page } from '@/components/layout/Page'
+import { StatusLine } from '@/components/layout/StatusLine'
+import { FilterPanel } from '@/components/filters/FilterPanel'
+import { MonthGrid } from '@/components/calendar/MonthGrid'
+import { ScreeningDetailModal } from '@/components/calendar/ScreeningDetailModal'
+import { useFilterState } from '@/hooks/useFilterState'
+import { useScreeningsForRange } from '@/hooks/useScreeningsForRange'
+import type { ScreeningRow } from '@/lib/supabase-types'
+import { dayStamp, monthGrid, todayStamp, isoDateString, startOfIsoWeek } from '@/lib/dates'
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+function parseMonth(s?: string): { y: number; m: number } {
+  const t = todayStamp()
+  const now = { y: t.getUTCFullYear(), m: t.getUTCMonth() }
+  if (!s) return now
+  const m = /^(\d{4})-(\d{2})$/.exec(s)
+  if (!m) return now
+  const month = Number(m[2]) - 1
+  return month >= 0 && month <= 11 ? { y: Number(m[1]), m: month } : now
+}
+
+/**
+ * The default page: one month at a time as a grid of days, every day listing
+ * its films and showtimes, in the manner of Alamo Drafthouse's monthly
+ * calendar. The month lives in the URL (`/month/2026-11`; `/` is this month).
+ */
+export function MonthPage() {
+  const { yyyymm } = useParams()
+  const nav = useNavigate()
+  const { search } = useLocation()
+  const { y, m } = useMemo(() => parseMonth(yyyymm), [yyyymm])
+  const t = todayStamp()
+  const isThisMonth = y === t.getUTCFullYear() && m === t.getUTCMonth()
+  const rows = useMemo(() => monthGrid(y, m), [y, m])
+  const first = rows[0][0]
+  const last = rows[rows.length - 1][6]
+
+  const f = useFilterState()
+  const { screenings, loading, error } = useScreeningsForRange(first, last, f.theaters ?? undefined, f.formats, f.era)
+  const [open, setOpen] = useState<ScreeningRow | null>(null)
+
+  const goTo = useCallback((year: number, month: number) => {
+    const d = dayStamp(year, month, 1)
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
+    const now = todayStamp()
+    const isNow = d.getUTCFullYear() === now.getUTCFullYear() && d.getUTCMonth() === now.getUTCMonth()
+    nav({ pathname: isNow ? '/' : `/month/${key}`, search })
+    window.scrollTo({ top: 0 })
+  }, [nav, search])
+  const goPrev = useCallback(() => goTo(y, m - 1), [goTo, y, m])
+  const goNext = useCallback(() => goTo(y, m + 1), [goTo, y, m])
+  const goToday = useCallback(() => goTo(t.getUTCFullYear(), t.getUTCMonth()), [goTo, t])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (open || e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      if (e.key === 'ArrowLeft') goPrev()
+      if (e.key === 'ArrowRight') goNext()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [goPrev, goNext, open])
+
+  const thisWeek = `/week/${isoDateString(startOfIsoWeek(todayStamp()))}`
+
+  return (
+    <Page wide>
+      <div className="mb-4"><StatusLine /></div>
+      <FilterPanel
+        theaters={f.theaters}
+        formats={f.formats}
+        era={f.era}
+        view={f.view}
+        onToggleTheater={f.toggleTheater}
+        onSetTheaters={f.setTheaters}
+        onToggleFormat={f.toggleFormat}
+        onSetEra={f.setEra}
+        onSetView={f.setView}
+        onClear={f.clear}
+        viewSwitch={false}
+      />
+
+      <nav aria-label="month navigation" className="relative flex items-center gap-3 flex-wrap font-mono text-xs mt-6 mb-3">
+        <button onClick={goPrev} aria-label="previous month" className="border border-line bg-card px-2 py-1 hover:border-marquee hover:text-marquee text-muted">◂ prev</button>
+        <div className="flex-1 flex items-baseline justify-center gap-3 min-w-0 order-first basis-full sm:order-none sm:basis-auto">
+          <h2 className="font-serif text-xl font-bold text-cream whitespace-nowrap">{MONTHS[m]} {y}</h2>
+          {isThisMonth && <span className="font-mono text-[10px] tracking-widest border border-marquee text-marquee px-1.5 py-0.5 whitespace-nowrap">THIS MONTH</span>}
+          <span className="text-muted tracking-widest hidden sm:inline">{loading ? '…' : `${screenings.length} SHOWTIME${screenings.length === 1 ? '' : 'S'}`}</span>
+        </div>
+        {!isThisMonth && <button onClick={goToday} className="underline text-muted hover:text-marquee ml-auto sm:ml-0">Today</button>}
+        <Link to={{ pathname: thisWeek, search }} className="underline text-muted hover:text-marquee ml-auto sm:ml-0">week feed</Link>
+        <button onClick={goNext} aria-label="next month" className="border border-line bg-card px-2 py-1 hover:border-marquee hover:text-marquee text-muted">next ▸</button>
+      </nav>
+
+      {error && <div className="font-mono text-xs text-reel py-4">Could not load this month: {error}</div>}
+      {!error && <MonthGrid year={y} month={m} screenings={screenings} loading={loading} onSelect={setOpen} />}
+
+      {!error && !loading && screenings.length === 0 && f.hasFilters && (
+        <div className="font-mono text-xs text-muted py-3">
+          No screenings match your filters this month.{' '}
+          <button onClick={f.clear} className="underline hover:text-marquee">Clear filters</button>
+        </div>
+      )}
+
+      <ScreeningDetailModal screening={open} onClose={() => setOpen(null)} />
+    </Page>
+  )
+}

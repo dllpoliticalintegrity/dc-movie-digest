@@ -68,7 +68,7 @@ Every source is fixture-tested against a trimmed real response saved on 2026-10-
 
 ## 5. Frontend
 
-Routes: `/` and `/week/:isoDate` (listings), `/theaters`, `/theaters/:slug`, `/areas`, `/areas/:slug`, `/screening/:id`, `/about`.
+Routes: `/` and `/month/:yyyy-mm` (monthly calendar, the default: a Monday-first grid, one cell per day, each listing the day's films with their showtimes and a theater abbreviation, capped at eight films with a "+ N more" link to the week feed; modeled on Alamo Drafthouse's monthly calendar), `/week` and `/week/:isoDate` (the week feed), `/theaters`, `/theaters/:slug`, `/areas`, `/areas/:slug`, `/screening/:id`, `/about`.
 
 Filter state is the query string: `?theaters=a,b` (absent = all, or the remembered localStorage choice; empty = explicitly all), `?formats=35mm,70mm`, `?era=new|rerelease` (new = `film_year >= current year - 1`, rerelease = `film_year <= current year - 2`, unknown years only under all), `?view=list`. Weeks run Monday–Sunday in the viewer's local time; a 10pm show stays on its evening. Showtimes that started over an hour ago are dimmed.
 

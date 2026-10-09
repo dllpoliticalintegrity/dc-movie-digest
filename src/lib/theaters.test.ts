@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { THEATERS, ALL_THEATERS, AREAS, theaterBySlug, theaterName, theatersInArea, SOURCES } from './theaters'
+import { THEATERS, ALL_THEATERS, AREAS, theaterBySlug, theaterName, theaterCode, theatersInArea, SOURCES } from './theaters'
 
 describe('theater registry', () => {
   it('every theater points at a known area and every enabled theater at an enabled source', () => {
@@ -18,5 +18,12 @@ describe('theater registry', () => {
     expect(theaterName('afi-silver')).toBe('AFI Silver')
     expect(theaterName('nope')).toBe('nope')
     expect(theatersInArea('silver-spring-and-takoma').map(t => t.slug)).toContain('afi-silver')
+  })
+
+  it('gives every covered theater a short calendar code', () => {
+    for (const t of THEATERS) expect(theaterCode(t.slug).length, t.slug).toBeLessThanOrEqual(9)
+    expect(theaterCode('afi-silver')).toBe('AFI')
+    expect(theaterCode('alamo-crystal-city')).toBe('AlamoCC')
+    expect(theaterCode('nope')).toBe('nope')
   })
 })

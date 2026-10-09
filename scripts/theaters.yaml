@@ -1,12 +1,14 @@
 # Theaters covered by DC Movie Digest. The slug is what scrapers write into
 # screenings.theater and what the frontend keys on (/theaters/<slug>).
 #
+#   code     – very short label for calendar cells ("AFI", "AlamoCC")
 #   source   – key of the scraper in sources.yaml that lists this theater
 #   enabled  – false hides the theater from the site (no scraper yet)
 #   kind     – indoor | outdoor
 - slug: afi-silver
   name: "AFI Silver Theatre and Cultural Center"
   short_name: "AFI Silver"
+  code: "AFI"
   address: "8633 Colesville Rd, Silver Spring, MD 20910"
   neighborhood: "Downtown Silver Spring"
   area: silver-spring-and-takoma
@@ -19,6 +21,7 @@
 - slug: suns-cinema
   name: "Suns Cinema"
   short_name: "Suns Cinema"
+  code: "Suns"
   address: "3107 Mt Pleasant St NW, Washington, DC 20010"
   neighborhood: "Mount Pleasant"
   area: northwest-dc
@@ -31,6 +34,7 @@
 - slug: avalon
   name: "The Avalon Theatre"
   short_name: "Avalon"
+  code: "Avalon"
   address: "5612 Connecticut Ave NW, Washington, DC 20015"
   neighborhood: "Chevy Chase DC"
   area: northwest-dc
@@ -43,6 +47,7 @@
 - slug: miracle-theatre
   name: "Miracle Theatre"
   short_name: "Miracle"
+  code: "Miracle"
   address: "535 8th St SE, Washington, DC 20003"
   neighborhood: "Barracks Row"
   area: capitol-hill-and-northeast
@@ -55,6 +60,7 @@
 - slug: old-greenbelt
   name: "Greenbelt Cinema (Old Greenbelt Theatre)"
   short_name: "Greenbelt Cinema"
+  code: "Greenbelt"
   address: "129 Centerway, Greenbelt, MD 20770"
   neighborhood: "Greenbelt"
   area: silver-spring-and-takoma
@@ -67,6 +73,7 @@
 - slug: nga
   name: "National Gallery of Art"
   short_name: "National Gallery"
+  code: "NGA"
   address: "4th St & Constitution Ave NW, Washington, DC 20565"
   neighborhood: "National Mall"
   area: downtown-and-national-mall
@@ -79,6 +86,7 @@
 - slug: e-street
   name: "Landmark's E Street Cinema"
   short_name: "E Street Cinema"
+  code: "E St"
   address: "555 11th St NW, Washington, DC 20004"
   neighborhood: "Penn Quarter"
   area: downtown-and-national-mall
@@ -91,6 +99,7 @@
 - slug: atlantic-plumbing
   name: "Landmark's Atlantic Plumbing Cinema"
   short_name: "Atlantic Plumbing"
+  code: "AtlPlumb"
   address: "807 V St NW, Washington, DC 20001"
   neighborhood: "Shaw"
   area: northwest-dc
@@ -103,6 +112,7 @@
 - slug: alamo-dc
   name: "Alamo Drafthouse Cinema DC"
   short_name: "Alamo DC"
+  code: "Alamo"
   address: "500 Rhode Island Ave NE, Washington, DC 20002"
   neighborhood: "Bryant Street / Edgewood"
   area: capitol-hill-and-northeast
@@ -115,6 +125,7 @@
 - slug: alamo-crystal-city
   name: "Alamo Drafthouse Cinema Crystal City"
   short_name: "Alamo Crystal City"
+  code: "AlamoCC"
   address: "1660 Crystal Dr, Arlington, VA 22202"
   neighborhood: "Crystal City"
   area: northern-virginia
@@ -127,6 +138,7 @@
 - slug: hirshhorn
   name: "Hirshhorn Museum and Sculpture Garden"
   short_name: "Hirshhorn"
+  code: "Hirshhorn"
   address: "Independence Ave SW & 7th St SW, Washington, DC 20560"
   neighborhood: "National Mall"
   area: downtown-and-national-mall
@@ -139,6 +151,7 @@
 - slug: freer
   name: "National Museum of Asian Art (Freer Gallery)"
   short_name: "Freer"
+  code: "Freer"
   address: "1050 Independence Ave SW, Washington, DC 20560"
   neighborhood: "National Mall"
   area: downtown-and-national-mall
@@ -151,6 +164,7 @@
 - slug: library-of-congress
   name: "Library of Congress"
   short_name: "Library of Congress"
+  code: "LoC"
   address: "101 Independence Ave SE, Washington, DC 20540"
   neighborhood: "Capitol Hill"
   area: downtown-and-national-mall
@@ -163,6 +177,7 @@
 - slug: packard-campus
   name: "Library of Congress Packard Campus Theater"
   short_name: "Packard Campus"
+  code: "Packard"
   address: "19053 Mt Pony Rd, Culpeper, VA 22701"
   neighborhood: "Culpeper"
   area: northern-virginia
@@ -175,6 +190,7 @@
 - slug: national-archives
   name: "National Archives (McGowan Theater)"
   short_name: "National Archives"
+  code: "Archives"
   address: "701 Constitution Ave NW, Washington, DC 20408"
   neighborhood: "Penn Quarter"
   area: downtown-and-national-mall
@@ -187,6 +203,7 @@
 - slug: bethesda-row
   name: "Landmark's Bethesda Row Cinema"
   short_name: "Bethesda Row"
+  code: "Bethesda"
   address: "7235 Woodmont Ave, Bethesda, MD 20814"
   neighborhood: "Downtown Bethesda"
   area: bethesda-and-montgomery
@@ -199,6 +216,7 @@
 - slug: arlington-drafthouse
   name: "Arlington Cinema & Drafthouse"
   short_name: "Arlington Drafthouse"
+  code: "ArlDraft"
   address: "2903 Columbia Pike, Arlington, VA 22204"
   neighborhood: "Columbia Pike"
   area: northern-virginia
@@ -211,6 +229,7 @@
 - slug: angelika-mosaic
   name: "Angelika Film Center & Café at Mosaic"
   short_name: "Angelika Mosaic"
+  code: "Angelika"
   address: "2911 District Ave, Fairfax, VA 22031"
   neighborhood: "Mosaic District"
   area: northern-virginia

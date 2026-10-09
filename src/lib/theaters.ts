@@ -1,3 +1,4 @@
+import { abbrev } from './abbrev'
 // @ts-expect-error — yaml plugin transforms the import to JSON at build time
 import theatersYaml from '../../scripts/theaters.yaml'
 // @ts-expect-error — yaml plugin transforms the import to JSON at build time
@@ -9,6 +10,8 @@ export type Theater = {
   slug: string
   name: string
   short_name: string
+  /** very short label for calendar cells, e.g. "AFI", "AlamoCC" */
+  code?: string
   address: string
   neighborhood: string
   area: string
@@ -57,6 +60,13 @@ export function theaterName(slug: string, short = true): string {
   const t = bySlug.get(slug)
   if (!t) return slug
   return short ? t.short_name : t.name
+}
+
+/** Shortest label for a theater, for calendar cells: the registry code, else an abbreviation of the short name. */
+export function theaterCode(slug: string): string {
+  const t = bySlug.get(slug)
+  if (!t) return slug
+  return t.code ?? abbrev(t.short_name)
 }
 
 export function areaBySlug(slug: string): Area | undefined {

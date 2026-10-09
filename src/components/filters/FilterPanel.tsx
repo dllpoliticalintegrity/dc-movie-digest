@@ -15,6 +15,8 @@ export interface FilterPanelProps {
   onSetEra: (e: Era) => void
   onSetView: (v: View) => void
   onClear: () => void
+  /** show the by-film / by-time switch (the month grid has no such modes) */
+  viewSwitch?: boolean
 }
 
 /** Collapsible panel: which theaters' listings to show (remembered), formats, and the view mode. */
@@ -51,7 +53,7 @@ export function FilterPanel(p: FilterPanelProps) {
             </button>
           ))}
         </span>
-        <span className="flex gap-1" role="group" aria-label="view">
+        {p.viewSwitch !== false && <span className="flex gap-1" role="group" aria-label="view">
           {(['films', 'list'] as View[]).map(v => (
             <button
               key={v}
@@ -62,7 +64,7 @@ export function FilterPanel(p: FilterPanelProps) {
               {v === 'films' ? 'by film' : 'by time'}
             </button>
           ))}
-        </span>
+        </span>}
       </div>
 
       {open && (

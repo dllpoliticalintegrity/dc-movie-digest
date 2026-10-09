@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { Header } from './Header'
 
-export function Page({ children }: { children: ReactNode }) {
+export function Page({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6">
+    <div className={`${wide ? 'max-w-6xl' : 'max-w-3xl'} mx-auto px-4 py-6`}>
       <Header />
       {children}
       <footer className="mt-12 pt-4 border-t border-line font-mono text-[10px] text-muted text-center">

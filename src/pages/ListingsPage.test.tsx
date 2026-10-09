@@ -17,7 +17,7 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/" element={<><ListingsPage /><LocationProbe /></>} />
+        <Route path="/week" element={<><ListingsPage /><LocationProbe /></>} />
         <Route path="/week/:isoDate" element={<><ListingsPage /><LocationProbe /></>} />
       </Routes>
     </MemoryRouter>,

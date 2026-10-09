@@ -1,7 +1,8 @@
 import { NavLink, Link } from 'react-router-dom'
 
 const links = [
-  { to: '/', label: 'Listings', end: true },
+  { to: '/', label: 'Calendar', end: true },
+  { to: '/week', label: 'This week' },
   { to: '/theaters', label: 'Theaters' },
   { to: '/areas', label: 'Areas' },
   { to: '/about', label: 'About' },

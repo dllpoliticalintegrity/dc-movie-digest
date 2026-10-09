@@ -1,4 +1,4 @@
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { Page } from '@/components/layout/Page'
 import { FilterPanel } from '@/components/filters/FilterPanel'
@@ -18,7 +18,7 @@ function parseWeek(s?: string): Date {
 }
 
 /**
- * One week per page. The week in view is the URL (`/week/:isoDate`), so
+ * One week per page (the "week feed"). The week in view is the URL (`/week/:isoDate`, `/week` = this week), so
  * prev/next update the address bar and every week is linkable; the days of
  * that week stack vertically below with their screenings.
  */
@@ -35,7 +35,7 @@ export function ListingsPage() {
 
   const goToWeek = useCallback((target: Date) => {
     const iso = isoDateString(target)
-    nav({ pathname: iso === thisWeek ? '/' : `/week/${iso}`, search })  // filters live in the query string
+    nav({ pathname: iso === thisWeek ? '/week' : `/week/${iso}`, search })  // filters live in the query string
     window.scrollTo({ top: 0 })
   }, [nav, thisWeek, search])
   const goPrev = useCallback(() => goToWeek(addDays(weekStart, -7)), [goToWeek, weekStart])
@@ -76,6 +76,9 @@ export function ListingsPage() {
 
       <div className="mt-6">
         <WeekPager {...pagerProps} />
+      </div>
+      <div className="font-mono text-[10px] text-muted mt-2">
+        <Link to={{ pathname: '/', search }} className="underline hover:text-marquee">◂ month calendar</Link>
       </div>
 
       <div className="mt-3">
