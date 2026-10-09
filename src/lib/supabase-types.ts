@@ -19,6 +19,8 @@ export type ScreeningRow = {
   series: string | null
   description: string | null
   poster_url: string | null
+  /** TMDB poster (w342), filled by scripts/enrich/tmdb.py */
+  tmdb_poster: string | null
   tmdb_id: number | null
   start_at: string
   end_at: string | null

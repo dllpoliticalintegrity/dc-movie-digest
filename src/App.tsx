@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { ListingsPage } from './pages/ListingsPage'
 import { MonthPage } from './pages/MonthPage'
+import { PostersPage } from './pages/PostersPage'
 import { TheatersPage } from './pages/TheatersPage'
 import { TheaterPage } from './pages/TheaterPage'
 import { AreasPage } from './pages/AreasPage'
@@ -18,6 +19,8 @@ export default function App() {
       <Route path="/month/:yyyymm" element={<MonthPage />} />
       <Route path="/week" element={<ListingsPage />} />
       <Route path="/week/:isoDate" element={<ListingsPage />} />
+      <Route path="/posters" element={<PostersPage />} />
+      <Route path="/posters/:isoDate" element={<PostersPage />} />
       <Route path="/theaters" element={<TheatersPage />} />
       <Route path="/theaters/:slug" element={<TheaterPage />} />
       <Route path="/areas" element={<AreasPage />} />

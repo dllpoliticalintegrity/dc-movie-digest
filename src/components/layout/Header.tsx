@@ -3,6 +3,7 @@ import { NavLink, Link } from 'react-router-dom'
 const links = [
   { to: '/', label: 'Calendar', end: true },
   { to: '/week', label: 'This week' },
+  { to: '/posters', label: 'Posters' },
   { to: '/theaters', label: 'Theaters' },
   { to: '/map', label: 'Map' },
   { to: '/areas', label: 'Areas' },

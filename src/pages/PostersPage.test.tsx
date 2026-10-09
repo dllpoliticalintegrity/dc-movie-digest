@@ -1,0 +1,94 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent, within } from '@testing-library/react'
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { PostersPage } from './PostersPage'
+import { sortFilms } from '@/lib/posterSort'
+import { screening } from '@/test/fixtures'
+import { groupByFilm } from '@/lib/films'
+import type { ScreeningRow } from '@/lib/supabase-types'
+
+const rows: ScreeningRow[] = [
+  screening('a', new Date(2026, 10, 16, 19, 0).toISOString(), 'Chinatown', { film_year: 1974, format: '35mm', tmdb_poster: 'https://image.tmdb.org/t/p/w342/c.jpg', director: 'Roman Polanski' }),
+  screening('b', new Date(2026, 10, 18, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema', tmdb_poster: 'https://image.tmdb.org/t/p/w342/c.jpg' }),
+  screening('c', new Date(2026, 10, 17, 20, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
+  screening('d', new Date(2026, 10, 17, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
+  screening('e', new Date(2026, 10, 19, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-crystal-city' }),
+]
+vi.mock('@/hooks/useScreenings', () => ({ useScreeningsForWeek: () => ({ screenings: rows, loading: false, error: null }) }))
+vi.mock('@/hooks/useStats', () => ({ useStats: () => null }))
+
+function LocationProbe() {
+  const loc = useLocation()
+  return <div data-testid="loc">{loc.pathname}{loc.search}</div>
+}
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/posters" element={<><PostersPage /><LocationProbe /></>} />
+        <Route path="/posters/:isoDate" element={<><PostersPage /><LocationProbe /></>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+describe('PostersPage', () => {
+  it('shows one poster per film for the week: the TMDB poster, or a typographic card', () => {
+    renderAt('/posters/2026-11-16')
+    const grid = screen.getByTestId('poster-grid')
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(grid).getByAltText('Poster for Chinatown')).toHaveAttribute('src', 'https://image.tmdb.org/t/p/w342/c.jpg')
+    expect(within(grid).getByRole('img', { name: 'No poster for Brand New Thing' })).toBeInTheDocument()
+    expect(screen.getByText('2 FILMS THIS WEEK')).toBeInTheDocument()
+  })
+
+  it('"featured" puts film prints and older films first; "most showtimes" reorders', () => {
+    renderAt('/posters/2026-11-16')
+    const titles = () => within(screen.getByTestId('poster-grid')).getAllByRole('button').map(b => b.getAttribute('aria-label'))
+    expect(titles()[0]).toMatch(/^Chinatown \(1974\)/)
+    fireEvent.click(screen.getByRole('button', { name: 'most showtimes' }))
+    expect(titles()[0]).toMatch(/^Brand New Thing/)
+  })
+
+  it('a poster opens the film\'s showtimes for the week, grouped by day', () => {
+    renderAt('/posters/2026-11-16')
+    fireEvent.click(screen.getByRole('button', { name: /^Chinatown \(1974\): 2 showtimes this week/ }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('Chinatown (1974)')
+    expect(dialog).toHaveTextContent('dir. Roman Polanski')
+    expect(dialog).toHaveTextContent('2 SHOWTIMES · 2 THEATERS THIS WEEK')
+    expect(within(dialog).getByText('MONDAY, NOV 16')).toBeInTheDocument()
+    expect(within(dialog).getByText('WEDNESDAY, NOV 18')).toBeInTheDocument()
+    const chips = within(dialog).getAllByRole('button').filter(b => /pm/.test(b.textContent ?? ''))
+    expect(chips.map(c => c.textContent)).toEqual(['7pmAFI Silver35mm', '9:30pmSuns Cinema'])
+  })
+
+  it('a showtime opens its detail above the popout; Escape closes them one at a time', () => {
+    renderAt('/posters/2026-11-16')
+    fireEvent.click(screen.getByRole('button', { name: /^Brand New Thing/ }))
+    const chip = within(screen.getByRole('dialog')).getAllByRole('button').find(b => b.textContent?.startsWith('8pm'))!
+    fireEvent.click(chip)
+    expect(screen.getAllByRole('dialog')).toHaveLength(2)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('week navigation stays on the poster wall and keeps filters', () => {
+    renderAt('/posters/2027-03-01?era=rerelease')
+    fireEvent.click(screen.getAllByLabelText('next week')[0])
+    expect(screen.getByTestId('loc')).toHaveTextContent('/posters/2027-03-08?era=rerelease')
+  })
+})
+
+describe('sortFilms', () => {
+  it('sorts featured, by showtime count, and a–z', () => {
+    const films = groupByFilm(rows)
+    const now = new Date(2026, 9, 9)
+    expect(sortFilms(films, 'featured', now).map(f => f.title)).toEqual(['Chinatown', 'Brand New Thing'])
+    expect(sortFilms(films, 'most', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown'])
+    expect(sortFilms(films, 'az', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown'])
+  })
+})

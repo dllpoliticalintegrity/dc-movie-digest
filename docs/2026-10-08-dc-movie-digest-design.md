@@ -31,7 +31,7 @@ staging_screenings (source, external_id, raw_payload jsonb, status, reject_reaso
 ingestion_state (source, last_run_at, last_cursor, last_status, last_error)
 ```
 
-There is no `films` or `theaters` table. A film is `(title, film_year)` grouped client-side; theaters and areas are yaml read by both halves. `tmdb_id = 0` marks "looked up, no match" so enrichment does not retry.
+There is no `films` or `theaters` table. A film is `(title, film_year)` grouped client-side; theaters and areas are yaml read by both halves. `tmdb_id = 0` marks "looked up, no match" so enrichment does not retry. `tmdb_poster text` (migration 20261009130000) holds the TMDB poster path; scrapers never write it, so it survives re-scrapes, and enrichment backfills it for rows matched before the column existed.
 
 ### Garbage filter: `promote_pending_screenings(p_source)`
 
@@ -68,7 +68,7 @@ Every source is fixture-tested against a trimmed real response saved on 2026-10-
 
 ## 5. Frontend
 
-Routes: `/` and `/month/:yyyy-mm` (monthly calendar, the default: a Monday-first grid, one cell per day, each listing the day's films with their showtimes and a theater abbreviation, showing the day's top five films in time order, ranked by `filmScore` (film print +4, film two or more years old +2, series screening +1, ties to the earlier film), with an expand button and a "+ N more" link that open a popout listing the whole day; modeled on Alamo Drafthouse's monthly calendar), `/week` and `/week/:isoDate` (the week feed), `/map` (Leaflet map, lazy-loaded: DC Neighborhood Clusters from DC GIS layer 17, simplified to ~60 KB and bundled because the service sends no CORS header; theater markers from `lat`/`lng` in theaters.yaml with next-showtime popups; clicking a cluster lists its theaters), `/theaters`, `/theaters/:slug`, `/areas`, `/areas/:slug`, `/screening/:id`, `/about`.
+Routes: `/` and `/month/:yyyy-mm` (monthly calendar, the default: a Monday-first grid, one cell per day, each listing the day's films with their showtimes and a theater abbreviation, showing the day's top five films in time order, ranked by `filmScore` (film print +4, film two or more years old +2, series screening +1, ties to the earlier film), with an expand button and a "+ N more" link that open a popout listing the whole day; modeled on Alamo Drafthouse's monthly calendar), `/week` and `/week/:isoDate` (the week feed), `/posters` and `/posters/:isoDate` (poster wall: one card per film showing that week, sortable featured / most showtimes / a–z, typographic placeholder when TMDB has no poster; a card opens a popout with the film's facts and every showtime that week grouped by day, and a showtime opens the usual detail modal on top), `/map` (Leaflet map, lazy-loaded: DC Neighborhood Clusters from DC GIS layer 17, simplified to ~60 KB and bundled because the service sends no CORS header; theater markers from `lat`/`lng` in theaters.yaml with next-showtime popups; clicking a cluster lists its theaters), `/theaters`, `/theaters/:slug`, `/areas`, `/areas/:slug`, `/screening/:id`, `/about`.
 
 Filter state is the query string: `?theaters=a,b` (absent = all, or the remembered localStorage choice; empty = explicitly all), `?formats=35mm,70mm`, `?era=new|rerelease` (new = `film_year >= current year - 1`, rerelease = `film_year <= current year - 2`, unknown years only under all), `?view=list`. Weeks run Monday–Sunday in the viewer's local time; a 10pm show stays on its evening. Showtimes that started over an hour ago are dimmed.
 
@@ -77,4 +77,4 @@ Look: a dark auditorium with amber marquee accents (`screen #141210`, `cream #f3
 ## 6. Testing
 
 - Python: pure-function tests for title/format/runtime/director parsing; one parser test per source against its fixture; runner tests with Supabase stubbed; TMDB enrichment with mocked HTTP. DB-side behaviour of the SQL functions is exercised by the first real ingest run (see README).
-- Frontend: Vitest + Testing Library for grouping, filter state round-trips, the week section, the listings page navigation, the filter panel and the detail modal.
+- Frontend: Vitest + Testing Library for grouping, filter state round-trips, the week section, the listings page navigation, the poster wall and film popout, the filter panel and the detail modal.
