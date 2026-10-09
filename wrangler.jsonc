@@ -11,8 +11,11 @@
   },
   // Keep the workers.dev address on. (Wrangler turns it off by default as soon
   // as "routes" are listed.)
-  "workers_dev": true
-  // Custom domains go here, but only for a zone in the same Cloudflare account
-  // as CLOUDFLARE_ACCOUNT_ID, e.g.
-  // "routes": [{ "pattern": "damovies.org", "custom_domain": true }]
+  "workers_dev": true,
+  // Custom domains, attached on every deploy (Cloudflare creates the DNS
+  // records). The zone must be in the same account as CLOUDFLARE_ACCOUNT_ID.
+  "routes": [
+    { "pattern": "damovies.org", "custom_domain": true },
+    { "pattern": "www.damovies.org", "custom_domain": true }
+  ]
 }
