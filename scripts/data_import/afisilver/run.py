@@ -100,11 +100,26 @@ def parse_detail(html: str) -> dict:
     """Film detail page → director / year / runtime / series / description."""
     soup = BeautifulSoup(html, "html.parser")
     info: dict = {}
-    blurb = soup.select_one("p.blurb")
-    text = blurb.get_text(" ", strip=True) if blurb else ""
+    # Text blocks: "Special Features: …", the synopsis (sometimes ending in a
+    # "DIR …; … US, 1946, 81 min." credit line), and the "View Series Page" link.
+    features, synopsis = None, ""
+    for p in soup.select("p.blurb"):
+        t = p.get_text(" ", strip=True)
+        if not t or t.lower().startswith("view series page"):
+            continue
+        if t.lower().startswith("special features:"):
+            features = t.split(":", 1)[1].strip() or None
+        elif not synopsis:
+            synopsis = t
+    text = synopsis
     m = _CREDITS_RE.search(text)
     if m:
         info["director"] = clean_text(m.group("dir"))
+    else:
+        directors = soup.select_one("p.Directors")
+        if directors:
+            name = re.sub(r"^\s*Directors?:\s*", "", directors.get_text(" ", strip=True))
+            info["director"] = clean_text(name) or None
     m = _COUNTRY_YEAR_RE.search(text)
     if m:
         info["film_year"] = int(m.group("year"))
@@ -112,19 +127,31 @@ def parse_detail(html: str) -> dict:
     rt = soup.select_one("p.RunTime")
     if rt and "runtime_min" not in info:
         info["runtime_min"] = parse_runtime(rt.get_text(" ", strip=True))
-    series = soup.select_one("a[href*='/events/detail/']")
+    # The film page only links its series ("View Series Page"); the name lives on
+    # the series page (see parse_series_page). Headings on the film page are the
+    # film title and site chrome such as the "STAY CONNECTED" newsletter box.
+    series = soup.select_one("div.movie-details a[href*='/events/detail/']") or soup.select_one("a[href*='/events/detail/']")
     if series:
-        # the series name is the heading above the "View Series Page" link when present
-        heading = series.find_previous(["h2", "h3", "h4"])
-        name = heading.get_text(" ", strip=True) if heading else None
-        if name and "showtime" not in name.lower() and len(name) < 80:
-            info["series"] = name
         info["series_url"] = series.get("href")
-    if text:
-        # description = blurb minus the trailing credit line
-        desc = re.split(r"\bDIR(?:/[A-Z]+)*\s", text)[0].strip()
-        info["description"] = clean_text(desc)[:1000] if desc else None
+    # description = special features (if any), then the synopsis minus its credit line
+    desc = re.split(r"\bDIR(?:/[A-Z]+)*\s", text)[0].strip() if text else ""
+    parts = [x for x in (features, desc) if x]
+    if parts:
+        info["description"] = clean_text(". ".join(p.rstrip(". ") for p in parts) + ".")[:1000]
     return info
+
+
+def parse_series_page(html: str) -> str | None:
+    """Series page (/events/detail/<id>/) → its name, e.g. "Noir City DC 2026"."""
+    soup = BeautifulSoup(html, "html.parser")
+    h1 = soup.select_one("h1.event-title")
+    name = h1.get_text(" ", strip=True) if h1 else None
+    if not name and soup.title:
+        name = soup.title.get_text(" ", strip=True).split("|")[0].strip()
+    name = clean_text(name) if name else None
+    if not name or name.upper() == "STAY CONNECTED" or len(name) > 100:
+        return None
+    return name
 
 
 class AFISilverSource(SourceBase):
@@ -168,6 +195,18 @@ class AFISilverSource(SourceBase):
                 self._details[film_id] = parse_detail(resp.text)
             except requests.RequestException as e:
                 log.warning("afisilver: detail %s failed: %s", film_id, e)
+        # one fetch per series page, for the series name
+        names: dict[str, str | None] = {}
+        for url in sorted({d["series_url"] for d in self._details.values() if d.get("series_url")}):
+            try:
+                resp = session.get(url, timeout=TIMEOUT)
+                resp.raise_for_status()
+                names[url] = parse_series_page(resp.text)
+            except requests.RequestException as e:
+                log.warning("afisilver: series page %s failed: %s", url, e)
+        for d in self._details.values():
+            if names.get(d.get("series_url") or ""):
+                d["series"] = names[d["series_url"]]
         return out
 
     def extract(self, raw: RawCandidate) -> list[ExtractedScreening]:

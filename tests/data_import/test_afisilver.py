@@ -1,5 +1,7 @@
 from pathlib import Path
-from scripts.data_import.afisilver.run import AFISilverSource, clean_title, parse_calendar, parse_detail
+import re
+import responses
+from scripts.data_import.afisilver.run import AFISilverSource, AJAX_URL, clean_title, parse_calendar, parse_detail, parse_series_page
 
 FX = Path("tests/fixtures/afisilver")
 
@@ -49,3 +51,36 @@ def test_extract_builds_payload_with_attributes_and_detail():
     assert ex2["payload"]["film_year"] == 1993 and ex2["payload"]["format"] is None
     assert ex["external_id"] != ex2["external_id"]
     assert src.extract(coco)[0]["external_id"] == ex["external_id"]   # stable
+
+
+def test_parse_detail_does_not_take_site_headings_as_the_series():
+    info = parse_detail(FX.joinpath("detail-0100000258.html").read_text())
+    assert "series" not in info
+    assert info["series_url"] == "https://silver.afi.com/events/detail/0000000206/"
+    assert info["director"] == "Roy William Neill" and info["runtime_min"] == 81
+    assert info["description"].startswith("80th Anniversary | Intro by Film Noir Foundation founder")
+    assert "In this spellbinding adaptation" in info["description"]
+
+
+def test_parse_series_page():
+    assert parse_series_page(FX.joinpath("series-0000000206.html").read_text()) == "Noir City DC 2026"
+    assert parse_series_page("<html><head><title>Big Night | AFI Silver</title></head></html>") == "Big Night"
+    assert parse_series_page("<html><h2>STAY CONNECTED</h2></html>") is None
+
+
+@responses.activate
+def test_fetch_names_series_from_the_series_page(monkeypatch):
+    calendar = FX.joinpath("calendar-2026-11.html").read_text()
+    responses.add(responses.POST, AJAX_URL, body=calendar)
+    responses.add(responses.GET, re.compile(r"https://silver\.afi\.com/movies/detail/\d+/"),
+                  body=FX.joinpath("detail-0100000258.html").read_text())
+    responses.add(responses.GET, "https://silver.afi.com/events/detail/0000000206/",
+                  body=FX.joinpath("series-0000000206.html").read_text())
+    src = AFISilverSource()
+    monkeypatch.setattr(src, "_months", lambda today=None: [(2026, 11)])
+    rows = src.fetch()
+    series = {ex["payload"]["series"] for r in rows for ex in src.extract(r)}
+    assert series == {"Noir City DC 2026"}
+    series_calls = [c for c in responses.calls if "/events/detail/" in c.request.url]
+    assert len(series_calls) == 1          # each series page is fetched once
+
