@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { FilterPanel } from './FilterPanel'
-import { THEATERS } from '@/lib/theaters'
+import { DEFAULT_THEATER_SLUGS, THEATERS } from '@/lib/theaters'
 
 function renderPanel(over: Partial<Parameters<typeof FilterPanel>[0]> = {}) {
   const props = {
@@ -57,5 +57,15 @@ describe('FilterPanel', () => {
   it('summarizes the every-showtime choice', () => {
     renderPanel({ multiplex: 'all', onSetMultiplex: vi.fn() })
     expect(screen.getByText('all theaters · every multiplex showtime')).toBeInTheDocument()
+  })
+
+  it('describes the default selection without a clear link and offers "no chains"', () => {
+    const p = renderPanel({ theaters: DEFAULT_THEATER_SLUGS })
+    expect(screen.getByText('all but AMC & Regal')).toBeInTheDocument()
+    expect(screen.queryByText('clear')).toBeNull()
+    fireEvent.click(screen.getByText('filters'))
+    expect(screen.getByRole('button', { name: 'AMC Georgetown' })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByText('no chains'))
+    expect(p.onSetTheaters).toHaveBeenCalledWith(DEFAULT_THEATER_SLUGS)
   })
 })

@@ -47,7 +47,7 @@ export function Header() {
     <header className="mb-6">
       <div className="border-y-4 border-double border-marquee py-3 text-center">
         <Link to="/" className="font-display text-3xl sm:text-4xl tracking-wide text-marquee">
-          DC Movie Digest
+          Da MoVies
         </Link>
         <div className="font-mono text-[11px] text-muted tracking-widest uppercase mt-1">
           Repertory · art house · museum screenings around Washington, updated daily

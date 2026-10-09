@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { useCallback, useMemo } from 'react'
-import { THEATERS, isMultiplexMode, type MultiplexMode } from '@/lib/theaters'
+import { DEFAULT_THEATER_SLUGS, THEATERS, isDefaultSelection, isMultiplexMode, type MultiplexMode } from '@/lib/theaters'
 import { isFormat } from '@/lib/formats'
 import { isEra, type Era } from '@/lib/era'
 
@@ -27,7 +27,8 @@ export type View = 'films' | 'list'
 
 /**
  * Filter state lives in the query string so every view is linkable:
- *   ?theaters=afi-silver,suns-cinema   only these theaters (absent = all)
+ *   ?theaters=afi-silver,suns-cinema   only these theaters (absent = every theater but AMC and Regal;
+ *                                      empty = every theater)
  *   ?formats=35mm,70mm                 only these projection formats
  *   ?era=rerelease                     rereleases (older films) or ?era=new for new releases
  *   ?view=list                         flat chronological list instead of grouped by film
@@ -40,7 +41,11 @@ export function useFilterState() {
 
   const theaters = useMemo<string[] | null>(() => {
     const raw = params.get('theaters')
-    if (raw === null) return readSaved()
+    if (raw === null) {
+      const saved = readSaved()
+      if (saved) return saved
+      return DEFAULT_THEATER_SLUGS.length < THEATERS.length ? DEFAULT_THEATER_SLUGS : null
+    }
     if (raw === '') return null
     const list = raw.split(',').filter(s => known.has(s))
     return list.length > 0 ? list : null
@@ -115,6 +120,7 @@ export function useFilterState() {
     })
   }, [setParams])
 
-  const hasFilters = theaters !== null || formats.length > 0 || era !== 'all' || multiplex !== 'specials'
+  const theatersFiltered = theaters !== null && !isDefaultSelection(theaters)
+  const hasFilters = theatersFiltered || formats.length > 0 || era !== 'all' || multiplex !== 'specials'
   return { theaters, formats, era, view, multiplex, hasFilters, setTheaters, toggleTheater, toggleFormat, setEra, setMultiplex, setView, clear }
 }

@@ -1,4 +1,4 @@
-# Theaters covered by DC Movie Digest. The slug is what scrapers write into
+# Theaters covered by Da MoVies. The slug is what scrapers write into
 # screenings.theater and what the frontend keys on (/theaters/<slug>).
 #
 #   code     – very short label for calendar cells ("AFI", "AlamoCC")

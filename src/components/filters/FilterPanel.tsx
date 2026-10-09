@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AREAS, MULTIPLEX_SLUGS, THEATERS, type MultiplexMode } from '@/lib/theaters'
+import { AREAS, DEFAULT_THEATER_SLUGS, MULTIPLEX_SLUGS, THEATERS, isDefaultSelection, type MultiplexMode } from '@/lib/theaters'
 import { FORMATS, formatLabel } from '@/lib/formats'
 import type { View } from '@/hooks/useFilterState'
 import { ERAS, ERA_LABELS, type Era } from '@/lib/era'
@@ -26,7 +26,10 @@ export interface FilterPanelProps {
 export function FilterPanel(p: FilterPanelProps) {
   const [open, setOpen] = useState(false)
   const selected = new Set(p.theaters ?? THEATERS.map(t => t.slug))
-  const summary = p.theaters === null ? 'all theaters' : `${p.theaters.length} of ${THEATERS.length} theaters`
+  const isDefault = isDefaultSelection(p.theaters)
+  const summary = p.theaters === null ? 'all theaters'
+    : isDefault ? 'all but AMC & Regal'
+    : `${p.theaters.length} of ${THEATERS.length} theaters`
   const fmtSummary = p.formats.length > 0 ? ` · ${p.formats.map(formatLabel).join(', ')}` : ''
   const eraSummary = p.era !== 'all' ? ` · ${ERA_LABELS[p.era]}` : ''
   const multiplexSummary = p.multiplex === 'all' ? ' · every multiplex showtime' : ''
@@ -43,7 +46,7 @@ export function FilterPanel(p: FilterPanelProps) {
           {open ? 'hide filters' : 'filters'}
         </button>
         <span className="text-muted">{summary}{fmtSummary}{eraSummary}{multiplexSummary}</span>
-        {(p.theaters !== null || p.formats.length > 0 || p.era !== 'all' || p.multiplex === 'all') && (
+        {((p.theaters !== null && !isDefault) || p.formats.length > 0 || p.era !== 'all' || p.multiplex === 'all') && (
           <button onClick={p.onClear} className="underline text-muted hover:text-marquee">clear</button>
         )}
         <span className="ml-auto flex gap-1" role="group" aria-label="era">
@@ -76,12 +79,15 @@ export function FilterPanel(p: FilterPanelProps) {
         <div className="mt-3 border border-line bg-card p-3 space-y-3">
           <div className="flex gap-3">
             <button onClick={() => p.onSetTheaters(null)} className="underline text-muted hover:text-marquee">all</button>
+            {MULTIPLEX_SLUGS.length > 0 && (
+              <button onClick={() => p.onSetTheaters(DEFAULT_THEATER_SLUGS)} className="underline text-muted hover:text-marquee">no chains</button>
+            )}
             <button onClick={() => p.onSetTheaters([])} className="underline text-muted hover:text-marquee">none</button>
             <span className="text-muted/70">— your choice is remembered on this device</span>
           </div>
           {showMultiplex && (
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-muted mb-1">AMC &amp; Regal</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted mb-1">AMC &amp; Regal, when included</div>
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="multiplex showtimes">
                 {(['specials', 'all'] as MultiplexMode[]).map(m => (
                   <button

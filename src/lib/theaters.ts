@@ -79,6 +79,15 @@ export function theaterCode(slug: string): string {
 /** Slugs of the multiplexes on the site. */
 export const MULTIPLEX_SLUGS: string[] = THEATERS.filter(t => t.multiplex).map(t => t.slug)
 
+/** What a visitor sees until they pick theaters themselves: everything but the chain multiplexes. */
+export const DEFAULT_THEATER_SLUGS: string[] = THEATERS.filter(t => !t.multiplex).map(t => t.slug)
+
+export function isDefaultSelection(list: string[] | null): boolean {
+  if (list === null || list.length !== DEFAULT_THEATER_SLUGS.length) return false
+  const set = new Set(list)
+  return DEFAULT_THEATER_SLUGS.every(s => set.has(s))
+}
+
 export function isMultiplex(slug: string): boolean {
   return bySlug.get(slug)?.multiplex === true
 }

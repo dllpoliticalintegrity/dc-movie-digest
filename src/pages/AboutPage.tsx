@@ -6,7 +6,7 @@ export function AboutPage() {
     <Page>
       <h1 className="font-serif text-3xl font-bold text-cream">About</h1>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
-        DC Movie Digest is a daily-updated guide to repertory, art-house, museum and special film screenings
+        Da MoVies is a daily-updated guide to repertory, art-house, museum and special film screenings
         around Washington, DC: the old prints, the restorations, the one-night-only shows that never make it
         onto the multiplex apps. It covers {THEATERS.length} theaters, from the Mall's free museum auditoriums to AFI Silver.
       </p>

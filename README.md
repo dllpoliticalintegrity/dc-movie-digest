@@ -1,4 +1,4 @@
-# DC Movie Digest
+# Da MoVies
 
 Repertory, art-house and museum film showtimes around Washington, DC, pulled daily from each theater's own listings and shown in one weekly view, browsable by theater and by area. Modeled on Los Angeles's [Revival Houses](https://www.revivalhouses.com/) and built from the same bones as [dc-events-digest](https://github.com/dllpoliticalintegrity/dc-events-digest).
 

@@ -1,4 +1,4 @@
-# DC Movie Digest — Design
+# Da MoVies (dc-movie-digest) — Design
 
 **Date:** 2026-10-08
 **Project:** `dc-movie-digest` — repertory / art-house / museum film showtimes around Washington, DC.
