@@ -28,7 +28,7 @@ export function ScreeningDetailModal({ screening, onClose }: { screening: Screen
     <div
       data-testid="modal-backdrop"
       onClick={onClose}
-      className="fixed inset-0 z-40 bg-black/70 flex items-start justify-center p-4 sm:p-8 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center p-4 sm:p-8 overflow-y-auto"
     >
       <div
         role="dialog"

@@ -1,5 +1,6 @@
 import type { ScreeningRow } from './supabase-types'
 import { localDateKey } from './dates'
+import { FILM_GAUGES } from './formats'
 
 /** A film with its showtimes on one day, across theaters. */
 export type FilmDay = {
@@ -48,4 +49,32 @@ export function groupByDay(rows: ScreeningRow[]): Record<string, ScreeningRow[]>
 
 export function filmTitle(s: Pick<ScreeningRow, 'title' | 'film_year'>): string {
   return s.film_year ? `${s.title} (${s.film_year})` : s.title
+}
+
+/**
+ * How strongly a film belongs on a repertory calendar: a film print
+ * (35/70/16mm) outranks everything, then an older film (a rerelease), then a
+ * screening that is part of a named series.
+ */
+export function filmScore(f: FilmDay, currentYear: number): number {
+  let score = 0
+  if (f.showtimes.some(s => s.format !== null && FILM_GAUGES.has(s.format))) score += 4
+  if (f.film_year !== null && f.film_year <= currentYear - 2) score += 2
+  if (f.showtimes.some(s => s.series)) score += 1
+  return score
+}
+
+/**
+ * The `n` highest-ranked films of a day, returned in the order given (which is
+ * chronological for groupByFilm output). Ties go to the earlier film.
+ */
+export function topFilms(films: FilmDay[], n: number, now: Date = new Date()): FilmDay[] {
+  if (films.length <= n) return films
+  const year = now.getFullYear()
+  return films
+    .map((film, i) => ({ film, i, score: filmScore(film, year) }))
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, n)
+    .sort((a, b) => a.i - b.i)
+    .map(r => r.film)
 }

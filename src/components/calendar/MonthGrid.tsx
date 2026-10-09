@@ -1,15 +1,16 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { Maximize2 } from 'lucide-react'
 import type { ScreeningRow } from '@/lib/supabase-types'
 import { formatTime, isoDateString, monthGrid, todayStamp, isPast } from '@/lib/dates'
-import { groupByDay, groupByFilm, type FilmDay } from '@/lib/films'
+import { groupByDay, groupByFilm, topFilms, type FilmDay } from '@/lib/films'
 import { theaterName, theaterCode } from '@/lib/theaters'
 import { FILM_GAUGES } from '@/lib/formats'
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const MAX_FILMS_PER_CELL = 8
+const FILMS_PER_CELL = 5
 
 export interface MonthGridProps {
   year: number
@@ -17,14 +18,17 @@ export interface MonthGridProps {
   screenings: ScreeningRow[]
   loading: boolean
   onSelect: (s: ScreeningRow) => void
+  /** open the popout listing every film of this day */
+  onExpand: (day: Date) => void
 }
 
 /**
  * The Alamo-style monthly calendar: a Monday-first grid, one cell per day,
- * each listing that day's films with their showtimes underneath. Long days
- * are capped and link through to the week feed for the rest.
+ * each listing that day's films with their showtimes underneath. A cell shows
+ * the day's top five films (film prints, then older films, then series
+ * screenings) in time order; the expand button opens the whole day.
  */
-export function MonthGrid({ year, month, screenings, loading, onSelect }: MonthGridProps) {
+export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand }: MonthGridProps) {
   const rows = useMemo(() => monthGrid(year, month), [year, month])
   const byDay = useMemo(() => groupByDay(screenings), [screenings])
   const today = isoDateString(todayStamp())
@@ -41,22 +45,33 @@ export function MonthGrid({ year, month, screenings, loading, onSelect }: MonthG
             const inMonth = day.getUTCMonth() === month
             const isToday = key === today
             const films = inMonth ? groupByFilm(byDay[key] ?? []) : []
-            const shown = films.slice(0, MAX_FILMS_PER_CELL)
+            const shown = topFilms(films, FILMS_PER_CELL)
             const hidden = films.length - shown.length
+            const label = `${DOW_LONG[(day.getUTCDay() + 6) % 7]}, ${MONTHS[month]} ${day.getUTCDate()}`
             const pastDay = key < today
             if (!inMonth) return <div key={key} className="hidden md:block min-h-[5rem] bg-card/40" aria-hidden />
             return (
               <section
                 key={key}
                 data-testid={`cell-${key}`}
-                aria-label={`${DOW_LONG[(day.getUTCDay() + 6) % 7]}, ${MONTHS[month]} ${day.getUTCDate()}`}
+                aria-label={label}
                 className={`min-h-[5rem] p-1.5 ${isToday ? 'bg-card ring-1 ring-inset ring-marquee' : ''} ${pastDay ? 'opacity-50' : ''}`}
               >
-                <div className="flex items-baseline justify-between font-mono text-xs mb-1">
+                <div className="flex items-center justify-between gap-1 font-mono text-xs mb-1">
                   <Link to={`/week/${key}`} className={`${isToday ? 'text-marquee font-semibold' : 'text-muted'} hover:text-marquee`}>
                     <span className="md:hidden">{DOW[(day.getUTCDay() + 6) % 7]} · </span>{MONTHS[month].slice(0, 3)} {day.getUTCDate()}
                   </Link>
-                  {!loading && films.length > 0 && <span className="text-[10px] text-muted/70">{films.length}</span>}
+                  {!loading && films.length > 0 && (
+                    <button
+                      onClick={() => onExpand(day)}
+                      aria-label={`expand ${label}`}
+                      title={`All ${films.length} film${films.length === 1 ? '' : 's'} on ${label}`}
+                      className="flex items-center gap-1 text-[10px] text-muted/70 hover:text-marquee"
+                    >
+                      {films.length}
+                      <Maximize2 size={11} aria-hidden />
+                    </button>
+                  )}
                 </div>
                 {loading ? (
                   <div className="font-mono text-[10px] text-muted">…</div>
@@ -67,7 +82,9 @@ export function MonthGrid({ year, month, screenings, loading, onSelect }: MonthG
                     {shown.map(f => <CellFilm key={f.key} film={f} onSelect={onSelect} strikePast={isToday} />)}
                     {hidden > 0 && (
                       <li>
-                        <Link to={`/week/${key}`} className="font-mono text-[10px] text-marquee underline decoration-dotted">+ {hidden} more</Link>
+                        <button onClick={() => onExpand(day)} className="font-mono text-[10px] text-marquee underline decoration-dotted">
+                          + {hidden} more
+                        </button>
                       </li>
                     )}
                   </ul>

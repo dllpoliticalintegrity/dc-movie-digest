@@ -10,6 +10,8 @@ const rows: ScreeningRow[] = [
   screening('b', new Date(2026, 10, 14, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema' }),
   screening('c', new Date(2026, 10, 14, 20, 0).toISOString(), 'Heat', { film_year: 1995, theater: 'alamo-dc' }),
   ...Array.from({ length: 10 }, (_, i) => screening(`m${i}`, new Date(2026, 10, 20, 18 + (i % 3), 0).toISOString(), `Film ${i}`, { film_year: 2000 + i })),
+  // the latest film of a crowded day, but a 70mm print: it must make the top five
+  screening('late', new Date(2026, 10, 20, 23, 0).toISOString(), 'Late Print', { film_year: 1962, format: '70mm' }),
 ]
 vi.mock('@/hooks/useScreeningsForRange', () => ({ useScreeningsForRange: () => ({ screenings: rows, loading: false, error: null }) }))
 vi.mock('@/hooks/useStats', () => ({ useStats: () => null }))
@@ -51,11 +53,46 @@ describe('MonthPage', () => {
     expect(times.some(t => t?.startsWith('8pm') && t.includes('Alamo'))).toBe(true)
   })
 
-  it('caps crowded days and links the rest to the week feed', () => {
+  it('shows the top five films of a crowded day, film prints first, in time order', () => {
     renderAt('/month/2026-11')
     const cell = screen.getByTestId('cell-2026-11-20')
-    expect(within(cell).getByText('+ 2 more')).toHaveAttribute('href', '/week/2026-11-20')
-    expect(within(cell).getAllByText(/^Film \d$/)).toHaveLength(8)
+    const titles = within(cell).getAllByText(/^(Film \d|Late Print)$/).map(el => el.textContent)
+    expect(titles).toHaveLength(5)
+    expect(titles[titles.length - 1]).toBe('Late Print')      // 11pm, ranked in, listed last
+    expect(within(cell).getByRole('button', { name: '+ 6 more' })).toBeInTheDocument()
+  })
+
+  it('the expand button opens a popout with every film of the day', () => {
+    renderAt('/month/2026-11')
+    const cell = screen.getByTestId('cell-2026-11-20')
+    fireEvent.click(within(cell).getByRole('button', { name: '+ 6 more' }))
+    const popout = screen.getByRole('dialog')
+    expect(popout).toHaveTextContent('Friday, Nov 20')
+    expect(popout).toHaveTextContent('11 FILMS · 11 SHOWTIMES')
+    expect(within(popout).getAllByText(/^(Film \d|Late Print)$/)).toHaveLength(11)
+    expect(within(popout).getByText(/week feed/)).toHaveAttribute('href', '/week/2026-11-16')
+    fireEvent.click(screen.getByTestId('day-popout-backdrop'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('every non-empty day has an expand button, even when nothing is hidden', () => {
+    renderAt('/month/2026-11')
+    fireEvent.click(screen.getByLabelText('expand Saturday, November 14'))
+    expect(screen.getByRole('dialog')).toHaveTextContent('2 FILMS · 3 SHOWTIMES')
+    expect(screen.queryByLabelText('expand Sunday, November 15')).toBeNull()   // empty day
+  })
+
+  it('a showtime opens its detail above the popout; Escape closes the detail first', () => {
+    renderAt('/month/2026-11')
+    fireEvent.click(screen.getByLabelText('expand Saturday, November 14'))
+    const popout = screen.getByRole('dialog')
+    fireEvent.click(within(popout).getAllByRole('button').find(b => b.textContent?.startsWith('8pm'))!)
+    expect(screen.getAllByRole('dialog')).toHaveLength(2)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.getByRole('dialog')).toHaveTextContent('Saturday, Nov 14')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('prev / next move by a month, keep filters, and this month is the root path', () => {

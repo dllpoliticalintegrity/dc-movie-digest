@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { groupByFilm, groupByDay, filmKey, filmTitle } from './films'
+import { groupByFilm, groupByDay, filmKey, filmTitle, filmScore, topFilms } from './films'
 import { screening } from '@/test/fixtures'
 
 describe('films', () => {
@@ -33,5 +33,31 @@ describe('films', () => {
   it('formats a film title with its year when known', () => {
     expect(filmTitle({ title: 'Heat', film_year: 1995 })).toBe('Heat (1995)')
     expect(filmTitle({ title: 'Heat', film_year: null })).toBe('Heat')
+  })
+
+  it('scores film prints above older films above series screenings', () => {
+    const [print, old, series, plain] = groupByFilm([
+      screening('p', '2026-10-10T20:00:00Z', 'Print', { film_year: 2026, format: '35mm' }),
+      screening('o', '2026-10-10T21:00:00Z', 'Old', { film_year: 1974 }),
+      screening('s', '2026-10-10T22:00:00Z', 'Series', { film_year: 2026, series: 'Noir City DC' }),
+      screening('n', '2026-10-10T23:00:00Z', 'Plain', { film_year: 2026, format: 'digital' }),
+    ])
+    expect(filmScore(print, 2026)).toBe(4)
+    expect(filmScore(old, 2026)).toBe(2)
+    expect(filmScore(series, 2026)).toBe(1)
+    expect(filmScore(plain, 2026)).toBe(0)
+  })
+
+  it('picks the top n films and keeps them in time order', () => {
+    const films = groupByFilm([
+      screening('a', '2026-10-10T16:00:00Z', 'New A', { film_year: 2026 }),
+      screening('b', '2026-10-10T17:00:00Z', 'New B', { film_year: 2026 }),
+      screening('c', '2026-10-10T18:00:00Z', 'Old C', { film_year: 1950 }),
+      screening('d', '2026-10-10T19:00:00Z', 'New D', { film_year: 2026 }),
+      screening('e', '2026-10-10T23:00:00Z', 'Print E', { film_year: 1962, format: '70mm' }),
+    ])
+    const now = new Date(2026, 9, 9)
+    expect(topFilms(films, 3, now).map(f => f.title)).toEqual(['New A', 'Old C', 'Print E'])
+    expect(topFilms(films, 10, now)).toHaveLength(5)
   })
 })
