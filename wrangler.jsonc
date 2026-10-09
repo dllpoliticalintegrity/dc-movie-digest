@@ -8,7 +8,11 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
-  // Add custom domains here once a zone lives in the deploy account, e.g.
-  // "routes": [{ "pattern": "dcmoviedigest.com", "custom_domain": true }]
+  },
+  // Custom domains, attached on every deploy (Cloudflare creates the DNS
+  // records). The zone must live in the same account as CLOUDFLARE_ACCOUNT_ID.
+  "routes": [
+    { "pattern": "dcmoviedigest.com", "custom_domain": true },
+    { "pattern": "www.dcmoviedigest.com", "custom_domain": true }
+  ]
 }
