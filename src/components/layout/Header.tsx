@@ -1,4 +1,6 @@
-import { NavLink, Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Link, useLocation, matchPath } from 'react-router-dom'
+import { Menu, X } from 'lucide-react'
 
 const links = [
   { to: '/', label: 'Calendar', end: true },
@@ -10,7 +12,37 @@ const links = [
   { to: '/about', label: 'About' },
 ]
 
+/** Label of the section the visitor is in, shown beside the menu button on phones. */
+function currentLabel(pathname: string): string {
+  if (pathname.startsWith('/month')) return 'Calendar'
+  const hit = links.find(l => matchPath({ path: l.to, end: l.end ?? false }, pathname))
+  return hit?.label ?? 'Menu'
+}
+
 export function Header() {
+  const { pathname } = useLocation()
+  // The menu remembers the page it was opened on, so navigating closes it without an effect.
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === pathname
+  const menuRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpenOn(null); buttonRef.current?.focus() }
+    }
+    const onPointer = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setOpenOn(null)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
+  }, [open])
+
   return (
     <header className="mb-6">
       <div className="border-y-4 border-double border-marquee py-3 text-center">
@@ -21,7 +53,50 @@ export function Header() {
           Repertory · art house · museum screenings around Washington, updated daily
         </div>
       </div>
-      <nav aria-label="site" className="flex justify-center gap-4 sm:gap-6 font-mono text-xs uppercase tracking-wider mt-2">
+
+      {/* phones: current section + hamburger */}
+      <div ref={menuRef} className="sm:hidden relative mt-2">
+        <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider">
+          <span className="text-marquee">{currentLabel(pathname)}</span>
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={() => setOpenOn(open ? null : pathname)}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="-mr-2 p-2 text-cream hover:text-marquee"
+          >
+            {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+          </button>
+        </div>
+        {open && (
+          <nav
+            id="mobile-nav"
+            aria-label="site"
+            className="absolute left-0 right-0 top-full z-[1100] border border-marquee bg-card shadow-xl shadow-black/60"
+          >
+            <ul className="divide-y divide-line font-mono text-sm uppercase tracking-wider">
+              {links.map(l => (
+                <li key={l.to}>
+                  <NavLink
+                    to={l.to}
+                    end={l.end}
+                    onClick={() => setOpenOn(null)}
+                    className={({ isActive }) =>
+                      `block px-4 py-3 ${isActive ? 'text-marquee bg-screen/60' : 'text-cream hover:text-marquee hover:bg-screen/40'}`}
+                  >
+                    {l.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+
+      {/* tablets and up: one row */}
+      <nav aria-label="site" className="hidden sm:flex justify-center gap-6 font-mono text-xs uppercase tracking-wider mt-2">
         {links.map(l => (
           <NavLink
             key={l.to}
