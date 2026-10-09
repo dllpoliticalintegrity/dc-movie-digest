@@ -14,10 +14,12 @@ export interface FilmPopoutProps {
   suspended?: boolean
   /** images to skip as posters (see sharedImages) */
   shared?: ReadonlySet<string>
+  /** what the showtimes cover, for the counts line ("this week", "this day") */
+  period?: string
 }
 
 /** One film's showtimes for the week, day by day, opened from its poster. */
-export function FilmPopout({ film, shared, onClose, onSelect, suspended = false }: FilmPopoutProps) {
+export function FilmPopout({ film, shared, period = 'this week', onClose, onSelect, suspended = false }: FilmPopoutProps) {
   const byDay = useMemo(() => groupByDay(film.showtimes), [film])
   const days = Object.keys(byDay).sort()
   const theaters = new Set(film.showtimes.map(s => s.theater)).size
@@ -39,7 +41,7 @@ export function FilmPopout({ film, shared, onClose, onSelect, suspended = false 
           </h2>
           {facts && <div className="font-mono text-xs text-muted mt-1">{facts}</div>}
           <div className="font-mono text-[10px] text-muted tracking-widest mt-1">
-            {film.showtimes.length} SHOWTIME{film.showtimes.length === 1 ? '' : 'S'} · {theaters} THEATER{theaters === 1 ? '' : 'S'} THIS WEEK
+            {film.showtimes.length} SHOWTIME{film.showtimes.length === 1 ? '' : 'S'} · {theaters} THEATER{theaters === 1 ? '' : 'S'} {period.toUpperCase()}
           </div>
           {description && <p className="font-serif text-sm text-cream/85 mt-2 line-clamp-4">{description}</p>}
         </div>

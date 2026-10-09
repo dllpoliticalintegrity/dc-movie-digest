@@ -46,8 +46,8 @@ export function Header() {
   return (
     <header className="mb-6">
       <div className="border-y-4 border-double border-marquee py-3 text-center">
-        <Link to="/" className="font-display text-3xl sm:text-4xl tracking-wide text-marquee">
-          Da MoVies
+        <Link to="/" aria-label="Da MoVies" className="font-display text-3xl sm:text-4xl tracking-wide text-marquee">
+          <span className="text-crimson">D</span>a <span className="text-crimson">M</span>o<span className="text-crimson">V</span>ies
         </Link>
         <div className="font-mono text-[11px] text-muted tracking-widest uppercase mt-1">
           Repertory · art house · museum screenings around Washington, updated daily

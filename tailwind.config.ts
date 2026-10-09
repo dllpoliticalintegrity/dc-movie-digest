@@ -13,6 +13,7 @@ export default {
         muted: '#9a927f',    // metadata
         line: '#2e2a24',     // hairlines
         reel: '#d7263d',     // 35mm / 70mm film badges
+        crimson: '#c1121f',  // the D, M and V of the masthead
       },
       fontFamily: {
         display: ['Limelight', 'Georgia', 'serif'],

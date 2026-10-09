@@ -6,11 +6,13 @@ import { FilterPanel } from '@/components/filters/FilterPanel'
 import { MonthGrid } from '@/components/calendar/MonthGrid'
 import { ScreeningDetailModal } from '@/components/calendar/ScreeningDetailModal'
 import { DayPopout } from '@/components/calendar/DayPopout'
+import { FilmPopout } from '@/components/posters/FilmPopout'
+import { sharedImages } from '@/lib/posters'
 import { useFilterState } from '@/hooks/useFilterState'
 import { useScreeningsForRange } from '@/hooks/useScreeningsForRange'
 import type { ScreeningRow } from '@/lib/supabase-types'
 import { dayStamp, monthGrid, todayStamp, isoDateString, startOfIsoWeek } from '@/lib/dates'
-import { groupByDay } from '@/lib/films'
+import { groupByDay, type FilmDay } from '@/lib/films'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
@@ -44,6 +46,9 @@ export function MonthPage() {
   const { screenings, loading, error } = useScreeningsForRange(first, last, f.theaters ?? undefined, f.formats, f.era, f.multiplex)
   const [open, setOpen] = useState<ScreeningRow | null>(null)
   const [expanded, setExpanded] = useState<Date | null>(null)
+  const [filmOpen, setFilmOpen] = useState<FilmDay | null>(null)
+  const closeFilm = useCallback(() => setFilmOpen(null), [])
+  const shared = useMemo(() => sharedImages(screenings), [screenings])
   const expandedScreenings = useMemo(
     () => (expanded ? groupByDay(screenings)[isoDateString(expanded)] ?? [] : []),
     [expanded, screenings],
@@ -64,7 +69,7 @@ export function MonthPage() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (open || expanded || e.metaKey || e.ctrlKey || e.altKey) return
+      if (open || expanded || filmOpen || e.metaKey || e.ctrlKey || e.altKey) return
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       if (e.key === 'ArrowLeft') goPrev()
@@ -72,7 +77,7 @@ export function MonthPage() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [goPrev, goNext, open, expanded])
+  }, [goPrev, goNext, open, expanded, filmOpen])
 
   const thisWeek = `/week/${isoDateString(startOfIsoWeek(todayStamp()))}`
 
@@ -108,7 +113,7 @@ export function MonthPage() {
       </nav>
 
       {error && <div className="font-mono text-xs text-reel py-4">Could not load this month: {error}</div>}
-      {!error && <MonthGrid year={y} month={m} screenings={screenings} loading={loading} onSelect={setOpen} onExpand={setExpanded} />}
+      {!error && <MonthGrid year={y} month={m} screenings={screenings} loading={loading} onSelect={setOpen} onExpand={setExpanded} onExpandFilm={setFilmOpen} />}
 
       {!error && !loading && screenings.length === 0 && f.hasFilters && (
         <div className="font-mono text-xs text-muted py-3">
@@ -122,6 +127,16 @@ export function MonthPage() {
           day={expanded}
           screenings={expandedScreenings}
           onClose={closeExpanded}
+          onSelect={setOpen}
+          suspended={open !== null}
+        />
+      )}
+      {filmOpen && (
+        <FilmPopout
+          film={filmOpen}
+          shared={shared}
+          period="this day"
+          onClose={closeFilm}
           onSelect={setOpen}
           suspended={open !== null}
         />

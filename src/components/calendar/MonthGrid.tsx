@@ -11,6 +11,8 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const FILMS_PER_CELL = 5
+/** showtimes listed under a film in a cell before the rest move behind "expand" */
+export const SHOWTIMES_PER_FILM = 3
 
 export interface MonthGridProps {
   year: number
@@ -20,6 +22,8 @@ export interface MonthGridProps {
   onSelect: (s: ScreeningRow) => void
   /** open the popout listing every film of this day */
   onExpand: (day: Date) => void
+  /** open one film's showtimes for its day (offered when it has more than SHOWTIMES_PER_FILM) */
+  onExpandFilm?: (film: FilmDay) => void
 }
 
 /**
@@ -28,7 +32,7 @@ export interface MonthGridProps {
  * the day's top five films (film prints, then older films, then series
  * screenings) in time order; the expand button opens the whole day.
  */
-export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand }: MonthGridProps) {
+export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand, onExpandFilm }: MonthGridProps) {
   const rows = useMemo(() => monthGrid(year, month), [year, month])
   const byDay = useMemo(() => groupByDay(screenings), [screenings])
   const today = isoDateString(todayStamp())
@@ -79,7 +83,7 @@ export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand
                   <div className="font-mono text-[10px] text-muted/50">—</div>
                 ) : (
                   <ul className="space-y-1.5">
-                    {shown.map(f => <CellFilm key={f.key} film={f} onSelect={onSelect} strikePast={isToday} />)}
+                    {shown.map(f => <CellFilm key={f.key} film={f} onSelect={onSelect} onExpand={onExpandFilm} strikePast={isToday} />)}
                     {hidden > 0 && (
                       <li>
                         <button onClick={() => onExpand(day)} className="font-mono text-[10px] text-marquee underline decoration-dotted">
@@ -98,8 +102,15 @@ export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand
   )
 }
 
-function CellFilm({ film, onSelect, strikePast }: { film: FilmDay; onSelect: (s: ScreeningRow) => void; strikePast: boolean }) {
+function CellFilm({ film, onSelect, onExpand, strikePast }: {
+  film: FilmDay
+  onSelect: (s: ScreeningRow) => void
+  onExpand?: (film: FilmDay) => void
+  strikePast: boolean
+}) {
   const first = film.showtimes[0]
+  const overflow = onExpand && film.showtimes.length > SHOWTIMES_PER_FILM
+  const listed = overflow ? film.showtimes.slice(0, SHOWTIMES_PER_FILM) : film.showtimes
   const gauge = film.showtimes.some(s => s.format && FILM_GAUGES.has(s.format))
   return (
     <li className="calendar_showlink">
@@ -108,7 +119,7 @@ function CellFilm({ film, onSelect, strikePast }: { film: FilmDay; onSelect: (s:
         {first.series && <span className="block font-mono text-[9px] text-muted truncate">{first.series}</span>}
       </button>
       <ul className="flex flex-wrap gap-x-1.5 gap-y-0.5 mt-0.5">
-        {film.showtimes.map(s => (
+        {listed.map(s => (
           <li key={s.id}>
             <button
               onClick={() => onSelect(s)}
@@ -119,6 +130,17 @@ function CellFilm({ film, onSelect, strikePast }: { film: FilmDay; onSelect: (s:
             </button>
           </li>
         ))}
+        {overflow && (
+          <li>
+            <button
+              onClick={() => onExpand(film)}
+              aria-label={`All ${film.showtimes.length} showtimes of ${film.title}`}
+              className="font-mono text-[10px] text-marquee underline decoration-dotted hover:text-cream"
+            >
+              expand (+{film.showtimes.length - SHOWTIMES_PER_FILM})
+            </button>
+          </li>
+        )}
       </ul>
     </li>
   )

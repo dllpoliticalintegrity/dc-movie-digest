@@ -10,6 +10,8 @@ const rows: ScreeningRow[] = [
   screening('b', new Date(2026, 10, 14, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema' }),
   screening('c', new Date(2026, 10, 14, 20, 0).toISOString(), 'Heat', { film_year: 1995, theater: 'alamo-dc' }),
   ...Array.from({ length: 10 }, (_, i) => screening(`m${i}`, new Date(2026, 10, 20, 18 + (i % 3), 0).toISOString(), `Film ${i}`, { film_year: 2000 + i })),
+  // one film with five showtimes on Nov 25: three listed, the rest behind "expand"
+  ...Array.from({ length: 5 }, (_, i) => screening(`v${i}`, new Date(2026, 10, 25, 12 + 2 * i, 0).toISOString(), 'Vertigo', { film_year: 1958, theater: 'alamo-dc' })),
   // the latest film of a crowded day, but a 70mm print: it must make the top five
   screening('late', new Date(2026, 10, 20, 23, 0).toISOString(), 'Late Print', { film_year: 1962, format: '70mm' }),
 ]
@@ -114,5 +116,22 @@ describe('MonthPage', () => {
     const cell = screen.getByTestId('cell-2026-11-14')
     fireEvent.click(within(cell).getByText('Heat'))
     expect(screen.getByRole('dialog')).toHaveTextContent('Heat (1995)')
+  })
+
+  it('lists three showtimes of a busy film and opens the rest from "expand"', () => {
+    renderAt('/month/2026-11')
+    const cell = screen.getByTestId('cell-2026-11-25')
+    expect(within(cell).getAllByRole('button', { name: /^\d{1,2}(:\d{2})?[ap]m/ })).toHaveLength(3)
+    fireEvent.click(within(cell).getByRole('button', { name: 'All 5 showtimes of Vertigo' }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: /Vertigo/ })).toBeInTheDocument()
+    expect(within(dialog).getByText(/5 SHOWTIMES · 1 THEATER THIS DAY/)).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('shows no expand button for a film with three or fewer showtimes', () => {
+    renderAt('/month/2026-11')
+    expect(within(screen.getByTestId('cell-2026-11-14')).queryByText(/^expand/)).toBeNull()
   })
 })
