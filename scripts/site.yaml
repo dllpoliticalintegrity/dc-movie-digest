@@ -8,6 +8,6 @@ url: "https://damovies.org"
 # job only writes the issue to a file.
 newsletter:
   # Buttondown username, i.e. the part after buttondown.com/ (e.g. "damovies")
-  username: ""
+  username: "damovies"
   # Public archive address, if different from https://buttondown.com/<username>
   archive_url: ""

@@ -1,0 +1,63 @@
+/* Da MoVies archive: the site's dark marquee look on Buttondown's Classic theme. */
+@import url("https://fonts.googleapis.com/css2?family=Limelight&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  --color-action: #f2b134;
+  --color-background: #141210;
+  --color-background-card: #1d1a16;
+  --color-background-offset: #1d1a16;
+  --color-foreground: #f3ecd8;
+  --color-foreground-offset: #9a927f;
+  --color-foreground-offset-2: #6b6457;
+  --font-brand: "Limelight", Georgia, serif;
+  --font-prose: Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --width-content: 680px;
+  --corner-shape: 0;
+}
+
+.newsletter-name,
+.header-brand {
+  font-family: var(--font-brand);
+  letter-spacing: .02em;
+  color: #f2b134;
+}
+
+.subject,
+.email-title {
+  font-family: var(--font-prose);
+  color: #f3ecd8;
+}
+
+.email-metadata,
+.email-detail-date,
+.description {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9a927f;
+}
+
+.email-body h2 {
+  font-family: var(--font-prose);
+  border-bottom: 2px solid #f2b134;
+  padding-bottom: 6px;
+  color: #f3ecd8;
+}
+
+.email-body a { color: #f2b134; }
+
+.email-body img {
+  max-width: 220px;
+  height: auto;
+  border: 1px solid #2e2a24;
+}
+
+.buttondown-button,
+.archive__button {
+  background-color: #f2b134 !important;
+  color: #141210 !important;
+  border-radius: 0 !important;
+  font-family: var(--font-mono) !important;
+}

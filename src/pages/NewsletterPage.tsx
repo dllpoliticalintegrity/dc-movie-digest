@@ -1,10 +1,32 @@
+import { useSearchParams } from 'react-router-dom'
 import { Page } from '@/components/layout/Page'
 import { SignupForm } from '@/components/newsletter/SignupForm'
 import { NEWSLETTER_ARCHIVE_URL, NEWSLETTER_ENABLED, SITE } from '@/lib/site'
 
+/** Buttondown sends people back here after they sign up (?status=pending) and after they confirm (?status=confirmed). */
+function StatusNote({ status }: { status: string | null }) {
+  if (status === 'pending') {
+    return (
+      <div role="status" className="border border-marquee bg-card p-4 font-mono text-xs text-cream mb-6">
+        <span className="text-marquee">Almost there.</span> We sent a confirmation email; click the link in it and you're in.
+      </div>
+    )
+  }
+  if (status === 'confirmed') {
+    return (
+      <div role="status" className="border border-marquee bg-card p-4 font-mono text-xs text-cream mb-6">
+        <span className="text-marquee">You're in.</span> The next issue arrives Thursday morning.
+      </div>
+    )
+  }
+  return null
+}
+
 export function NewsletterPage() {
+  const [params] = useSearchParams()
   return (
     <Page>
+      <StatusNote status={params.get('status')} />
       <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday morning</div>
       <h1 className="font-serif text-3xl font-bold text-cream mt-1">The {SITE.name} newsletter</h1>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">

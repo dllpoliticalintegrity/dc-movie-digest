@@ -1,0 +1,43 @@
+import json
+import responses
+import scripts.newsletter.setup as setup
+
+
+def test_setting_groups_read_the_design_files():
+    groups = setup.setting_groups({"name": "Da MoVies", "url": "https://damovies.org"})
+    assert groups["identity"]["image"] == "https://damovies.org/newsletter/wordmark.png"
+    assert groups["identity"]["subscription_redirect_url"] == "https://damovies.org/newsletter?status=pending"
+    assert groups["templates"] == {"template": "classic", "archive_theme": "classic"}
+    assert "{{ unsubscribe_url }}" in groups["header_footer"]["footer"]
+    assert "wordmark.png" in groups["header_footer"]["header"]
+    assert "{{ confirmation_url }}" in groups["confirmation_email"]["custom_subscription_confirmation_email_text"]
+    assert ".newsletter-body h2" in groups["email_css"]["css"]
+    assert "--color-action" in groups["web_css"]["web_css"]
+
+
+@responses.activate
+def test_apply_patches_each_group_and_reports_refusals(monkeypatch, capsys):
+    responses.get(f"{setup.API}/newsletters", json={"results": [{"id": "nl_1", "username": "other"}, {"id": "nl_2", "username": "damovies"}]})
+
+    def patch_cb(request):
+        body = json.loads(request.body)
+        if "css" in body:
+            return (402, {}, json.dumps({"detail": "Custom CSS requires a paid plan"}))
+        return (200, {}, json.dumps({"id": "nl_2"}))
+
+    responses.add_callback(responses.PATCH, f"{setup.API}/newsletters/nl_2", callback=patch_cb, content_type="application/json")
+    monkeypatch.setenv("BUTTONDOWN_API_KEY", "k")
+    monkeypatch.setattr(setup, "site_settings", lambda: {"name": "Da MoVies", "url": "https://damovies.org", "newsletter": {"username": "damovies"}})
+    assert setup.main([]) == 0
+    patches = [c for c in responses.calls if c.request.method == "PATCH"]
+    assert len(patches) == 6 and all("/newsletters/nl_2" in c.request.url for c in patches)
+    out = capsys.readouterr().out
+    assert "::warning::buttondown email_css: refused: HTTP 402" in out
+    assert "::notice::buttondown identity: ok" in out
+    assert "applied to buttondown.com/damovies" in out
+
+
+def test_dry_run_prints_payloads(monkeypatch, capsys):
+    monkeypatch.setattr(setup, "site_settings", lambda: {"name": "Da MoVies", "url": "https://damovies.org"})
+    assert setup.main(["--dry-run"]) == 0
+    assert '"identity"' in capsys.readouterr().out

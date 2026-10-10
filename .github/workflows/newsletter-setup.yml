@@ -1,0 +1,18 @@
+name: newsletter-setup
+# Pushes the newsletter's design and settings (scripts/newsletter/design/*,
+# scripts/site.yaml) to Buttondown. Run it after changing those files.
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - run: python -m scripts.newsletter.setup

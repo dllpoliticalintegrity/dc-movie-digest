@@ -44,6 +44,7 @@ Setup:
 1. Create the newsletter on Buttondown and put its username (the part after `buttondown.com/`) in `scripts/site.yaml` under `newsletter.username`. The site then shows the signup prompt and the `/newsletter` page's form, which post straight to Buttondown (double opt-in; Buttondown's confirmation page opens in a new tab).
 2. Copy the API key from Buttondown → Settings → API and add it as the repo secret `BUTTONDOWN_API_KEY`.
 3. Run the workflow by hand once (`mode=draft`) and check the draft in Buttondown. `mode=publish` queues it to send without review; `mode=files-only` skips Buttondown.
+4. Run the `newsletter-setup` workflow to push the design (`scripts/newsletter/design/`: email header and footer, email CSS, archive CSS, the confirmation email) and settings (name, description, Classic template and archive theme, crimson tint, wordmark and icon from `public/newsletter/`, redirects back to `/newsletter?status=…`) to Buttondown. Re-run it after editing those files. Custom email CSS is a paid Buttondown feature; on the free plan that one group is reported as refused and everything else still applies.
 
 The signup prompt appears once per device: after 20 seconds on a first page or at once on the second page of a visit. "No thanks" hides it for 60 days, submitting the form for good (`localStorage` key `dcmd.newsletter`).
 
