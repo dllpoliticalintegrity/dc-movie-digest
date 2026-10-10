@@ -7,6 +7,8 @@ import type { ScreeningRow } from '@/lib/supabase-types'
 import { theaterBySlug } from '@/lib/theaters'
 import { formatLabel } from '@/lib/formats'
 import { filmTitle } from '@/lib/films'
+import { screeningMeta } from '@/lib/seo'
+import { REGISTRY } from '@/lib/seoRegistry'
 
 export function ScreeningPage() {
   const { id } = useParams()
@@ -32,7 +34,7 @@ export function ScreeningPage() {
   const start = new Date(s.start_at)
   const facts = [s.director ? `dir. ${s.director}` : null, s.runtime_min ? `${s.runtime_min} min` : null, formatLabel(s.format), s.cost_text].filter(Boolean).join(' · ')
   return (
-    <Page>
+    <Page title={screeningMeta(s, REGISTRY).title}>
       <Link to="/" className="font-mono text-xs underline text-muted hover:text-marquee">← listings</Link>
       {s.series && <div className="font-mono text-[10px] uppercase tracking-widest text-marquee mt-4">{s.series}</div>}
       <h1 className="font-serif text-3xl font-bold text-cream mt-1">{filmTitle(s)}</h1>

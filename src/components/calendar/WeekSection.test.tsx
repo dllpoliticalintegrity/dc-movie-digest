@@ -46,7 +46,7 @@ describe('WeekSection', () => {
     renderSection()
     const wed = screen.getByTestId('day-2026-10-14')
     expect(within(wed).getAllByText('Chinatown')).toHaveLength(1)   // one film row, two showtimes
-    const chips = within(wed).getAllByRole('button').map(b => b.textContent)
+    const chips = within(wed).getAllByRole('link').map(b => b.textContent).filter(t => /^\d/.test(t ?? ''))   // the showtime chips; the title link comes first
     expect(chips[0]).toContain('7pm')
     expect(chips[0]).toContain('AFI Silver')
     expect(chips[0]).toContain('35mm')

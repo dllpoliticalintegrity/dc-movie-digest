@@ -1,0 +1,19 @@
+// The little of the Workers runtime this Worker uses (the DOM lib covers
+// Request/Response/URL/fetch). Regenerate a full set with `wrangler types`
+// if it ever needs more.
+interface Fetcher {
+  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>
+}
+
+interface ExecutionContext {
+  waitUntil(promise: Promise<unknown>): void
+  passThroughOnException(): void
+}
+
+interface Env {
+  /** the Vite build in ./dist (wrangler.jsonc → assets.binding) */
+  ASSETS: Fetcher
+  /** Supabase project URL and anon key, set as Worker secrets by the deploy workflow */
+  SUPABASE_URL?: string
+  SUPABASE_ANON_KEY?: string
+}

@@ -81,6 +81,10 @@ Filter state is the query string: `?theaters=a,b` (absent = all, or the remember
 
 Look: a dark auditorium with amber marquee accents (`screen #141210`, `cream #f3ecd8`, `marquee #f2b134`, `reel #d7263d` for film-gauge badges), Limelight for the masthead, Georgia for titles, JetBrains Mono for times and metadata.
 
+### Search engines
+
+The SPA serves one HTML shell, so without help every URL looks the same to a crawler. The Cloudflare Worker that serves the build (`worker/index.ts`, `run_worker_first` for page routes, assets bypass it) rewrites the shell per route: title, meta description, canonical URL (always `https://damovies.org` + path, no query string), Open Graph and Twitter tags, and for screenings and theaters schema.org JSON-LD (`ScreeningEvent` with its `Movie` and `MovieTheater`; `MovieTheater` with upcoming `event`s). The metadata builders (`src/lib/seo.ts`, `src/lib/jsonld.ts`) are pure and shared: the Worker feeds them a registry parsed from the YAML at deploy (`worker/registry.ts`, js-yaml over wrangler Text modules), the app the YAML Vite bundles, and the app uses the same titles for `document.title` on client-side navigation. Screening and theater data come from Supabase's REST endpoint with the anon key (Worker secrets), cached at the edge for ten minutes. Unknown routes and ids answer 404 + `noindex`. `/sitemap.xml` lists the fixed pages, theaters, areas and the next 30 days of default-visible screenings (paged out of PostgREST, cached an hour); `robots.txt` is static. Film titles and showtimes everywhere render as `<a href="/screening/:id">` (`ScreeningLink`), with a plain click intercepted to open the detail modal and modified clicks left to the browser, so the screening pages are reachable by crawling.
+
 ## 6. Testing
 
 - Python: pure-function tests for title/format/runtime/director parsing; one parser test per source against its fixture; runner tests with Supabase stubbed; TMDB enrichment with mocked HTTP. DB-side behaviour of the SQL functions is exercised by the first real ingest run (see README).

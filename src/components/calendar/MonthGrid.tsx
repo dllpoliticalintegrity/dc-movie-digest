@@ -6,6 +6,7 @@ import { formatTime, isoDateString, monthGrid, todayStamp, isPast } from '@/lib/
 import { groupByDay, groupByFilm, topFilms, type FilmDay } from '@/lib/films'
 import { theaterName, theaterCode } from '@/lib/theaters'
 import { FILM_GAUGES } from '@/lib/formats'
+import { ScreeningLink } from './ScreeningLink'
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -114,20 +115,21 @@ function CellFilm({ film, onSelect, onExpand, strikePast }: {
   const gauge = film.showtimes.some(s => s.format && FILM_GAUGES.has(s.format))
   return (
     <li className="calendar_showlink">
-      <button onClick={() => onSelect(first)} className="text-left w-full leading-tight" title={film.film_year ? `${film.title} (${film.film_year})` : film.title}>
+      <ScreeningLink s={first} onOpen={onSelect} className="block text-left w-full leading-tight" title={film.film_year ? `${film.title} (${film.film_year})` : film.title}>
         <span className={`font-serif text-[12px] line-clamp-2 ${gauge ? 'text-marquee' : 'text-cream'}`}>{film.title}</span>
         {first.series && <span className="block font-mono text-[9px] text-muted truncate">{first.series}</span>}
-      </button>
+      </ScreeningLink>
       <ul className="flex flex-wrap gap-x-1.5 gap-y-0.5 mt-0.5">
         {listed.map(s => (
           <li key={s.id}>
-            <button
-              onClick={() => onSelect(s)}
+            <ScreeningLink
+              s={s}
+              onOpen={onSelect}
               title={`${formatTime(s.start_at)} · ${theaterName(s.theater, false)}${s.format ? ` · ${s.format}` : ''}`}
               className={`font-mono text-[10px] hover:text-marquee ${strikePast && isPast(s.start_at) ? 'text-muted/50 line-through' : 'text-muted'}`}
             >
               {formatTime(s.start_at)}<span className="text-muted/60">·{theaterCode(s.theater)}</span>
-            </button>
+            </ScreeningLink>
           </li>
         ))}
         {overflow && (

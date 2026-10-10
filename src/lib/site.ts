@@ -1,4 +1,3 @@
-// @ts-expect-error — yaml plugin transforms the import to JSON at build time
 import siteYaml from '../../scripts/site.yaml'
 
 export type Site = {

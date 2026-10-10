@@ -2,13 +2,22 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "dc-movie-digest",
   "compatibility_date": "2026-09-27",
-  // Static SPA: no Worker script, just the Vite build output. Unmatched paths
-  // (e.g. /week/2026-10-12, /theaters/afi-silver) fall back to index.html so
-  // React Router can handle them.
+  // The Worker (worker/index.ts) serves the Vite build with per-page metadata
+  // (title, description, canonical, Open Graph, structured data) and the
+  // sitemap; see README → Deploy. Asset paths listed with "!" below go
+  // straight to the static assets and never run it.
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    // Unmatched paths (e.g. /week/2026-10-12, /theaters/afi-silver) fall back
+    // to index.html, which the Worker then rewrites for the route.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/*", "!/assets/*", "!/newsletter/*", "!/favicon.svg", "!/robots.txt", "!/og.png"]
   },
+  // The theater, area, source and site registries are bundled as text and
+  // parsed with js-yaml at startup (worker/registry.ts).
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
   // Keep the workers.dev address on. (Wrangler turns it off by default as soon
   // as "routes" are listed.)
   "workers_dev": true,

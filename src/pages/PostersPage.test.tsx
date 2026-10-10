@@ -45,7 +45,7 @@ describe('PostersPage', () => {
 
   it('"featured" puts film prints and older films first; "most showtimes" reorders', () => {
     renderAt('/posters/2026-11-16')
-    const titles = () => within(screen.getByTestId('poster-grid')).getAllByRole('button').map(b => b.getAttribute('aria-label'))
+    const titles = () => within(screen.getByTestId('poster-grid')).getAllByRole('link').map(b => b.getAttribute('aria-label'))
     expect(titles()[0]).toMatch(/^Chinatown \(1974\)/)
     fireEvent.click(screen.getByRole('button', { name: 'most showtimes' }))
     expect(titles()[0]).toMatch(/^Brand New Thing/)
@@ -53,21 +53,23 @@ describe('PostersPage', () => {
 
   it('a poster opens the film\'s showtimes for the week, grouped by day', () => {
     renderAt('/posters/2026-11-16')
-    fireEvent.click(screen.getByRole('button', { name: /^Chinatown \(1974\): 2 showtimes this week/ }))
+    const poster = screen.getByRole('link', { name: /^Chinatown \(1974\): 2 showtimes this week/ })
+    expect(poster).toHaveAttribute('href', expect.stringMatching(/^\/screening\//))
+    fireEvent.click(poster)
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveTextContent('Chinatown (1974)')
     expect(dialog).toHaveTextContent('dir. Roman Polanski')
     expect(dialog).toHaveTextContent('2 SHOWTIMES · 2 THEATERS THIS WEEK')
     expect(within(dialog).getByText('MONDAY, NOV 16')).toBeInTheDocument()
     expect(within(dialog).getByText('WEDNESDAY, NOV 18')).toBeInTheDocument()
-    const chips = within(dialog).getAllByRole('button').filter(b => /pm/.test(b.textContent ?? ''))
+    const chips = within(dialog).getAllByRole('link').filter(b => /pm/.test(b.textContent ?? ''))
     expect(chips.map(c => c.textContent)).toEqual(['7pmAFI Silver35mm', '9:30pmSuns Cinema'])
   })
 
   it('a showtime opens its detail above the popout; Escape closes them one at a time', () => {
     renderAt('/posters/2026-11-16')
-    fireEvent.click(screen.getByRole('button', { name: /^Brand New Thing/ }))
-    const chip = within(screen.getByRole('dialog')).getAllByRole('button').find(b => b.textContent?.startsWith('8pm'))!
+    fireEvent.click(screen.getByRole('link', { name: /^Brand New Thing/ }))
+    const chip = within(screen.getByRole('dialog')).getAllByRole('link').find(b => b.textContent?.startsWith('8pm'))!
     fireEvent.click(chip)
     expect(screen.getAllByRole('dialog')).toHaveLength(2)
     fireEvent.keyDown(window, { key: 'Escape' })

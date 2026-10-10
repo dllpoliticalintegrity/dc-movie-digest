@@ -1,0 +1,199 @@
+/**
+ * Page metadata (title, description, canonical URL, Open Graph image) for
+ * every route, shared by the Cloudflare Worker, which writes it into the HTML
+ * it serves to crawlers and link previews, and by the browser, which only
+ * updates the document title as the visitor moves between pages.
+ *
+ * Pure: the registry (site, theaters, areas) comes in as plain data, so the
+ * same code runs in the Worker (YAML parsed at deploy) and in the SPA (YAML
+ * bundled by Vite). Nothing here may import the YAML-backed modules.
+ */
+import type { ScreeningRow } from './supabase-types'
+import { formatLabel } from './formats'
+
+export type SeoSite = { name: string; url: string; tagline: string }
+export type SeoTheater = {
+  slug: string
+  name: string
+  short_name: string
+  address: string
+  neighborhood: string
+  area: string
+  url: string
+  notes?: string
+  multiplex?: boolean
+  lat?: number
+  lng?: number
+}
+export type SeoArea = { slug: string; name: string; blurb?: string }
+export type SeoRegistry = { site: SeoSite; theaters: SeoTheater[]; areas: SeoArea[] }
+
+export type PageMeta = {
+  title: string
+  description: string
+  /** absolute URL, without query string */
+  canonical: string
+  /** absolute URL of the preview image */
+  image: string
+  /** Open Graph object type */
+  type: 'website' | 'article'
+  /** ask crawlers to leave the page out of the index (a missing theater, an unknown screening) */
+  noindex?: boolean
+  /** HTTP status the Worker should answer with */
+  status: number
+  /** the route needs a screening row from the database before the title is known */
+  screeningId?: string
+}
+
+/** Everything the home page and the fallbacks say about the site. */
+export const DEFAULT_DESCRIPTION =
+  'Repertory, art-house and museum film showtimes around Washington, DC, day by day: 35mm prints, restorations, museum auditoriums and one-night-only shows, collected every morning from each theater.'
+
+/** Site-wide preview image (1200×630), under /public. */
+export const OG_IMAGE_PATH = '/og.png'
+
+export const DC_TIMEZONE = 'America/New_York'
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+const trimSlash = (s: string) => s.replace(/\/+$/, '')
+
+/** Cut a description to about `max` characters at a word boundary. */
+export function clip(text: string, max = 160): string {
+  const t = text.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max - 1)
+  const at = cut.lastIndexOf(' ')
+  return `${(at > max / 2 ? cut.slice(0, at) : cut).replace(/[,;:.\s]+$/, '')}…`
+}
+
+/** "October 12, 2026" for a YYYY-MM-DD string (no timezone involved). */
+function longDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return `${MONTHS[m - 1]} ${d}, ${y}`
+}
+
+function monthName(yyyymm: string): string {
+  const [y, m] = yyyymm.split('-').map(Number)
+  return `${MONTHS[m - 1]} ${y}`
+}
+
+const isIsoDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s
+const isYearMonth = (s: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(s)
+
+/** Metadata for a pathname. Screening pages need the row too: see `screeningMeta`. */
+export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
+  const site = trimSlash(reg.site.url)
+  const path = pathname.length > 1 ? trimSlash(pathname) : '/'
+  const base: PageMeta = {
+    title: `${reg.site.name}: Repertory & Art-House Movie Showtimes in Washington, DC`,
+    description: DEFAULT_DESCRIPTION,
+    canonical: `${site}${path === '/' ? '' : path}`,
+    image: `${site}${OG_IMAGE_PATH}`,
+    type: 'website',
+    status: 200,
+  }
+  const titled = (title: string, description = DEFAULT_DESCRIPTION, extra: Partial<PageMeta> = {}): PageMeta =>
+    ({ ...base, title: `${title} | ${reg.site.name}`, description: clip(description, 300), ...extra })
+  const missing = (what: string): PageMeta => titled('Not found', `No ${what} by that name.`, { noindex: true, status: 404 })
+
+  const parts = path.split('/').filter(Boolean)
+  const [head, arg] = parts
+  if (parts.length === 0) return base
+  if (parts.length > 2) return missing('page')
+
+  switch (head) {
+    case 'month':
+      if (!arg || !isYearMonth(arg)) return missing('page')
+      return titled(`Movies in DC in ${monthName(arg)}`, `Every repertory, art-house and museum screening around Washington, DC in ${monthName(arg)}, one calendar cell per day, with showtimes and theaters.`)
+    case 'week':
+      if (!arg) return titled("This week's movies in DC", `Repertory, art-house and museum screenings around Washington, DC this week, day by day with showtimes and theaters. ${DEFAULT_DESCRIPTION}`)
+      if (!isIsoDate(arg)) return missing('page')
+      return titled(`Movies in DC, week of ${longDate(arg)}`, `Repertory, art-house and museum screenings around Washington, DC for the week of ${longDate(arg)}, day by day with showtimes and theaters.`)
+    case 'posters':
+      if (!arg) return titled("This week's films in DC, as posters", `A poster for every film showing at the repertory, art-house and museum theaters around Washington, DC this week; each one opens the film's showtimes.`)
+      if (!isIsoDate(arg)) return missing('page')
+      return titled(`Films in DC, week of ${longDate(arg)}: posters`, `A poster for every film showing around Washington, DC in the week of ${longDate(arg)}, with each film's showtimes and theaters.`)
+    case 'theaters':
+      if (!arg) return titled('Theaters', `The ${reg.theaters.length} repertory, art-house, museum and chain theaters around Washington, DC whose listings feed ${reg.site.name}, grouped by area: ${reg.theaters.map(t => t.short_name).join(', ')}.`)
+      return theaterMeta(arg, reg) ?? missing('theater')
+    case 'areas':
+      if (!arg) return titled('Movies by area', `What's showing near you: repertory, art-house and museum screenings around Washington, DC grouped by part of town: ${reg.areas.map(a => a.name).join('; ')}.`)
+      return areaMeta(arg, reg) ?? missing('area')
+    case 'screening':
+      if (!arg) return missing('page')
+      return titled('Screening', DEFAULT_DESCRIPTION, { screeningId: arg, type: 'article' })
+    case 'map':
+      if (arg) return missing('page')
+      return titled('Theater map', `Every repertory, art-house, museum and chain theater covered by ${reg.site.name} on a map of Washington, DC and its suburbs, by neighborhood.`)
+    case 'about':
+      if (arg) return missing('page')
+      return titled('About', `${reg.site.name} is a daily-updated guide to repertory, art-house, museum and special film screenings around Washington, DC, modeled on Los Angeles's Revival Houses. Where the showtimes come from and how to add a theater.`)
+    case 'newsletter':
+      if (arg) return missing('page')
+      return titled('The weekly newsletter', `One short email every Thursday: the re-releases, repertory screenings and special showings around Washington, DC for the coming week, day by day. Free.`)
+    default:
+      return missing('page')
+  }
+}
+
+function theaterMeta(slug: string, reg: SeoRegistry): PageMeta | null {
+  const t = reg.theaters.find(x => x.slug === slug)
+  if (!t) return null
+  const m = routeMeta('/', reg)
+  return {
+    ...m,
+    title: `${t.name}: showtimes and upcoming films | ${reg.site.name}`,
+    description: clip(`${t.notes ? `${t.notes.replace(/\.?$/, '.')} ` : ''}Upcoming screenings at ${t.short_name}, ${t.address}, updated daily.`, 300),
+    canonical: `${trimSlash(reg.site.url)}/theaters/${t.slug}`,
+  }
+}
+
+function areaMeta(slug: string, reg: SeoRegistry): PageMeta | null {
+  const a = reg.areas.find(x => x.slug === slug)
+  if (!a) return null
+  const theaters = reg.theaters.filter(t => t.area === a.slug).map(t => t.short_name)
+  const m = routeMeta('/', reg)
+  return {
+    ...m,
+    title: `Movies in ${a.name} | ${reg.site.name}`,
+    description: clip(`${a.blurb ? `${a.blurb.replace(/\.?$/, '.')} ` : ''}${theaters.length ? `Upcoming screenings at ${theaters.join(', ')}.` : 'No covered theater yet.'}`, 300),
+    canonical: `${trimSlash(reg.site.url)}/areas/${a.slug}`,
+  }
+}
+
+export type SeoScreening = Pick<ScreeningRow, 'id' | 'title' | 'film_year' | 'director' | 'runtime_min' | 'format' | 'series' | 'description' | 'start_at' | 'theater' | 'cost_text' | 'poster_url' | 'tmdb_poster'>
+
+/** "Fri, Oct 17, 7:30pm" in DC's timezone. */
+export function whenInDC(iso: string): string {
+  const d = new Date(iso)
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: DC_TIMEZONE, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(d)
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? ''
+  const minute = get('minute')
+  const time = `${get('hour')}${minute === '00' ? '' : `:${minute}`}${get('dayPeriod').toLowerCase()}`
+  return `${get('weekday')}, ${get('month')} ${get('day')}, ${time}`
+}
+
+/** Metadata for one screening's page, once its row is known. */
+export function screeningMeta(s: SeoScreening, reg: SeoRegistry): PageMeta {
+  const theater = reg.theaters.find(t => t.slug === s.theater)
+  const film = `${s.title}${s.film_year ? ` (${s.film_year})` : ''}`
+  const where = theater?.short_name ?? s.theater
+  const facts = [
+    s.series ? s.series : null,
+    s.director ? `directed by ${s.director}` : null,
+    s.runtime_min ? `${s.runtime_min} min` : null,
+    formatLabel(s.format),
+    s.cost_text,
+  ].filter(Boolean).join(' · ')
+  const lead = `${film} at ${theater?.name ?? where} on ${whenInDC(s.start_at)}${facts ? ` (${facts})` : ''}.`
+  const poster = s.tmdb_poster || s.poster_url
+  return {
+    title: `${film} at ${where}, ${whenInDC(s.start_at)} | ${reg.site.name}`,
+    description: clip(`${lead} ${s.description ?? ''}`, 300),
+    canonical: `${trimSlash(reg.site.url)}/screening/${s.id}`,
+    image: poster && /^https?:\/\//.test(poster) ? poster : `${trimSlash(reg.site.url)}${OG_IMAGE_PATH}`,
+    type: 'article',
+    status: 200,
+  }
+}

@@ -1,9 +1,7 @@
 import { abbrev } from './abbrev'
-// @ts-expect-error — yaml plugin transforms the import to JSON at build time
+import { specialsOrFilter } from './specials'
 import theatersYaml from '../../scripts/theaters.yaml'
-// @ts-expect-error — yaml plugin transforms the import to JSON at build time
 import areasYaml from '../../scripts/areas.yaml'
-// @ts-expect-error — yaml plugin transforms the import to JSON at build time
 import sourcesYaml from '../../scripts/sources.yaml'
 
 export type Theater = {
@@ -100,20 +98,12 @@ export function isMultiplexMode(s: string | null | undefined): s is MultiplexMod
 }
 
 /**
- * PostgREST `or` filter that keeps every non-multiplex screening and, at a
- * multiplex, only the special ones: a series (Fathom Events, re-releases,
- * repertory bookings), a film print, or a film at least two years old.
- * Returns null when the query covers no multiplex, so nothing is added.
+ * The multiplex-specials filter for a query over `theaters` (undefined = every
+ * theater); null when the query covers no multiplex, so nothing is added.
  */
 export function multiplexSpecialsFilter(theaters: string[] | undefined, now: Date = new Date()): string | null {
   const inScope = theaters ? MULTIPLEX_SLUGS.filter(s => theaters.includes(s)) : MULTIPLEX_SLUGS
-  if (inScope.length === 0) return null
-  return [
-    `theater.not.in.(${inScope.join(',')})`,
-    'series.not.is.null',
-    'format.in.(35mm,70mm,16mm,imax70)',
-    `film_year.lte.${now.getFullYear() - 2}`,
-  ].join(',')
+  return specialsOrFilter(inScope, now)
 }
 
 export function areaBySlug(slug: string): Area | undefined {

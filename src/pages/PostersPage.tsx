@@ -9,6 +9,7 @@ import { FormatBadge } from '@/components/calendar/FormatBadge'
 import { PosterArt } from '@/components/posters/PosterArt'
 import { sharedImages } from '@/lib/posters'
 import { FilmPopout } from '@/components/posters/FilmPopout'
+import { ScreeningLink } from '@/components/calendar/ScreeningLink'
 import { useFilterState } from '@/hooks/useFilterState'
 import { useWeekNavigation } from '@/hooks/useWeekNavigation'
 import { useScreeningsForWeek } from '@/hooks/useScreenings'
@@ -93,9 +94,10 @@ function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlyS
   const gauge = film.showtimes.find(s => s.format && FILM_GAUGES.has(s.format))?.format ?? null
   return (
     <li>
-      <button
-        onClick={onOpen}
-        aria-label={`${film.title}${film.film_year ? ` (${film.film_year})` : ''}: ${film.showtimes.length} showtimes this week`}
+      <ScreeningLink
+        s={film.showtimes[0]}
+        onOpen={onOpen}
+        label={`${film.title}${film.film_year ? ` (${film.film_year})` : ''}: ${film.showtimes.length} showtimes this week`}
         className="group block w-full text-left"
       >
         <div className="relative overflow-hidden border border-line group-hover:border-marquee transition-colors">
@@ -106,7 +108,7 @@ function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlyS
         <div className="font-mono text-[10px] text-muted">
           {film.film_year ? `${film.film_year} · ` : ''}{film.showtimes.length} showtime{film.showtimes.length === 1 ? '' : 's'} · {theaters} theater{theaters === 1 ? '' : 's'}
         </div>
-      </button>
+      </ScreeningLink>
     </li>
   )
 }

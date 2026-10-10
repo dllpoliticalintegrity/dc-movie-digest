@@ -1,9 +1,21 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Header } from './Header'
 import { NewsletterPrompt } from '@/components/newsletter/NewsletterPrompt'
+import { routeMeta } from '@/lib/seo'
+import { REGISTRY } from '@/lib/seoRegistry'
 
-export function Page({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+/**
+ * The page frame: header, content, footer, the newsletter prompt. It also
+ * keeps the document title in step with the route as the visitor navigates
+ * (the Worker writes the same title into the HTML it serves); a page that
+ * knows more than the route (a screening, once loaded) passes `title`.
+ */
+export function Page({ children, wide = false, title }: { children: ReactNode; wide?: boolean; title?: string }) {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    document.title = title ?? routeMeta(pathname, REGISTRY).title
+  }, [pathname, title])
   return (
     <div className={`${wide ? 'max-w-6xl' : 'max-w-3xl'} mx-auto px-4 py-6`}>
       <Header />
