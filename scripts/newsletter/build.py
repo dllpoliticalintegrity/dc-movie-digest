@@ -5,7 +5,7 @@ older films, then series and special events. Multiplexes (AMC, Regal) appear
 only through their special screenings, as on the site's default view.
 
     issue = build_issue(rows, week_start=date(2026, 10, 15))
-    markdown = render_markdown(issue)      # what goes to Substack
+    markdown = render_markdown(issue)      # what goes to Buttondown (Markdown is its native format)
     html = render_html(issue)              # a preview for the run's artifacts
 """
 from __future__ import annotations

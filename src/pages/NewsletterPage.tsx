@@ -1,6 +1,6 @@
 import { Page } from '@/components/layout/Page'
-import { SubstackEmbed } from '@/components/newsletter/SubstackEmbed'
-import { SITE, SUBSTACK_URL } from '@/lib/site'
+import { SignupForm } from '@/components/newsletter/SignupForm'
+import { NEWSLETTER_ARCHIVE_URL, NEWSLETTER_ENABLED, SITE } from '@/lib/site'
 
 export function NewsletterPage() {
   return (
@@ -13,14 +13,14 @@ export function NewsletterPage() {
         showtimes for the week ahead. AMC and Regal appear only for their re-releases and special events.
       </p>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
-        It is written from the same listings as this site, published through Substack, and free.
+        It is written from the same listings as this site, sent through Buttondown, and free.
       </p>
-      <div className="mt-6">
-        {SUBSTACK_URL ? (
+      <div className="mt-6 max-w-md">
+        {NEWSLETTER_ENABLED ? (
           <>
-            <SubstackEmbed />
+            <SignupForm />
             <p className="font-mono text-xs text-muted mt-4">
-              Past issues: <a href={`${SUBSTACK_URL}/archive`} target="_blank" rel="noreferrer" className="underline hover:text-marquee">{SUBSTACK_URL.replace('https://', '')}</a>
+              Past issues: <a href={NEWSLETTER_ARCHIVE_URL} target="_blank" rel="noreferrer" className="underline hover:text-marquee">{NEWSLETTER_ARCHIVE_URL.replace('https://', '')}</a>
             </p>
           </>
         ) : (

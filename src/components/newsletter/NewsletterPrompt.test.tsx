@@ -5,9 +5,11 @@ import { NewsletterPrompt } from './NewsletterPrompt'
 import { PROMPT_DELAY_MS, shouldPrompt, markDismissed, markSubscribed } from '@/lib/newsletterPrompt'
 
 vi.mock('@/lib/site', () => ({
-  SITE: { name: 'Da MoVies', tagline: '', url: 'https://damovies.org', substack_url: 'https://damovies.substack.com' },
-  SUBSTACK_URL: 'https://damovies.substack.com',
-  substackEmbedUrl: () => 'https://damovies.substack.com/embed',
+  SITE: { name: 'Da MoVies', tagline: '', url: 'https://damovies.org' },
+  NEWSLETTER_USERNAME: 'damovies',
+  NEWSLETTER_ENABLED: true,
+  NEWSLETTER_SUBSCRIBE_ACTION: 'https://buttondown.com/api/emails/embed-subscribe/damovies',
+  NEWSLETTER_ARCHIVE_URL: 'https://buttondown.com/damovies',
 }))
 
 function renderAt(path = '/') {
@@ -20,12 +22,15 @@ beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); v
 afterEach(() => vi.useRealTimers())
 
 describe('NewsletterPrompt', () => {
-  it('appears after the delay on a first page view, with the Substack form', () => {
+  it('appears after the delay on a first page view, with a form that posts to Buttondown', () => {
     renderAt()
     expect(screen.queryByTestId('newsletter-prompt')).toBeNull()
     act(() => { vi.advanceTimersByTime(PROMPT_DELAY_MS) })
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByTitle('Subscribe to the newsletter')).toHaveAttribute('src', 'https://damovies.substack.com/embed')
+    const form = screen.getByRole('textbox', { name: 'Email' }).closest('form')!
+    expect(form).toHaveAttribute('action', 'https://buttondown.com/api/emails/embed-subscribe/damovies')
+    expect(form).toHaveAttribute('method', 'post')
+    expect(form.querySelector('input[name=embed]')).toHaveAttribute('value', '1')
   })
 
   it('appears at once on the second page of a visit', () => {
@@ -34,7 +39,7 @@ describe('NewsletterPrompt', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  it('"No thanks" snoozes it for 60 days and "I subscribed" retires it', () => {
+  it('"No thanks" snoozes it for 60 days and submitting the form retires it', () => {
     window.sessionStorage.setItem('dcmd.newsletter.views', '1')
     renderAt()
     fireEvent.click(screen.getByText('No thanks'))
@@ -45,7 +50,9 @@ describe('NewsletterPrompt', () => {
     window.localStorage.clear()
     window.sessionStorage.setItem('dcmd.newsletter.views', '1')
     renderAt()
-    fireEvent.click(screen.getByText('I subscribed'))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'me@example.com' } })
+    fireEvent.submit(screen.getByRole('textbox', { name: 'Email' }).closest('form')!)
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(shouldPrompt(new Date(Date.now() + 365 * 86_400_000))).toBe(false)
   })
 

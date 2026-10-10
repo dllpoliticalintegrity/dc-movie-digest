@@ -2,7 +2,12 @@
 name: "Da MoVies"
 tagline: "Repertory · art house · museum screenings around Washington, updated daily"
 url: "https://damovies.org"
-# The Substack publication, e.g. "https://damovies.substack.com". Leave empty
-# until it exists: the site then shows no newsletter prompt and the weekly
-# newsletter job only writes the issue to a file.
-substack_url: ""
+
+# The weekly newsletter is sent with Buttondown. Leave `username` blank until
+# the newsletter exists: the site then shows no signup prompt, and the weekly
+# job only writes the issue to a file.
+newsletter:
+  # Buttondown username, i.e. the part after buttondown.com/ (e.g. "damovies")
+  username: ""
+  # Public archive address, if different from https://buttondown.com/<username>
+  archive_url: ""

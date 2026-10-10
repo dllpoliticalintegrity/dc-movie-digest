@@ -20,20 +20,20 @@ jobs:
     env:
       SUPABASE_URL:               ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY:  ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      # Substack session cookie string ("substack.sid=..."), see README → Newsletter.
-      SUBSTACK_COOKIES:           ${{ secrets.SUBSTACK_COOKIES }}
+      # Buttondown → Settings → API (buttondown.com/requests). See README → Newsletter.
+      BUTTONDOWN_API_KEY:         ${{ secrets.BUTTONDOWN_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install -e .
-      - name: Build the issue and create the Substack draft
+      - name: Build the issue and create the Buttondown draft
         run: |
           ARGS="--out out"
           if [ -n "${{ github.event.inputs.week }}" ]; then ARGS="$ARGS --week ${{ github.event.inputs.week }}"; fi
           case "${{ github.event.inputs.mode }}" in
             publish)    ARGS="$ARGS --publish" ;;
-            files-only) ARGS="$ARGS --no-substack" ;;
+            files-only) ARGS="$ARGS --no-send" ;;
           esac
           python -m scripts.newsletter.publish $ARGS
       - name: Keep a copy of the issue
