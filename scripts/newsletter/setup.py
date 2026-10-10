@@ -21,16 +21,49 @@ from scripts.shared.theaters import ROOT
 log = logging.getLogger(__name__)
 API = "https://api.buttondown.com/v1"
 DESIGN = Path(__file__).resolve().parent / "design"
+BRAND = ROOT.parent / "public" / "newsletter"   # wordmark.png, icon.png (also served by the site)
 
 
 def site_settings() -> dict[str, Any]:
     return yaml.safe_load((ROOT / "site.yaml").read_text()) or {}
 
 
-def setting_groups(settings: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """The payloads to PATCH, keyed by a name used in the run's output."""
+def upload_images(api_key: str) -> dict[str, str]:
+    """Put wordmark.png and icon.png in Buttondown's own image storage (once) and return their URLs.
+
+    Buttondown fetches remote images through a proxy that the site's edge
+    refuses, so the brand images are hosted by Buttondown itself.
+    """
+    headers = {"Authorization": f"Token {api_key}"}
+    r = requests.get(f"{API}/images", headers=headers, timeout=30)
+    r.raise_for_status()
+    existing = {((i.get("metadata") or {}).get("name") or ""): i.get("image") for i in (r.json() or {}).get("results") or []}
+    out: dict[str, str] = {}
+    for name in ("wordmark", "icon"):
+        if existing.get(name):
+            out[name] = existing[name]
+            continue
+        path = BRAND / f"{name}.png"
+        with path.open("rb") as fh:
+            r = requests.post(f"{API}/images", headers=headers, files={"image": (path.name, fh, "image/png")},
+                              data={"metadata": json.dumps({"name": name})}, timeout=60)
+        r.raise_for_status()
+        out[name] = (r.json() or {}).get("image") or ""
+        log.info("buttondown: uploaded %s → %s", path.name, out[name])
+    return out
+
+
+def setting_groups(settings: dict[str, Any], images: dict[str, str] | None = None) -> dict[str, dict[str, Any]]:
+    """The payloads to PATCH, keyed by a name used in the run's output.
+
+    `images` are the Buttondown-hosted brand image URLs; without them the
+    site's own copies are referenced (fine for a dry run).
+    """
     site = (settings.get("url") or "https://damovies.org").rstrip("/")
     name = settings.get("name") or "Da MoVies"
+    images = images or {}
+    wordmark = images.get("wordmark") or f"{site}/newsletter/wordmark.png"
+    icon = images.get("icon") or f"{site}/newsletter/icon.png"
     return {
         "identity": {
             "name": name,
@@ -39,9 +72,9 @@ def setting_groups(settings: dict[str, Any]) -> dict[str, dict[str, Any]]:
             "from_name": name,
             "timezone": "America/New_York",
             "tint_color": "#c1121f",
-            "icon": f"{site}/newsletter/icon.png",
+            "icon": icon,
             "icon_alt_text": f"{name} marquee icon",
-            "image": f"{site}/newsletter/wordmark.png",
+            "image": wordmark,
             "subscription_redirect_url": f"{site}/newsletter?status=pending",
             "subscription_confirmation_redirect_url": f"{site}/newsletter?status=confirmed",
         },
@@ -50,7 +83,7 @@ def setting_groups(settings: dict[str, Any]) -> dict[str, dict[str, Any]]:
             "archive_theme": "classic",
         },
         "header_footer": {
-            "header": (DESIGN / "header.html").read_text().strip(),
+            "header": (DESIGN / "header.html").read_text().strip().replace("{{WORDMARK_URL}}", wordmark),
             "footer": (DESIGN / "footer.html").read_text().strip(),
         },
         "confirmation_email": {
@@ -97,8 +130,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args(argv)
     settings = site_settings()
-    groups = setting_groups(settings)
     if a.dry_run:
+        groups = setting_groups(settings)
         print(json.dumps({g: {k: (v[:80] + "…" if isinstance(v, str) and len(v) > 80 else v) for k, v in payload.items()}
                           for g, payload in groups.items()}, indent=2))
         return 0
@@ -108,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     username = ((settings.get("newsletter") or {}).get("username") or "").strip() or None
     newsletter = find_newsletter(api_key, username)
+    groups = setting_groups(settings, upload_images(api_key))
     results = apply(api_key, newsletter["id"], groups)
     for group, status in results.items():
         level = "notice" if status == "ok" else "warning"

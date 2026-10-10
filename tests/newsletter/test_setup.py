@@ -9,7 +9,10 @@ def test_setting_groups_read_the_design_files():
     assert groups["identity"]["subscription_redirect_url"] == "https://damovies.org/newsletter?status=pending"
     assert groups["templates"] == {"template": "classic", "archive_theme": "classic"}
     assert "{{ unsubscribe_url }}" in groups["header_footer"]["footer"]
-    assert "wordmark.png" in groups["header_footer"]["header"]
+    assert 'src="https://damovies.org/newsletter/wordmark.png"' in groups["header_footer"]["header"]
+    hosted = setup.setting_groups({"name": "Da MoVies", "url": "https://damovies.org"}, {"wordmark": "https://cdn.bd/w.png", "icon": "https://cdn.bd/i.png"})
+    assert hosted["identity"]["image"] == "https://cdn.bd/w.png" and hosted["identity"]["icon"] == "https://cdn.bd/i.png"
+    assert 'src="https://cdn.bd/w.png"' in hosted["header_footer"]["header"]
     assert "{{ confirmation_url }}" in groups["confirmation_email"]["custom_subscription_confirmation_email_text"]
     assert ".newsletter-body h2" in groups["email_css"]["css"]
     assert "--color-action" in groups["web_css"]["web_css"]
@@ -18,6 +21,9 @@ def test_setting_groups_read_the_design_files():
 @responses.activate
 def test_apply_patches_each_group_and_reports_refusals(monkeypatch, capsys):
     responses.get(f"{setup.API}/newsletters", json={"results": [{"id": "nl_1", "username": "other"}, {"id": "nl_2", "username": "damovies"}]})
+    # the wordmark is already uploaded; the icon is not
+    responses.get(f"{setup.API}/images", json={"results": [{"id": "im_1", "image": "https://cdn.bd/w.png", "metadata": {"name": "wordmark"}}]})
+    responses.post(f"{setup.API}/images", json={"id": "im_2", "image": "https://cdn.bd/i.png", "metadata": {"name": "icon"}}, status=201)
 
     def patch_cb(request):
         body = json.loads(request.body)
@@ -31,6 +37,11 @@ def test_apply_patches_each_group_and_reports_refusals(monkeypatch, capsys):
     assert setup.main([]) == 0
     patches = [c for c in responses.calls if c.request.method == "PATCH"]
     assert len(patches) == 6 and all("/newsletters/nl_2" in c.request.url for c in patches)
+    uploads = [c for c in responses.calls if c.request.method == "POST"]
+    assert len(uploads) == 1 and b'filename="icon.png"' in uploads[0].request.body
+    identity = json.loads(patches[0].request.body)
+    assert identity["image"] == "https://cdn.bd/w.png" and identity["icon"] == "https://cdn.bd/i.png"
+    assert 'src="https://cdn.bd/w.png"' in json.loads(patches[2].request.body)["header"]
     out = capsys.readouterr().out
     assert "::warning::buttondown email_css: refused: HTTP 402" in out
     assert "::notice::buttondown identity: ok" in out
