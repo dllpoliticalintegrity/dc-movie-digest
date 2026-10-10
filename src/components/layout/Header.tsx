@@ -9,6 +9,7 @@ const links = [
   { to: '/theaters', label: 'Theaters' },
   { to: '/map', label: 'Map' },
   { to: '/areas', label: 'Areas' },
+  { to: '/newsletter', label: 'Newsletter' },
   { to: '/about', label: 'About' },
 ]
 

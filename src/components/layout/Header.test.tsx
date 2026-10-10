@@ -22,7 +22,7 @@ describe('Header mobile menu', () => {
     fireEvent.click(button)
     expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
     const menu = document.getElementById('mobile-nav')!
-    expect(menu.querySelectorAll('a')).toHaveLength(7)
+    expect(menu.querySelectorAll('a')).toHaveLength(8)
   })
 
   it('closes when a link is chosen, on Escape and on a tap outside', () => {

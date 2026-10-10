@@ -1,0 +1,8 @@
+# Site-wide settings read by both the frontend and the Python scripts.
+name: "Da MoVies"
+tagline: "Repertory · art house · museum screenings around Washington, updated daily"
+url: "https://damovies.org"
+# The Substack publication, e.g. "https://damovies.substack.com". Leave empty
+# until it exists: the site then shows no newsletter prompt and the weekly
+# newsletter job only writes the issue to a file.
+substack_url: ""

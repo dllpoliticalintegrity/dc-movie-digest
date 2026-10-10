@@ -35,6 +35,18 @@ See [`docs/2026-10-08-dc-movie-digest-design.md`](docs/2026-10-08-dc-movie-diges
 
 Known gaps, all documented in `theaters.yaml` notes: the Hirshhorn's site blocks automated fetches and its film program is not in the Smithsonian feed; Landmark's E Street Cinema has disappeared from Landmark's own data; nga.gov sits behind a Cloudflare challenge that may block GitHub's runners (the scraper logs a warning and stages nothing when that happens).
 
+## Newsletter
+
+`.github/workflows/newsletter.yml` runs every Thursday at 12:00 UTC (8am EDT). `python -m scripts.newsletter.publish` reads the coming seven days of screenings, builds the issue (picks of the week ranked as on the site, films on 35mm/70mm/IMAX, series and special events, then day by day; AMC and Regal only through their special screenings) and creates it as a **draft** in Substack for you to read and send. Copies of the issue (`.md` and `.html`) are attached to the run as an artifact.
+
+Substack has no public API for posts, so the draft goes through [python-substack](https://pypi.org/project/python-substack/), which uses Substack's private API with your login cookie. That can break when Substack changes things and sits in a grey area of their terms; the workflow degrades to "files only" whenever it cannot post. Setup:
+
+1. Create the publication and put its address in `scripts/site.yaml` (`substack_url`). The site then shows the signup prompt and the `/newsletter` page's form.
+2. Log in to Substack in a browser, copy the `substack.sid` cookie (DevTools → Application → Cookies → substack.com) and add it as the repo secret `SUBSTACK_COOKIES` in the form `substack.sid=<value>`. Sessions last about three months; when the run starts warning about authentication, paste a fresh one.
+3. Run the workflow by hand once (`mode=draft`) and check the draft in Substack. `mode=publish` sends without review; `mode=files-only` skips Substack.
+
+The signup prompt appears once per device: after 20 seconds on a first page or at once on the second page of a visit. "No thanks" hides it for 60 days, "I subscribed" for good (`localStorage` key `dcmd.newsletter`).
+
 ## Local development
 
 ### Frontend
@@ -58,6 +70,7 @@ pytest tests/ -v
 python -m scripts.data_import.suns.run --dry-run            # fetch + parse, write nothing
 python -m scripts.data_import.afisilver.run --dry-run --limit 10
 python -m scripts.enrich.tmdb --dry-run                     # needs TMDB_API_KEY
+python -m scripts.newsletter.publish --week 2026-10-15 --out out --no-substack   # write the issue, don't post
 ```
 
 Dry runs need no Supabase credentials. Real runs need `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.

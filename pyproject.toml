@@ -10,6 +10,7 @@ dependencies = [
   "pyyaml>=6.0",
   "python-dateutil>=2.9",
   "pytz>=2024.1",
+  "python-substack>=0.1.27",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,46 @@
+name: newsletter
+on:
+  schedule:
+    - cron: "0 12 * * 4"   # Thursdays 12:00 UTC = 8am EDT / 7am EST
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "First day the issue covers (YYYY-MM-DD; default today)"
+        required: false
+        default: ""
+      mode:
+        description: "draft (default) | publish | files-only"
+        required: false
+        default: "draft"
+
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL:               ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY:  ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # Substack session cookie string ("substack.sid=..."), see README → Newsletter.
+      SUBSTACK_COOKIES:           ${{ secrets.SUBSTACK_COOKIES }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - name: Build the issue and create the Substack draft
+        run: |
+          ARGS="--out out"
+          if [ -n "${{ github.event.inputs.week }}" ]; then ARGS="$ARGS --week ${{ github.event.inputs.week }}"; fi
+          case "${{ github.event.inputs.mode }}" in
+            publish)    ARGS="$ARGS --publish" ;;
+            files-only) ARGS="$ARGS --no-substack" ;;
+          esac
+          python -m scripts.newsletter.publish $ARGS
+      - name: Keep a copy of the issue
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsletter
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 30
