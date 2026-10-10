@@ -304,6 +304,7 @@ def render_email_html(issue: Issue, site: str = "https://damovies.org", contact:
     H2 = 'style="font-size:19px;line-height:1.2;margin:22px 0 6px 0;"'
     H3 = 'style="font-size:15px;line-height:1.2;margin:14px 0 2px 0;"'
     P = 'style="margin:0 0 4px 0;line-height:1.45;"'
+    SMALL = 'style="margin:0 0 4px 0;font-size:12px;line-height:1.4;color:#6b6457;"'
     out: list[str] = []
     if issue.specials:
         out.append(f"<h2 {H2}>Weekly Specials</h2>")
@@ -319,9 +320,9 @@ def render_email_html(issue: Issue, site: str = "https://damovies.org", contact:
             out.append(f"<h3 {H3}>{day_heading(d)}</h3>")
             out.append(f"<p {P}>" + "<br>\n".join(_film_html(f, d, site) for f in films) + "</p>")
         out.append('<hr style="border:0;border-top:1px solid #ddd;margin:18px 0;">')
-    out.append(f'<p {P}>Every showtime, with filters by theater and format: <a href="{site}">{site.replace("https://", "")}</a>.</p>')
+    out.append(f'<p {SMALL}>Every showtime, with filters by theater and format: <a href="{site}" style="color:#6b6457;">{site.replace("https://", "")}</a>.</p>')
     if contact:
-        out.append(f"<p {P}>Did I miss something? Have a movie you want listed? Send me a note at {html_mod.escape(contact)}!</p>")
+        out.append(f"<p {SMALL}>Did I miss something? Have a movie you want listed? Send me a note at {html_mod.escape(contact)}!</p>")
     return "\n".join(out) + "\n"
 
 

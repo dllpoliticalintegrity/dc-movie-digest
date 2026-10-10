@@ -150,4 +150,5 @@ def test_email_html_is_compact_with_one_film_per_line():
             '<a href="https://damovies.org/week/2026-10-16">Zootopia 2 (free!)</a> @ Avalon</p>') in html
     assert "Pan&#x27;s" not in html and "Pan's Labyrinth" in html
     assert html.rstrip().endswith("Send me a note at dcmoviedigest@gmail.com!</p>")
+    assert '<p style="margin:0 0 4px 0;font-size:12px;line-height:1.4;color:#6b6457;">Every showtime' in html
 
