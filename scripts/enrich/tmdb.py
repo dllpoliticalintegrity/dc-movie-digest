@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from typing import Any, Callable
 import requests
-from scripts.shared.supabase import get_supabase_client
+from scripts.shared.supabase import get_supabase_client, execute
 
 log = logging.getLogger(__name__)
 
@@ -100,7 +100,7 @@ def fetch_all(build: Callable[[], Any], cap: int = 20000) -> list[dict[str, Any]
     """Page through a query 1,000 rows at a time."""
     out: list[dict[str, Any]] = []
     for start in range(0, cap, PAGE):
-        rows = build().range(start, start + PAGE - 1).execute().data or []
+        rows = execute(build().range(start, start + PAGE - 1)).data or []
         out.extend(rows)
         if len(rows) < PAGE:
             break
@@ -109,12 +109,12 @@ def fetch_all(build: Callable[[], Any], cap: int = 20000) -> list[dict[str, Any]
 
 def update_ids(sb, ids: list[str], update: dict[str, Any]) -> None:
     for i in range(0, len(ids), UPDATE_CHUNK):
-        sb.table("screenings").update(update).in_("id", ids[i:i + UPDATE_CHUNK]).execute()
+        execute(sb.table("screenings").update(update).in_("id", ids[i:i + UPDATE_CHUNK]))
 
 
 def has_poster_column(sb) -> bool:
     try:
-        sb.table("screenings").select("tmdb_poster").limit(1).execute()
+        execute(sb.table("screenings").select("tmdb_poster").limit(1))
         return True
     except Exception as e:  # PostgREST answers 400 for an unknown column
         msg = "tmdb: column screenings.tmdb_poster is missing; apply supabase/migrations/20261009130000_tmdb_poster.sql"
