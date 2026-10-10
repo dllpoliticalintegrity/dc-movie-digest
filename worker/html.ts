@@ -17,10 +17,15 @@ export function headTags(meta: PageMeta, siteName: string, jsonLd: JsonLd[] = []
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(meta.canonical)}" />`,
     `<meta property="og:image" content="${escapeHtml(meta.image)}" />`,
+    meta.imageWidth && meta.imageHeight ? `<meta property="og:image:width" content="${meta.imageWidth}" />` : null,
+    meta.imageWidth && meta.imageHeight ? `<meta property="og:image:height" content="${meta.imageHeight}" />` : null,
+    /\.png(\?|$)/i.test(meta.image) ? `<meta property="og:image:type" content="image/png" />` : /\.jpe?g(\?|$)/i.test(meta.image) ? `<meta property="og:image:type" content="image/jpeg" />` : null,
+    `<meta property="og:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(meta.image)}" />`,
+    `<meta name="twitter:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
     ...jsonLd.map(d => `<script type="application/ld+json">${jsonLdScript(d)}</script>`),
   ]
   return tags.filter(Boolean).map(t => `    ${t}`).join('\n')
@@ -34,7 +39,11 @@ export function headTags(meta: PageMeta, siteName: string, jsonLd: JsonLd[] = []
 export function applyMeta(html: string, meta: PageMeta, siteName: string, jsonLd: JsonLd[] = []): string {
   const title = `<title>${escapeHtml(meta.title)}</title>`
   const description = `<meta name="description" content="${escapeHtml(meta.description)}" />`
+  // drop the shell's own preview tags (index.html carries fallbacks for when the Worker is not in front)
   let out = html
+    .replace(/[ \t]*<!--[^>]*Link previews[^>]*-->\n?/g, '')
+    .replace(/[ \t]*<meta (?:property="og:|name="twitter:)[^>]*>\n?/g, '')
+    .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/g, '')
   out = /<title>[\s\S]*?<\/title>/.test(out) ? out.replace(/<title>[\s\S]*?<\/title>/, title) : out.replace('</head>', `${title}\n</head>`)
   out = /<meta name="description"[^>]*>/.test(out) ? out.replace(/<meta name="description"[^>]*>/, description) : out.replace('</head>', `${description}\n</head>`)
   return out.replace('</head>', `${headTags(meta, siteName, jsonLd)}\n  </head>`)

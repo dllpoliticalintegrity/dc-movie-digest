@@ -35,6 +35,11 @@ export type PageMeta = {
   canonical: string
   /** absolute URL of the preview image */
   image: string
+  /** what the preview image shows */
+  imageAlt: string
+  /** pixel size of the preview image, when known (Facebook and LinkedIn need it to show the image on the first share) */
+  imageWidth?: number
+  imageHeight?: number
   /** Open Graph object type */
   type: 'website' | 'article'
   /** ask crawlers to leave the page out of the index (a missing theater, an unknown screening) */
@@ -49,8 +54,10 @@ export type PageMeta = {
 export const DEFAULT_DESCRIPTION =
   'Repertory, art-house and museum film showtimes around Washington, DC, day by day: 35mm prints, restorations, museum auditoriums and one-night-only shows, collected every morning from each theater.'
 
-/** Site-wide preview image (1200×630), under /public. */
+/** Site-wide preview image (the logo, 1200×630), under /public. */
 export const OG_IMAGE_PATH = '/og.png'
+export const OG_IMAGE_WIDTH = 1200
+export const OG_IMAGE_HEIGHT = 630
 
 export const DC_TIMEZONE = 'America/New_York'
 
@@ -90,6 +97,9 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
     description: DEFAULT_DESCRIPTION,
     canonical: `${site}${path === '/' ? '' : path}`,
     image: `${site}${OG_IMAGE_PATH}`,
+    imageAlt: `${reg.site.name}: ${reg.site.tagline}`,
+    imageWidth: OG_IMAGE_WIDTH,
+    imageHeight: OG_IMAGE_HEIGHT,
     type: 'website',
     status: 200,
   }
@@ -188,11 +198,15 @@ export function screeningMeta(s: SeoScreening, reg: SeoRegistry): PageMeta {
   ].filter(Boolean).join(' · ')
   const lead = `${film} at ${theater?.name ?? where} on ${whenInDC(s.start_at)}${facts ? ` (${facts})` : ''}.`
   const poster = s.tmdb_poster || s.poster_url
+  const hasPoster = !!poster && /^https?:\/\//.test(poster)
   return {
     title: `${film} at ${where}, ${whenInDC(s.start_at)} | ${reg.site.name}`,
     description: clip(`${lead} ${s.description ?? ''}`, 300),
     canonical: `${trimSlash(reg.site.url)}/screening/${s.id}`,
-    image: poster && /^https?:\/\//.test(poster) ? poster : `${trimSlash(reg.site.url)}${OG_IMAGE_PATH}`,
+    // the poster when there is one (its size is not known here), else the logo
+    ...(hasPoster
+      ? { image: poster, imageAlt: `Poster for ${film}` }
+      : { image: `${trimSlash(reg.site.url)}${OG_IMAGE_PATH}`, imageAlt: `${reg.site.name}: ${reg.site.tagline}`, imageWidth: OG_IMAGE_WIDTH, imageHeight: OG_IMAGE_HEIGHT }),
     type: 'article',
     status: 200,
   }

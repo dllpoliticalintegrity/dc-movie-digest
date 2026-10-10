@@ -17,6 +17,7 @@ describe('routeMeta', () => {
     expect(m.description).toBe(DEFAULT_DESCRIPTION)
     expect(m.canonical).toBe('https://damovies.org')
     expect(m.image).toBe('https://damovies.org/og.png')
+    expect(m).toMatchObject({ imageAlt: 'Da MoVies: tag', imageWidth: 1200, imageHeight: 630 })
     expect(m.status).toBe(200)
     expect(m.noindex).toBeUndefined()
   })
@@ -71,6 +72,8 @@ describe('screeningMeta', () => {
     expect(m.description.endsWith('…')).toBe(true)
     expect(m.canonical).toBe('https://damovies.org/screening/e1')
     expect(m.image).toBe('https://image.tmdb.org/t/p/w342/x.jpg')
+    expect(m.imageAlt).toBe('Poster for Chinatown (1974)')
+    expect(m.imageWidth).toBeUndefined()
     expect(m.type).toBe('article')
   })
 
@@ -79,6 +82,7 @@ describe('screeningMeta', () => {
     expect(m.title).toBe('Chinatown at gone, Sat, Oct 17, 7:30pm | Da MoVies')
     expect(m.description).toBe('Chinatown at gone on Sat, Oct 17, 7:30pm.')
     expect(m.image).toBe('https://damovies.org/og.png')
+    expect(m).toMatchObject({ imageAlt: 'Da MoVies: tag', imageWidth: 1200, imageHeight: 630 })
   })
 })
 

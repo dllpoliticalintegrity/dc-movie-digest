@@ -8,6 +8,10 @@ const shell = `<!doctype html>
     <meta charset="UTF-8" />
     <meta name="description" content="Generic." />
     <title>Da MoVies</title>
+    <!-- Link previews: the Worker replaces these per page -->
+    <meta property="og:title" content="Generic title" />
+    <meta property="og:image" content="https://damovies.org/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="module" src="/assets/index-abc.js"></script>
   </head>
   <body><div id="root"></div></body>
@@ -18,6 +22,9 @@ const meta: PageMeta = {
   description: 'A "cartoon" <double> feature.',
   canonical: 'https://damovies.org/screening/e1',
   image: 'https://damovies.org/og.png',
+  imageAlt: 'Da MoVies logo',
+  imageWidth: 1200,
+  imageHeight: 630,
   type: 'article',
   status: 200,
 }
@@ -33,6 +40,16 @@ describe('applyMeta', () => {
     expect(out).toContain('<meta property="og:type" content="article" />')
     expect(out).toContain('<meta property="og:title" content="Tom &amp; Jerry at AFI Silver | Da MoVies" />')
     expect(out).toContain('<meta property="og:image" content="https://damovies.org/og.png" />')
+    expect(out).toContain('<meta property="og:image:width" content="1200" />')
+    expect(out).toContain('<meta property="og:image:height" content="630" />')
+    expect(out).toContain('<meta property="og:image:type" content="image/png" />')
+    expect(out).toContain('<meta property="og:image:alt" content="Da MoVies logo" />')
+    expect(out).toContain('<meta name="twitter:image:alt" content="Da MoVies logo" />')
+    // the shell's fallback preview tags are gone, so nothing is declared twice
+    expect(out).not.toContain('Generic title')
+    expect(out).not.toContain('Link previews')
+    expect(out.match(/property="og:image"/g)).toHaveLength(1)
+    expect(out.match(/name="twitter:card"/g)).toHaveLength(1)
     expect(out).toContain('<meta name="twitter:card" content="summary_large_image" />')
     expect(out).toContain('<script type="application/ld+json">{"@type":"Thing","name":"x"}</script>')
     expect(out).not.toContain('noindex')
@@ -43,6 +60,12 @@ describe('applyMeta', () => {
   it('adds a robots noindex for pages that should stay out of the index', () => {
     const out = headTags({ ...meta, noindex: true }, 'Da MoVies')
     expect(out).toContain('<meta name="robots" content="noindex" />')
+  })
+
+  it('omits the image size when it is not known (a poster) and types a JPEG', () => {
+    const out = headTags({ ...meta, image: 'https://image.tmdb.org/t/p/w342/x.jpg', imageWidth: undefined, imageHeight: undefined }, 'Da MoVies')
+    expect(out).not.toContain('og:image:width')
+    expect(out).toContain('<meta property="og:image:type" content="image/jpeg" />')
   })
 
   it('inserts a title and description when the shell has none', () => {
