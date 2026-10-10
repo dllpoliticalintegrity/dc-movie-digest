@@ -62,6 +62,12 @@ describe('applyMeta', () => {
     expect(out).toContain('<meta name="robots" content="noindex" />')
   })
 
+  it('emits fb:app_id only when the site has a Facebook App ID', () => {
+    expect(headTags(meta, 'Da MoVies')).not.toContain('fb:app_id')
+    expect(headTags(meta, { name: 'Da MoVies' })).not.toContain('fb:app_id')
+    expect(headTags(meta, { name: 'Da MoVies', facebook_app_id: '1234567890' })).toContain('<meta property="fb:app_id" content="1234567890" />')
+  })
+
   it('omits the image size when it is not known (a poster) and types a JPEG', () => {
     const out = headTags({ ...meta, image: 'https://image.tmdb.org/t/p/w342/x.jpg', imageWidth: undefined, imageHeight: undefined }, 'Da MoVies')
     expect(out).not.toContain('og:image:width')

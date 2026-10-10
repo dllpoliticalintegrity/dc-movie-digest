@@ -5,7 +5,7 @@ import { SITE } from '../src/lib/site'
 
 describe('worker registry', () => {
   it('matches what the frontend bundles from the same YAML', () => {
-    expect(REGISTRY.site).toEqual({ name: SITE.name, url: SITE.url, tagline: SITE.tagline })
+    expect(REGISTRY.site).toEqual({ name: SITE.name, url: SITE.url, tagline: SITE.tagline, facebook_app_id: undefined })
     expect(REGISTRY.theaters.map(t => t.slug)).toEqual(THEATERS.map(t => t.slug))
     expect(REGISTRY.areas.map(a => a.slug)).toEqual(AREAS.map(a => a.slug))
     expect(REGISTRY.theaters.find(t => t.slug === 'afi-silver')?.name).toBe('AFI Silver Theatre and Cultural Center')

@@ -2,6 +2,10 @@
 name: "Da MoVies"
 tagline: "Repertory · art house · museum screenings around Washington, updated daily"
 url: "https://damovies.org"
+# Facebook App ID (Meta for Developers → My Apps → App ID), emitted as
+# <meta property="fb:app_id">. Only needed to clear the warning in Facebook's
+# Sharing Debugger and to see share stats there; blank leaves the tag out.
+facebook_app_id: ""
 
 # The weekly newsletter is sent with Buttondown. Leave `username` blank until
 # the newsletter exists: the site then shows no signup prompt, and the weekly

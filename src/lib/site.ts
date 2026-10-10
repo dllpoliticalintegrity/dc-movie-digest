@@ -4,6 +4,8 @@ export type Site = {
   name: string
   tagline: string
   url: string
+  /** Facebook App ID for the fb:app_id tag; '' leaves it out */
+  facebook_app_id?: string
   newsletter?: {
     /** Buttondown username, '' until the newsletter exists */
     username?: string

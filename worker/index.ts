@@ -56,7 +56,7 @@ export default {
       pageMeta(url, env),
     ])
     if (!shell.ok) return shell
-    const html = applyMeta(await shell.text(), meta, REGISTRY.site.name, jsonLd)
+    const html = applyMeta(await shell.text(), meta, REGISTRY.site, jsonLd)
     return new Response(request.method === 'HEAD' ? null : html, {
       status: meta.status,
       headers: {

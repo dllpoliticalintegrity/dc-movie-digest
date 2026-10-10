@@ -6,12 +6,16 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
+export type SiteTags = { name: string; facebook_app_id?: string }
+
 /** The head tags a route adds to the shell: canonical, robots, Open Graph, Twitter card, structured data. */
-export function headTags(meta: PageMeta, siteName: string, jsonLd: JsonLd[] = []): string {
+export function headTags(meta: PageMeta, site: string | SiteTags, jsonLd: JsonLd[] = []): string {
+  const { name: siteName, facebook_app_id: fbAppId } = typeof site === 'string' ? { name: site } : site
   const tags = [
     `<link rel="canonical" href="${escapeHtml(meta.canonical)}" />`,
     meta.noindex ? `<meta name="robots" content="noindex" />` : null,
     `<meta property="og:site_name" content="${escapeHtml(siteName)}" />`,
+    fbAppId ? `<meta property="fb:app_id" content="${escapeHtml(fbAppId)}" />` : null,
     `<meta property="og:type" content="${meta.type}" />`,
     `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
@@ -36,7 +40,7 @@ export function headTags(meta: PageMeta, siteName: string, jsonLd: JsonLd[] = []
  * place of the static ones. Plain string edits, so the same code is testable
  * in Node; the shell is small and ours.
  */
-export function applyMeta(html: string, meta: PageMeta, siteName: string, jsonLd: JsonLd[] = []): string {
+export function applyMeta(html: string, meta: PageMeta, site: string | SiteTags, jsonLd: JsonLd[] = []): string {
   const title = `<title>${escapeHtml(meta.title)}</title>`
   const description = `<meta name="description" content="${escapeHtml(meta.description)}" />`
   // drop the shell's own preview tags (index.html carries fallbacks for when the Worker is not in front)
@@ -46,5 +50,5 @@ export function applyMeta(html: string, meta: PageMeta, siteName: string, jsonLd
     .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/g, '')
   out = /<title>[\s\S]*?<\/title>/.test(out) ? out.replace(/<title>[\s\S]*?<\/title>/, title) : out.replace('</head>', `${title}\n</head>`)
   out = /<meta name="description"[^>]*>/.test(out) ? out.replace(/<meta name="description"[^>]*>/, description) : out.replace('</head>', `${description}\n</head>`)
-  return out.replace('</head>', `${headTags(meta, siteName, jsonLd)}\n  </head>`)
+  return out.replace('</head>', `${headTags(meta, site, jsonLd)}\n  </head>`)
 }
