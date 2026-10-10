@@ -46,7 +46,7 @@ Setup:
 3. Run the workflow by hand once (`mode=draft`) and check the draft in Buttondown. `mode=publish` queues it to send without review; `mode=files-only` skips Buttondown.
 4. Run the `newsletter-setup` workflow to push the design (`scripts/newsletter/design/`: email header and footer, email CSS, archive CSS, the confirmation email) and settings (name, description, Classic template and archive theme, crimson tint, wordmark and icon from `public/newsletter/`, redirects back to `/newsletter?status=…`) to Buttondown. Re-run it after editing those files. Custom email CSS is a paid Buttondown feature; on the free plan that one group is reported as refused and everything else still applies.
 
-The signup prompt appears once per device: after 20 seconds on a first page or at once on the second page of a visit. "No thanks" hides it for 60 days, submitting the form for good (`localStorage` key `dcmd.newsletter`).
+The signup popup appears 30 seconds into a visit (counted from the first page, so navigating neither resets nor skips it), or at once from the header's Sign Up button. "No thanks" hides the timed popup for 60 days, submitting the form for good (`localStorage` key `dcmd.newsletter`); the button always works.
 
 ## Local development
 

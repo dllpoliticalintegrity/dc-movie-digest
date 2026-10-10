@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Header } from './Header'
+import { NewsletterPrompt } from '@/components/newsletter/NewsletterPrompt'
 
 function renderAt(path: string) {
   return render(
@@ -45,5 +46,18 @@ describe('Header mobile menu', () => {
   it('treats month pages as the calendar', () => {
     renderAt('/month/2026-11')
     expect(screen.getByText('Calendar', { selector: 'span' })).toBeInTheDocument()
+  })
+
+  it('the Sign Up button opens the newsletter popup', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Header />
+        <NewsletterPrompt />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign up' })[0])
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument()
   })
 })

@@ -1,13 +1,17 @@
 /**
  * When to show the newsletter signup prompt. The decision lives in
- * localStorage (per device): never again once someone says they subscribed,
- * and not for 60 days after a dismissal. First-time visitors see it after a
- * short delay, or at once on their second page view of the session.
+ * localStorage (per device): never again once someone has signed up, and not
+ * for 60 days after a dismissal. Otherwise it appears 30 seconds into a
+ * visit, counted from the first page (sessionStorage), so moving between
+ * pages neither resets nor skips the wait. The header's Sign Up button opens
+ * it at any time.
  */
 const KEY = 'dcmd.newsletter'
-const VIEWS_KEY = 'dcmd.newsletter.views'
+const SINCE_KEY = 'dcmd.newsletter.since'
 export const SNOOZE_DAYS = 60
-export const PROMPT_DELAY_MS = 20_000
+export const PROMPT_DELAY_MS = 30_000
+/** window event that opens the prompt right away (the Sign Up button) */
+export const OPEN_EVENT = 'dcmd:newsletter-open'
 
 type State = { subscribed?: boolean; dismissedAt?: string }
 
@@ -40,11 +44,17 @@ export function markSubscribed() {
   write({ subscribed: true })
 }
 
-/** Count this page view in the session; returns the new count (1 on the first page). */
-export function countPageView(): number {
+/** Milliseconds since the visit's first page (recorded on first call). */
+export function visitElapsedMs(now: number = Date.now()): number {
   try {
-    const n = Number(window.sessionStorage.getItem(VIEWS_KEY) ?? '0') + 1
-    window.sessionStorage.setItem(VIEWS_KEY, String(n))
-    return n
-  } catch { return 1 }
+    const raw = window.sessionStorage.getItem(SINCE_KEY)
+    if (raw) return Math.max(0, now - Number(raw))
+    window.sessionStorage.setItem(SINCE_KEY, String(now))
+  } catch { /* fall through */ }
+  return 0
+}
+
+/** Open the prompt now, from anywhere (the header's Sign Up button). */
+export function openNewsletterPrompt() {
+  window.dispatchEvent(new Event(OPEN_EVENT))
 }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Link, useLocation, matchPath } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
+import { NEWSLETTER_ENABLED } from '@/lib/site'
+import { openNewsletterPrompt } from '@/lib/newsletterPrompt'
 
 const links = [
   { to: '/', label: 'Calendar', end: true },
@@ -18,6 +20,20 @@ function currentLabel(pathname: string): string {
   if (pathname.startsWith('/month')) return 'Calendar'
   const hit = links.find(l => matchPath({ path: l.to, end: l.end ?? false }, pathname))
   return hit?.label ?? 'Menu'
+}
+
+/** Opens the newsletter signup popup; hidden until the newsletter exists. */
+function SignUpButton({ className = '' }: { className?: string }) {
+  if (!NEWSLETTER_ENABLED) return null
+  return (
+    <button
+      type="button"
+      onClick={openNewsletterPrompt}
+      className={`border border-marquee bg-marquee text-screen font-mono text-xs uppercase tracking-wider px-2.5 py-1 hover:bg-cream hover:border-cream ${className}`}
+    >
+      Sign up
+    </button>
+  )
 }
 
 export function Header() {
@@ -59,6 +75,8 @@ export function Header() {
       <div ref={menuRef} className="sm:hidden relative mt-2">
         <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider">
           <span className="text-marquee">{currentLabel(pathname)}</span>
+          <span className="flex items-center gap-1">
+          <SignUpButton />
           <button
             ref={buttonRef}
             type="button"
@@ -70,6 +88,7 @@ export function Header() {
           >
             {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
           </button>
+          </span>
         </div>
         {open && (
           <nav
@@ -97,7 +116,7 @@ export function Header() {
       </div>
 
       {/* tablets and up: one row */}
-      <nav aria-label="site" className="hidden sm:flex justify-center gap-6 font-mono text-xs uppercase tracking-wider mt-2">
+      <nav aria-label="site" className="hidden sm:flex items-center justify-center gap-6 font-mono text-xs uppercase tracking-wider mt-2">
         {links.map(l => (
           <NavLink
             key={l.to}
@@ -108,6 +127,7 @@ export function Header() {
             {l.label}
           </NavLink>
         ))}
+        <SignUpButton className="-my-1" />
       </nav>
     </header>
   )

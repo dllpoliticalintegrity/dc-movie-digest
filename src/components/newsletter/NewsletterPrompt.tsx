@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Dialog } from '@/components/layout/Dialog'
 import { NEWSLETTER_ENABLED } from '@/lib/site'
-import { PROMPT_DELAY_MS, countPageView, markDismissed, markSubscribed, shouldPrompt } from '@/lib/newsletterPrompt'
+import { OPEN_EVENT, PROMPT_DELAY_MS, markDismissed, markSubscribed, shouldPrompt, visitElapsedMs } from '@/lib/newsletterPrompt'
 import { SignupForm } from './SignupForm'
 
 /**
- * A one-time invitation to the weekly newsletter: after 20 seconds on a first
- * page, or at once on the second page of a visit. "No thanks" snoozes it for
- * 60 days; submitting the form retires it on this device.
+ * The newsletter signup popup: 30 seconds into a visit (unless snoozed or
+ * already signed up), or at once from the header's Sign Up button.
+ * "No thanks" snoozes it for 60 days; submitting the form retires it.
  */
 export function NewsletterPrompt() {
   const { pathname } = useLocation()
@@ -16,10 +16,16 @@ export function NewsletterPrompt() {
   const onNewsletterPage = pathname.startsWith('/newsletter')
 
   useEffect(() => {
+    if (!NEWSLETTER_ENABLED) return
+    const openNow = () => setOpen(true)
+    window.addEventListener(OPEN_EVENT, openNow)
+    return () => window.removeEventListener(OPEN_EVENT, openNow)
+  }, [])
+
+  useEffect(() => {
     if (!NEWSLETTER_ENABLED || onNewsletterPage || !shouldPrompt()) return
-    // at once on the second page of a visit, otherwise after a pause
-    const delay = countPageView() >= 2 ? 0 : PROMPT_DELAY_MS
-    const t = window.setTimeout(() => { if (shouldPrompt()) setOpen(true) }, delay)
+    const remaining = Math.max(0, PROMPT_DELAY_MS - visitElapsedMs())
+    const t = window.setTimeout(() => { if (shouldPrompt()) setOpen(true) }, remaining)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- decide once per mount, not per navigation
   }, [])
