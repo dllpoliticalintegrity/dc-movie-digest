@@ -285,6 +285,46 @@ def render_markdown(issue: Issue, site: str = "https://damovies.org", contact: s
     return "\n".join(out).rstrip() + "\n"
 
 
+def _film_html(f: Film, day: date | None, site: str) -> str:
+    """The film_line as HTML: <a>Title</a> @ Theater."""
+    line = film_line(f, day, site)[2:]                     # drop the "- "
+    m = re.match(r"\[(.+?)\]\((.+?)\) @ (.+)$", line)
+    assert m, line
+    title, link, venue = m.groups()
+    return f'<a href="{html_mod.escape(link, quote=True)}">{html_mod.escape(title, quote=False)}</a> @ {html_mod.escape(venue, quote=False)}'
+
+
+def render_email_html(issue: Issue, site: str = "https://damovies.org", contact: str | None = None) -> str:
+    """The issue as compact HTML for the email: one film per line, tight spacing.
+
+    Buttondown's Markdown lists take its template's list spacing, which the
+    free plan cannot restyle, so the body is HTML with the spacing inline.
+    Markdown passes block HTML through untouched.
+    """
+    H2 = 'style="font-size:19px;line-height:1.2;margin:22px 0 6px 0;"'
+    H3 = 'style="font-size:15px;line-height:1.2;margin:14px 0 2px 0;"'
+    P = 'style="margin:0 0 4px 0;line-height:1.45;"'
+    out: list[str] = []
+    if issue.specials:
+        out.append(f"<h2 {H2}>Weekly Specials</h2>")
+        out.append(f"<p {P}>" + "<br>\n".join(_film_html(f, None, site) for f in issue.specials) + "</p>")
+        out.append('<hr style="border:0;border-top:1px solid #ddd;margin:18px 0;">')
+    for heading, days in (("This Weekend:", issue.weekend), ("Next Week:", issue.next_week)):
+        if not days:
+            continue
+        out.append(f"<h2 {H2}>{heading}</h2>")
+        for d, films in days.items():
+            if not films:
+                continue
+            out.append(f"<h3 {H3}>{day_heading(d)}</h3>")
+            out.append(f"<p {P}>" + "<br>\n".join(_film_html(f, d, site) for f in films) + "</p>")
+        out.append('<hr style="border:0;border-top:1px solid #ddd;margin:18px 0;">')
+    out.append(f'<p {P}>Every showtime, with filters by theater and format: <a href="{site}">{site.replace("https://", "")}</a>.</p>')
+    if contact:
+        out.append(f"<p {P}>Did I miss something? Have a movie you want listed? Send me a note at {html_mod.escape(contact)}!</p>")
+    return "\n".join(out) + "\n"
+
+
 def render_html(issue: Issue, site: str = "https://damovies.org", contact: str | None = None) -> str:
     """A plain preview of the issue for the workflow's artifacts and the `--out` file."""
     md = render_markdown(issue, site, contact)

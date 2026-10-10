@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 from scripts.newsletter.build import (
-    ET, build_issue, day_heading, display_name, film_line, group_films, render_html, render_markdown, where,
+    ET, build_issue, day_heading, display_name, film_line, group_films, render_email_html, render_html, render_markdown, where,
 )
 
 START = date(2026, 10, 16)   # a Friday; the issue runs through Sunday the 25th
@@ -138,4 +138,16 @@ def test_specials_are_capped_and_the_rest_go_daily():
 def test_titles_are_unescaped():
     [f] = group_films([row("j", "DR. JEKYLL &amp; SISTER HYDE", at(0, 21), theater="suns-cinema", film_year=1971)])
     assert film_line(f, START).startswith("- [DR. JEKYLL & SISTER HYDE]")
+
+
+def test_email_html_is_compact_with_one_film_per_line():
+    issue = build_issue(ROWS, START)
+    html = render_email_html(issue, "https://damovies.org", "dcmoviedigest@gmail.com")
+    assert html.count("<ul>") == 0 and html.count("<li>") == 0
+    assert '<h2 style="font-size:19px;line-height:1.2;margin:22px 0 6px 0;">Weekly Specials</h2>' in html
+    assert '<h3 style="font-size:15px;line-height:1.2;margin:14px 0 2px 0;">Friday, 10/16</h3>' in html
+    assert ('<p style="margin:0 0 4px 0;line-height:1.45;"><a href="https://silver.afi.com/movies/detail/2">Gilda</a> @ AFI Silver<br>\n'
+            '<a href="https://damovies.org/week/2026-10-16">Zootopia 2 (free!)</a> @ Avalon</p>') in html
+    assert "Pan&#x27;s" not in html and "Pan's Labyrinth" in html
+    assert html.rstrip().endswith("Send me a note at dcmoviedigest@gmail.com!</p>")
 

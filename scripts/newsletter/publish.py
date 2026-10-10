@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 import requests
 import yaml
-from scripts.newsletter.build import DAYS, ET, Issue, build_issue, render_html, render_markdown
+from scripts.newsletter.build import DAYS, ET, Issue, build_issue, render_email_html, render_html, render_markdown
 from scripts.shared.supabase import execute, get_supabase_client
 from scripts.shared.theaters import ROOT
 
@@ -63,11 +63,12 @@ def write_files(issue: Issue, out_dir: Path, site: str, contact: str | None) -> 
     return md, html
 
 
-def create_email(issue: Issue, markdown: str, api_key: str, publish: bool = False) -> dict[str, Any]:
+def create_email(issue: Issue, body_html: str, api_key: str, publish: bool = False) -> dict[str, Any]:
     """Create the issue in Buttondown: a draft, or queued to send when `publish`."""
     payload = {
         "subject": issue.title,
-        "body": "<!-- buttondown-editor-mode: plaintext -->\n" + markdown,   # plaintext = Markdown
+        # plaintext = Markdown mode, which passes the compact HTML through untouched
+        "body": "<!-- buttondown-editor-mode: plaintext -->\n" + body_html,
         "status": "about_to_send" if publish else "draft",
         "email_type": "public",
         "slug": f"week-of-{issue.start.isoformat()}",
@@ -113,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::warning::newsletter: {why}; the issue was written to {md_path} and not sent to Buttondown", flush=True)
         return 0
 
-    email = create_email(issue, render_markdown(issue, site, contact), api_key, publish=a.publish)
+    email = create_email(issue, render_email_html(issue, site, contact), api_key, publish=a.publish)
     state = "queued to send" if a.publish else "draft ready"
     log.info("newsletter: %s · email %s (%s)", state, email.get("id"), email.get("status"))
     print(f"::notice::newsletter: {state} — https://buttondown.com/emails/{email.get('id')}", flush=True)

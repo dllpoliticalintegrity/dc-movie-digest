@@ -36,7 +36,7 @@ def test_creates_a_draft_or_sends(monkeypatch, tmp_path, capsys):
 
     monkeypatch.setattr(pub, "create_email", fake_create)
     assert pub.main(["--start", "2026-10-16", "--out", str(tmp_path)]) == 0
-    assert calls == [("Movies in DC: October 16–25", "k-123", False, "# Weekly Specials\n")]
+    assert calls == [("Movies in DC: October 16–25", "k-123", False, "<h2 style=\"font-si")]
     assert "draft ready — https://buttondown.com/emails/em_42" in capsys.readouterr().out
     assert pub.main(["--week", "2026-10-16", "--out", str(tmp_path), "--publish"]) == 0   # --week still accepted
     assert calls[-1][2] is True
@@ -55,14 +55,14 @@ def test_empty_window_sends_nothing(monkeypatch, tmp_path, capsys):
 def test_create_email_posts_markdown_to_buttondown():
     responses.post(f"{pub.BUTTONDOWN_API}/emails", json={"id": "em_1", "status": "draft"}, status=201)
     issue = pub.build_issue(ROWS, date(2026, 10, 16))
-    out = pub.create_email(issue, "# Weekly Specials", "secret", publish=False)
+    out = pub.create_email(issue, "<h2>Weekly Specials</h2>", "secret", publish=False)
     assert out["id"] == "em_1"
     req = responses.calls[0].request
     assert req.headers["Authorization"] == "Token secret"
     body = json.loads(req.body)
     assert body["subject"] == issue.title and body["status"] == "draft" and body["email_type"] == "public"
     assert body["slug"] == "week-of-2026-10-16" and body["description"] == issue.subtitle
-    assert body["body"].startswith("<!-- buttondown-editor-mode: plaintext -->\n# Weekly Specials")
+    assert body["body"].startswith("<!-- buttondown-editor-mode: plaintext -->\n<h2>Weekly Specials</h2>")
 
 
 @responses.activate
