@@ -6,7 +6,7 @@ import { screening } from '@/test/fixtures'
 import type { ScreeningRow } from '@/lib/supabase-types'
 
 const rows: ScreeningRow[] = [
-  screening('a', new Date(2026, 10, 14, 19, 0).toISOString(), 'Chinatown', { film_year: 1974, format: '35mm' }),
+  screening('a', new Date(2026, 10, 14, 19, 0).toISOString(), 'Chinatown', { film_year: 1974, format: '35mm', series: 'Noir City DC' }),
   screening('b', new Date(2026, 10, 14, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema' }),
   screening('c', new Date(2026, 10, 14, 20, 0).toISOString(), 'Heat', { film_year: 1995, theater: 'alamo-dc' }),
   ...Array.from({ length: 10 }, (_, i) => screening(`m${i}`, new Date(2026, 10, 20, 18 + (i % 3), 0).toISOString(), `Film ${i}`, { film_year: 2000 + i })),
@@ -44,14 +44,15 @@ describe('MonthPage', () => {
     expect(screen.queryByTestId('cell-2026-10-31')).toBeNull()
   })
 
-  it('lists each day\'s films with their theaters, but no showtimes', () => {
+  it('lists each day\'s films with their theaters only: no showtimes, no series line', () => {
     renderAt('/month/2026-11')
     const cell = screen.getByTestId('cell-2026-11-14')
     expect(within(cell).getByText('Chinatown')).toBeInTheDocument()
-    expect(within(cell).getByText('AFI, Suns · 2 showtimes')).toBeInTheDocument()
+    expect(within(cell).getByText('AFI, Suns')).toBeInTheDocument()
     expect(within(cell).getByText('Heat')).toBeInTheDocument()
     expect(within(cell).getByText('Alamo')).toBeInTheDocument()
     expect(within(cell).queryByText(/^\d{1,2}(:\d{2})?[ap]m/)).toBeNull()
+    expect(within(cell).queryByText('Noir City DC')).toBeNull()
     // each film is a real link to its first screening's page (for crawlers and new tabs)
     expect(within(cell).getByText('Chinatown').closest('a')).toHaveAttribute('href', '/screening/a')
   })
@@ -115,7 +116,7 @@ describe('MonthPage', () => {
   it('a film opens a popout with its showtimes for the day, and a showtime the detail modal on top', () => {
     renderAt('/month/2026-11')
     const cell = screen.getByTestId('cell-2026-11-25')
-    expect(within(cell).getByText('Alamo · 5 showtimes')).toBeInTheDocument()
+    expect(within(cell).getByText('Alamo')).toBeInTheDocument()
     fireEvent.click(within(cell).getByText('Vertigo'))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: /Vertigo/ })).toBeInTheDocument()

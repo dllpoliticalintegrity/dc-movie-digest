@@ -28,7 +28,7 @@ export interface MonthGridProps {
 /**
  * The Alamo-style monthly calendar: a Monday-first grid, one cell per day,
  * each naming that day's films. A cell shows the day's top five films (film
- * prints, then older films, then series screenings) in time order with the
+ * prints, then older films, then series screenings) in time order, the
  * theater under each; a film opens a popout with its showtimes for the day,
  * and the expand button opens the whole day.
  */
@@ -109,9 +109,7 @@ function CellFilm({ film, onSelect, onExpand }: {
 }) {
   const first = film.showtimes[0]
   const gauge = film.showtimes.some(s => s.format && FILM_GAUGES.has(s.format))
-  const codes = Array.from(new Set(film.showtimes.map(s => theaterCode(s.theater))))
-  const n = film.showtimes.length
-  const where = `${codes.join(', ')}${n > 1 ? ` · ${n} showtimes` : ''}`
+  const where = Array.from(new Set(film.showtimes.map(s => theaterCode(s.theater)))).join(', ')
   return (
     <li className="calendar_showlink">
       <ScreeningLink
@@ -121,8 +119,7 @@ function CellFilm({ film, onSelect, onExpand }: {
         title={`${film.film_year ? `${film.title} (${film.film_year})` : film.title} · ${film.showtimes.map(s => formatTime(s.start_at)).join(', ')}`}
       >
         <span className={`font-serif text-[12px] line-clamp-2 ${gauge ? 'text-marquee' : 'text-cream'}`}>{film.title}</span>
-        {first.series && <span className="block font-mono text-[9px] text-muted truncate">{first.series}</span>}
-        <span className="block font-mono text-[9px] text-muted/70 truncate">{where}</span>
+        <span className="block font-mono text-[9px] text-muted truncate">{where}</span>
       </ScreeningLink>
     </li>
   )
