@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Maximize2 } from 'lucide-react'
 import type { ScreeningRow } from '@/lib/supabase-types'
-import { formatTime, isoDateString, monthGrid, todayStamp, isPast } from '@/lib/dates'
+import { formatTime, isoDateString, monthGrid, todayStamp } from '@/lib/dates'
 import { groupByDay, groupByFilm, topFilms, type FilmDay } from '@/lib/films'
-import { theaterName, theaterCode } from '@/lib/theaters'
+import { theaterCode } from '@/lib/theaters'
 import { FILM_GAUGES } from '@/lib/formats'
 import { ScreeningLink } from './ScreeningLink'
 
@@ -12,8 +12,6 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const FILMS_PER_CELL = 5
-/** showtimes listed under a film in a cell before the rest move behind "expand" */
-export const SHOWTIMES_PER_FILM = 3
 
 export interface MonthGridProps {
   year: number
@@ -23,15 +21,16 @@ export interface MonthGridProps {
   onSelect: (s: ScreeningRow) => void
   /** open the popout listing every film of this day */
   onExpand: (day: Date) => void
-  /** open one film's showtimes for its day (offered when it has more than SHOWTIMES_PER_FILM) */
+  /** open one film's showtimes for its day (a click on the film); without it a click opens the first showtime */
   onExpandFilm?: (film: FilmDay) => void
 }
 
 /**
  * The Alamo-style monthly calendar: a Monday-first grid, one cell per day,
- * each listing that day's films with their showtimes underneath. A cell shows
- * the day's top five films (film prints, then older films, then series
- * screenings) in time order; the expand button opens the whole day.
+ * each naming that day's films. A cell shows the day's top five films (film
+ * prints, then older films, then series screenings) in time order with the
+ * theater under each; a film opens a popout with its showtimes for the day,
+ * and the expand button opens the whole day.
  */
 export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand, onExpandFilm }: MonthGridProps) {
   const rows = useMemo(() => monthGrid(year, month), [year, month])
@@ -84,7 +83,7 @@ export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand
                   <div className="font-mono text-[10px] text-muted/50">—</div>
                 ) : (
                   <ul className="space-y-1.5">
-                    {shown.map(f => <CellFilm key={f.key} film={f} onSelect={onSelect} onExpand={onExpandFilm} strikePast={isToday} />)}
+                    {shown.map(f => <CellFilm key={f.key} film={f} onSelect={onSelect} onExpand={onExpandFilm} />)}
                     {hidden > 0 && (
                       <li>
                         <button onClick={() => onExpand(day)} className="font-mono text-[10px] text-marquee underline decoration-dotted">
@@ -103,47 +102,28 @@ export function MonthGrid({ year, month, screenings, loading, onSelect, onExpand
   )
 }
 
-function CellFilm({ film, onSelect, onExpand, strikePast }: {
+function CellFilm({ film, onSelect, onExpand }: {
   film: FilmDay
   onSelect: (s: ScreeningRow) => void
   onExpand?: (film: FilmDay) => void
-  strikePast: boolean
 }) {
   const first = film.showtimes[0]
-  const overflow = onExpand && film.showtimes.length > SHOWTIMES_PER_FILM
-  const listed = overflow ? film.showtimes.slice(0, SHOWTIMES_PER_FILM) : film.showtimes
   const gauge = film.showtimes.some(s => s.format && FILM_GAUGES.has(s.format))
+  const codes = Array.from(new Set(film.showtimes.map(s => theaterCode(s.theater))))
+  const n = film.showtimes.length
+  const where = `${codes.join(', ')}${n > 1 ? ` · ${n} showtimes` : ''}`
   return (
     <li className="calendar_showlink">
-      <ScreeningLink s={first} onOpen={onSelect} className="block text-left w-full leading-tight" title={film.film_year ? `${film.title} (${film.film_year})` : film.title}>
+      <ScreeningLink
+        s={first}
+        onOpen={onExpand ? () => onExpand(film) : onSelect}
+        className="block text-left w-full leading-tight hover:text-marquee"
+        title={`${film.film_year ? `${film.title} (${film.film_year})` : film.title} · ${film.showtimes.map(s => formatTime(s.start_at)).join(', ')}`}
+      >
         <span className={`font-serif text-[12px] line-clamp-2 ${gauge ? 'text-marquee' : 'text-cream'}`}>{film.title}</span>
         {first.series && <span className="block font-mono text-[9px] text-muted truncate">{first.series}</span>}
+        <span className="block font-mono text-[9px] text-muted/70 truncate">{where}</span>
       </ScreeningLink>
-      <ul className="flex flex-wrap gap-x-1.5 gap-y-0.5 mt-0.5">
-        {listed.map(s => (
-          <li key={s.id}>
-            <ScreeningLink
-              s={s}
-              onOpen={onSelect}
-              title={`${formatTime(s.start_at)} · ${theaterName(s.theater, false)}${s.format ? ` · ${s.format}` : ''}`}
-              className={`font-mono text-[10px] hover:text-marquee ${strikePast && isPast(s.start_at) ? 'text-muted/50 line-through' : 'text-muted'}`}
-            >
-              {formatTime(s.start_at)}<span className="text-muted/60">·{theaterCode(s.theater)}</span>
-            </ScreeningLink>
-          </li>
-        ))}
-        {overflow && (
-          <li>
-            <button
-              onClick={() => onExpand(film)}
-              aria-label={`All ${film.showtimes.length} showtimes of ${film.title}`}
-              className="font-mono text-[10px] text-marquee underline decoration-dotted hover:text-cream"
-            >
-              expand (+{film.showtimes.length - SHOWTIMES_PER_FILM})
-            </button>
-          </li>
-        )}
-      </ul>
     </li>
   )
 }

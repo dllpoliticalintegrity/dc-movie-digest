@@ -10,7 +10,7 @@ const rows: ScreeningRow[] = [
   screening('b', new Date(2026, 10, 14, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema' }),
   screening('c', new Date(2026, 10, 14, 20, 0).toISOString(), 'Heat', { film_year: 1995, theater: 'alamo-dc' }),
   ...Array.from({ length: 10 }, (_, i) => screening(`m${i}`, new Date(2026, 10, 20, 18 + (i % 3), 0).toISOString(), `Film ${i}`, { film_year: 2000 + i })),
-  // one film with five showtimes on Nov 25: three listed, the rest behind "expand"
+  // one film with five showtimes on Nov 25
   ...Array.from({ length: 5 }, (_, i) => screening(`v${i}`, new Date(2026, 10, 25, 12 + 2 * i, 0).toISOString(), 'Vertigo', { film_year: 1958, theater: 'alamo-dc' })),
   // the latest film of a crowded day, but a 70mm print: it must make the top five
   screening('late', new Date(2026, 10, 20, 23, 0).toISOString(), 'Late Print', { film_year: 1962, format: '70mm' }),
@@ -44,18 +44,16 @@ describe('MonthPage', () => {
     expect(screen.queryByTestId('cell-2026-10-31')).toBeNull()
   })
 
-  it('lists each day\'s films with their showtimes and theaters', () => {
+  it('lists each day\'s films with their theaters, but no showtimes', () => {
     renderAt('/month/2026-11')
     const cell = screen.getByTestId('cell-2026-11-14')
     expect(within(cell).getByText('Chinatown')).toBeInTheDocument()
+    expect(within(cell).getByText('AFI, Suns · 2 showtimes')).toBeInTheDocument()
     expect(within(cell).getByText('Heat')).toBeInTheDocument()
-    const times = within(cell).getAllByRole('link').map(b => b.textContent)
-    expect(times.some(t => t?.startsWith('7pm') && t.includes('AFI'))).toBe(true)
-    // the film and each showtime are real links to the screening's page (for crawlers and new tabs)
-    expect(within(cell).getByText('Chinatown').closest('a')).toHaveAttribute('href', expect.stringMatching(/^\/screening\//))
-    expect(within(cell).getByRole('link', { name: /^7pm/ })).toHaveAttribute('href', expect.stringMatching(/^\/screening\//))
-    expect(times.some(t => t?.startsWith('9:30pm') && t.includes('Suns'))).toBe(true)
-    expect(times.some(t => t?.startsWith('8pm') && t.includes('Alamo'))).toBe(true)
+    expect(within(cell).getByText('Alamo')).toBeInTheDocument()
+    expect(within(cell).queryByText(/^\d{1,2}(:\d{2})?[ap]m/)).toBeNull()
+    // each film is a real link to its first screening's page (for crawlers and new tabs)
+    expect(within(cell).getByText('Chinatown').closest('a')).toHaveAttribute('href', '/screening/a')
   })
 
   it('shows the top five films of a crowded day, film prints first, in time order', () => {
@@ -114,27 +112,20 @@ describe('MonthPage', () => {
     expect(screen.getAllByText('THIS MONTH').length).toBeGreaterThan(0)
   })
 
-  it('opens the detail modal from a showtime', () => {
-    renderAt('/month/2026-11')
-    const cell = screen.getByTestId('cell-2026-11-14')
-    fireEvent.click(within(cell).getByText('Heat'))
-    expect(screen.getByRole('dialog')).toHaveTextContent('Heat (1995)')
-  })
-
-  it('lists three showtimes of a busy film and opens the rest from "expand"', () => {
+  it('a film opens a popout with its showtimes for the day, and a showtime the detail modal on top', () => {
     renderAt('/month/2026-11')
     const cell = screen.getByTestId('cell-2026-11-25')
-    expect(within(cell).getAllByRole('link', { name: /^\d{1,2}(:\d{2})?[ap]m/ })).toHaveLength(3)
-    fireEvent.click(within(cell).getByRole('button', { name: 'All 5 showtimes of Vertigo' }))
+    expect(within(cell).getByText('Alamo · 5 showtimes')).toBeInTheDocument()
+    fireEvent.click(within(cell).getByText('Vertigo'))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: /Vertigo/ })).toBeInTheDocument()
     expect(within(dialog).getByText(/5 SHOWTIMES · 1 THEATER THIS DAY/)).toBeInTheDocument()
+    expect(within(dialog).getAllByRole('link', { name: /^\d{1,2}(:\d{2})?[ap]m/ })).toHaveLength(5)
+    fireEvent.click(within(dialog).getByRole('link', { name: /^12pm/ }))
+    expect(screen.getAllByRole('dialog')).toHaveLength(2)
+    expect(screen.getAllByRole('dialog')[1]).toHaveTextContent('Vertigo (1958)')
+    fireEvent.keyDown(document, { key: 'Escape' })
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
-  it('shows no expand button for a film with three or fewer showtimes', () => {
-    renderAt('/month/2026-11')
-    expect(within(screen.getByTestId('cell-2026-11-14')).queryByText(/^expand/)).toBeNull()
   })
 })
