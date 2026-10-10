@@ -33,7 +33,7 @@ export function NewsletterPrompt() {
       <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday</div>
       <h2 id="newsletter-prompt-title" className="font-serif text-2xl font-bold text-cream mt-1">The week's films, in your inbox</h2>
       <p className="font-serif text-sm text-cream/85 mt-2">
-        One email a week: the prints, the restorations and the one-night-only screenings around DC, with showtimes. Free, no spam.
+        One short email a week: the re-releases, repertory screenings and special showings around DC, day by day. Free, no spam.
       </p>
       <div className="mt-4"><SignupForm compact onSubmitted={subscribed} /></div>
       <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-xs">

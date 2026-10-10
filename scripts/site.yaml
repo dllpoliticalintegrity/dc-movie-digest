@@ -11,3 +11,5 @@ newsletter:
   username: "damovies"
   # Public archive address, if different from https://buttondown.com/<username>
   archive_url: ""
+  # Address printed at the end of each issue ("Did I miss something? …"); blank to omit
+  contact_email: "dcmoviedigest@gmail.com"

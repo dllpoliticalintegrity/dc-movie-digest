@@ -30,9 +30,8 @@ export function NewsletterPage() {
       <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday morning</div>
       <h1 className="font-serif text-3xl font-bold text-cream mt-1">The {SITE.name} newsletter</h1>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
-        One email a week with the films worth leaving the house for: the 35mm and 70mm prints, the restorations,
-        the museum and festival screenings, and the one-night-only shows at DC's repertory houses, each with its
-        showtimes for the week ahead. AMC and Regal appear only for their re-releases and special events.
+        One short email a week: the re-releases, repertory screenings and special showings around DC, day by day,
+        from this weekend through the week after. AMC and Regal appear only for their re-releases and events.
       </p>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
         It is written from the same listings as this site, sent through Buttondown, and free.

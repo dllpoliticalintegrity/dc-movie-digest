@@ -1,7 +1,7 @@
-"""Build the week's issue and put it in Buttondown as a draft.
+"""Build the issue and put it in Buttondown as a draft.
 
-    python -m scripts.newsletter.publish                      # the week starting today (ET)
-    python -m scripts.newsletter.publish --week 2026-10-15 --out out --no-send   # files only
+    python -m scripts.newsletter.publish                      # tomorrow (ET) through the Sunday after next
+    python -m scripts.newsletter.publish --start 2026-10-16 --out out --no-send   # files only
     python -m scripts.newsletter.publish --publish            # send it instead of drafting
 
 Buttondown's API (POST https://api.buttondown.com/v1/emails, available on
@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 import requests
 import yaml
-from scripts.newsletter.build import ET, Issue, build_issue, render_html, render_markdown
+from scripts.newsletter.build import DAYS, ET, Issue, build_issue, render_html, render_markdown
 from scripts.shared.supabase import execute, get_supabase_client
 from scripts.shared.theaters import ROOT
 
@@ -31,19 +31,19 @@ def site_settings() -> dict[str, Any]:
     return yaml.safe_load((ROOT / "site.yaml").read_text()) or {}
 
 
-def default_week_start(today: date | None = None) -> date:
-    """The issue covers the send day through the following six days (Thursday → Wednesday)."""
-    return today or datetime.now(ET).date()
+def default_start(today: date | None = None) -> date:
+    """Sent on Thursday, the issue covers Friday through the Sunday after next."""
+    return (today or datetime.now(ET).date()) + timedelta(days=1)
 
 
-def fetch_rows(week_start: date, days: int = 7) -> list[dict[str, Any]]:
+def fetch_rows(first_day: date, days: int = DAYS) -> list[dict[str, Any]]:
     sb = get_supabase_client()
-    start = ET.localize(datetime.combine(week_start, datetime.min.time()))
+    start = ET.localize(datetime.combine(first_day, datetime.min.time()))
     end = start + timedelta(days=days)
     out: list[dict[str, Any]] = []
     for offset in range(0, 50000, PAGE):
         q = (sb.table("screenings")
-             .select("id,title,film_year,director,runtime_min,format,series,description,poster_url,tmdb_poster,start_at,theater,url")
+             .select("id,title,film_year,runtime_min,format,series,cost_text,start_at,theater,url")
              .gte("start_at", start.isoformat()).lt("start_at", end.isoformat())
              .order("start_at").order("id").range(offset, offset + PAGE - 1))
         rows = execute(q).data or []
@@ -53,13 +53,13 @@ def fetch_rows(week_start: date, days: int = 7) -> list[dict[str, Any]]:
     return out
 
 
-def write_files(issue: Issue, out_dir: Path, site: str) -> tuple[Path, Path]:
+def write_files(issue: Issue, out_dir: Path, site: str, contact: str | None) -> tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"newsletter-{issue.week_start.isoformat()}"
+    stem = f"newsletter-{issue.start.isoformat()}"
     md = out_dir / f"{stem}.md"
     html = out_dir / f"{stem}.html"
-    md.write_text(f"# {issue.title}\n\n{render_markdown(issue, site)}")
-    html.write_text(render_html(issue, site))
+    md.write_text(f"{issue.title}\n{issue.subtitle}\n\n{render_markdown(issue, site, contact)}")
+    html.write_text(render_html(issue, site, contact))
     return md, html
 
 
@@ -70,13 +70,10 @@ def create_email(issue: Issue, markdown: str, api_key: str, publish: bool = Fals
         "body": "<!-- buttondown-editor-mode: plaintext -->\n" + markdown,   # plaintext = Markdown
         "status": "about_to_send" if publish else "draft",
         "email_type": "public",
-        "slug": f"week-of-{issue.week_start.isoformat()}",
+        "slug": f"week-of-{issue.start.isoformat()}",
         "description": issue.subtitle,
-        "metadata": {"week_start": issue.week_start.isoformat(), "films": str(len(issue.films))},
+        "metadata": {"start": issue.start.isoformat(), "films": str(len(issue.films))},
     }
-    poster = next((f.poster for f in issue.picks if f.poster), None)
-    if poster:
-        payload["image"] = poster
     resp = requests.post(
         f"{BUTTONDOWN_API}/emails",
         json=payload,
@@ -91,8 +88,8 @@ def create_email(issue: Issue, markdown: str, api_key: str, publish: bool = Fals
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser()
-    p.add_argument("--week", type=date.fromisoformat, help="first day the issue covers (default: today, ET)")
-    p.add_argument("--days", type=int, default=7)
+    p.add_argument("--start", "--week", dest="start", type=date.fromisoformat, help="first day the issue covers (default: tomorrow, ET)")
+    p.add_argument("--days", type=int, default=DAYS)
     p.add_argument("--out", type=Path, default=Path("out"), help="where to write the .md / .html copies")
     p.add_argument("--publish", action="store_true", help="send instead of leaving a draft")
     p.add_argument("--no-send", action="store_true", help="only write the files")
@@ -100,10 +97,11 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = site_settings()
     site = settings.get("url") or "https://damovies.org"
-    week_start = a.week or default_week_start()
-    rows = fetch_rows(week_start, a.days)
-    issue = build_issue(rows, week_start, a.days)
-    md_path, _ = write_files(issue, a.out, site)
+    contact = ((settings.get("newsletter") or {}).get("contact_email") or "").strip() or None
+    start = a.start or default_start()
+    rows = fetch_rows(start, a.days)
+    issue = build_issue(rows, start, a.days)
+    md_path, _ = write_files(issue, a.out, site, contact)
     log.info("newsletter: %s · %d films, %d showtimes → %s", issue.title, len(issue.films), issue.showtime_count, md_path)
     if not issue.films:
         print("::warning::newsletter: no screenings in the window; nothing sent to Buttondown", flush=True)
@@ -115,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::warning::newsletter: {why}; the issue was written to {md_path} and not sent to Buttondown", flush=True)
         return 0
 
-    email = create_email(issue, render_markdown(issue, site), api_key, publish=a.publish)
+    email = create_email(issue, render_markdown(issue, site, contact), api_key, publish=a.publish)
     state = "queued to send" if a.publish else "draft ready"
     log.info("newsletter: %s · email %s (%s)", state, email.get("id"), email.get("status"))
     print(f"::notice::newsletter: {state} — https://buttondown.com/emails/{email.get('id')}", flush=True)

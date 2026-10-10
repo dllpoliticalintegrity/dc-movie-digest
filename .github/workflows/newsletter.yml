@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       week:
-        description: "First day the issue covers (YYYY-MM-DD; default today)"
+        description: "First day the issue covers (YYYY-MM-DD; default tomorrow, a Friday on the scheduled run)"
         required: false
         default: ""
       mode:
@@ -30,7 +30,7 @@ jobs:
       - name: Build the issue and create the Buttondown draft
         run: |
           ARGS="--out out"
-          if [ -n "${{ github.event.inputs.week }}" ]; then ARGS="$ARGS --week ${{ github.event.inputs.week }}"; fi
+          if [ -n "${{ github.event.inputs.week }}" ]; then ARGS="$ARGS --start ${{ github.event.inputs.week }}"; fi
           case "${{ github.event.inputs.mode }}" in
             publish)    ARGS="$ARGS --publish" ;;
             files-only) ARGS="$ARGS --no-send" ;;

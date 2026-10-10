@@ -67,8 +67,7 @@ def setting_groups(settings: dict[str, Any], images: dict[str, str] | None = Non
     return {
         "identity": {
             "name": name,
-            "description": ("The week's films worth leaving the house for around Washington, DC: 35mm and 70mm prints, "
-                            "restorations, museum and festival screenings and one-night-only shows, with showtimes. Every Thursday."),
+            "description": "Re-releases, repertory screenings and special showings around DC, day by day. Every week.",
             "from_name": name,
             "timezone": "America/New_York",
             "tint_color": "#c1121f",

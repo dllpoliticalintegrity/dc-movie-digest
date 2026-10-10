@@ -1,101 +1,141 @@
 from datetime import date, datetime, timedelta
-import pytz
 from scripts.newsletter.build import (
-    ET, build_issue, group_films, render_html, render_markdown, showtimes_line,
+    ET, build_issue, day_heading, display_name, film_line, group_films, render_html, render_markdown, where,
 )
 
-WEEK = date(2026, 10, 15)   # a Thursday
+START = date(2026, 10, 16)   # a Friday; the issue runs through Sunday the 25th
 
 
 def at(day_offset: int, hour: int, minute: int = 0) -> str:
-    d = ET.localize(datetime.combine(WEEK + timedelta(days=day_offset), datetime.min.time())).replace(hour=hour, minute=minute)
+    d = ET.localize(datetime.combine(START + timedelta(days=day_offset), datetime.min.time())).replace(hour=hour, minute=minute)
     return d.isoformat()
 
 
 def row(id_, title, start, theater="afi-silver", **extra):
-    base = {"id": id_, "title": title, "film_year": None, "director": None, "runtime_min": None, "format": None,
-            "series": None, "description": None, "poster_url": None, "tmdb_poster": None, "start_at": start,
-            "theater": theater, "url": None}
+    base = {"id": id_, "title": title, "film_year": None, "runtime_min": None, "format": None, "series": None,
+            "cost_text": None, "start_at": start, "theater": theater, "url": None}
     base.update(extra)
     return base
 
 
 ROWS = [
-    # a 35mm print in a real series at AFI: the top pick
-    row("a1", "Gilda", at(1, 19), film_year=1946, format="35mm", series="Noir City DC 2026", director="Charles Vidor",
-        runtime_min=110, tmdb_poster="https://image.tmdb.org/t/p/w342/g.jpg", description="Rita Hayworth. Watch the Trailer Put the blame on Mame."),
-    row("a2", "Gilda", at(2, 14), film_year=1946, format="35mm", series="Noir City DC 2026"),
-    # three more Noir City films: only two Noir City picks may appear
-    row("n1", "Laura", at(1, 21), film_year=1944, series="Noir City DC 2026"),
-    row("n2", "Detour", at(2, 21), film_year=1945, series="Noir City DC 2026"),
-    row("n3", "Out of the Past", at(3, 21), film_year=1947, series="Noir City DC 2026"),
-    # AFI's catch-all label is not a series
-    row("r1", "Other Mommy", at(0, 19), film_year=2026, series="New Releases"),
-    # a run of 16 showtimes across the week at one theater
-    *[row(f"d{i}", "The Devils", at(i // 3 + 1, 18 + (i % 3) * 2), film_year=1971, format="35mm") for i in range(16)],
-    # the same film listed without a year at another theater folds into the dated one
+    # a run across the whole window at AFI: a Weekly Special
+    *[row(f"d{i}", "The Devils", at(i, 19), film_year=1971, format="35mm", url="https://silver.afi.com/movies/detail/1") for i in range(10)],
+    # the same film listed without a year elsewhere folds into the dated one
     row("d-suns", "The Devils", at(2, 22), theater="suns-cinema"),
-    # multiplex: a repertory booking (kept) and a plain new release (dropped)
-    row("m1", "Psycho II", at(0, 19), theater="regal-gallery-place", film_year=1983, series="Repertory"),
-    row("m2", "Resident Evil", at(0, 19), theater="regal-gallery-place", film_year=2026),
+    # a Fathom re-release at three chains (two days): a Weekly Special by theater count
+    row("p1", "Pan's Labyrinth", at(0, 19), theater="regal-gallery-place", film_year=2006, series="Fathom Events", url="https://regal/p"),
+    row("p2", "Pan's Labyrinth", at(0, 19), theater="amc-georgetown", film_year=2006, series="Fathom Events"),
+    row("p3", "Pan's Labyrinth", at(3, 19), theater="alamo-dc", film_year=2006, series="Fathom Events"),
+    # weekend one-offs
+    row("g1", "Gilda", at(0, 19), film_year=1946, series="Noir City DC 2026", url="https://silver.afi.com/movies/detail/2"),
+    row("g2", "Gilda", at(1, 14), film_year=1946, series="Noir City DC 2026", url="https://silver.afi.com/movies/detail/2"),
+    row("m1", "Mean Girls", at(1, 21), theater="alamo-dc", film_year=2004, series="Movie Party", url="https://drafthouse/mg"),
+    row("t1", "Tenet", at(2, 18), theater="alamo-crystal-city", film_year=2020, url="https://drafthouse/t"),
+    row("z1", "Zootopia 2", at(0, 20), theater="avalon", film_year=2026, cost_text="Free"),
+    # a 27-minute IMAX documentary running daily: left out
+    *[row(f"f{i}", "To Fly!", at(i, 11), theater="lockheed-martin-imax", film_year=1976, runtime_min=27) for i in range(10)],
+    # an AFI title on three days: not a run, so it is a daily entry, not a special
+    *[row(f"k{i}", "King Creole", at(i + 1, 17), film_year=1958, series="Noir City DC 2026") for i in (0, 2, 4)],
+    # next week
+    row("h1", "Halloween", at(5, 21), theater="bethesda-row", film_year=1978, url="https://landmark/h"),
+    row("x1", "The Thing", at(9, 19), theater="alamo-dc", film_year=1982, series="EPIC Sunday"),
+    row("x2", "The Thing", at(9, 21), theater="suns-cinema", film_year=1982),
+    # a plain new release at an indie: left out; a plain new release at a multiplex: left out
+    row("n1", "Other Mommy", at(0, 19), theater="avalon", film_year=2026),
+    row("n2", "Other Mommy", at(0, 19), theater="regal-gallery-place", film_year=2026),
     # outside the window
-    row("x1", "Heat", at(7, 19), film_year=1995, format="35mm"),
-    row("x2", "Chinatown", at(-1, 19), film_year=1974, format="35mm"),
+    row("o1", "Heat", at(10, 19), film_year=1995, format="35mm"),
+    row("o2", "Chinatown", at(-1, 19), film_year=1974, format="35mm"),
 ]
 
 
-def test_window_and_multiplex_rules():
-    issue = build_issue(ROWS, WEEK)
+def test_window_and_what_makes_the_cut():
+    issue = build_issue(ROWS, START)
     titles = {f.title for f in issue.films}
-    assert "Heat" not in titles and "Chinatown" not in titles       # outside Thu–Wed
-    assert "Psycho II" in titles and "Resident Evil" not in titles  # multiplex: specials only
-    assert issue.week_end == WEEK + timedelta(days=6)
-    assert issue.title == "This week at the movies: October 15–21"
+    assert "Heat" not in titles and "Chinatown" not in titles
+    assert "Other Mommy" in titles                       # at the Avalon it is a film of the window…
+    listed = {f.title for fs in list(issue.weekend.values()) + list(issue.next_week.values()) for f in fs} | {f.title for f in issue.specials}
+    assert "Other Mommy" not in listed                   # …but a plain new release is not listed
+    assert issue.end == date(2026, 10, 25)
+    assert issue.title == "Movies in DC: October 16–25"
 
 
-def test_year_less_listing_folds_into_the_dated_film():
+def test_specials_are_runs_or_wide_releases():
+    issue = build_issue(ROWS, START)
+    assert [f.title for f in issue.specials] == ["The Devils", "Pan's Labyrinth"]
+    assert "To Fly!" not in {f.title for f in issue.films if f.runtime_min and f.runtime_min < 60 and f in issue.specials}
+    assert all(f.title != "To Fly!" for fs in list(issue.weekend.values()) + list(issue.next_week.values()) for f in fs)
+    devils = issue.specials[0]
+    assert devils.year == 1971 and len(devils.showtimes) == 11      # the year-less Suns listing folded in
+
+
+def test_weekend_and_next_week_split_at_monday():
+    issue = build_issue(ROWS, START)
+    assert [d.day for d in issue.weekend] == [16, 17, 18]
+    assert [d.day for d in issue.next_week] == [19, 21, 25]
+    assert [f.title for f in issue.weekend[date(2026, 10, 16)]] == ["Gilda", "Zootopia 2"]
+    assert [f.title for f in issue.weekend[date(2026, 10, 17)]] == ["Gilda", "King Creole", "Mean Girls"]
+    assert [f.title for f in issue.weekend[date(2026, 10, 18)]] == ["Tenet"]
+    assert [f.title for f in issue.next_week[date(2026, 10, 25)]] == ["The Thing"]
+
+
+def test_theater_names_as_the_digest_writes_them():
+    assert display_name("regal-gallery-place") == "Regal" and display_name("amc-georgetown") == "AMC"
+    assert display_name("alamo-crystal-city") == "Alamo" and display_name("afi-silver") == "AFI Silver"
+    assert display_name("lockheed-martin-imax") == "Air and Space Museum IMAX"
     films = {f.title: f for f in group_films(ROWS)}
-    devils = films["The Devils"]
-    assert devils.year == 1971 and len(devils.showtimes) == 17
-    assert devils.theaters == ["afi-silver", "suns-cinema"]
+    assert where(films["Pan's Labyrinth"]) == "Lots of Theaters"
+    assert where(films["Pan's Labyrinth"], START) == "Regal and AMC"      # the same chain counts once
+    assert where(films["The Thing"]) == "Alamo and Suns Cinema"
+    assert where(films["The Devils"], START) == "AFI Silver"
 
 
-def test_picks_rank_prints_first_and_cap_each_series():
-    issue = build_issue(ROWS, WEEK)
-    picks = [f.title for f in issue.picks]
-    assert picks[:2] == ["Gilda", "The Devils"]                     # 35mm, old, (series), repertory house
-    assert sum(1 for f in issue.picks if f.programme == "Noir City DC 2026") == 2
-    assert "Other Mommy" in picks                                   # still a film of the week, just last
-
-
-def test_generic_labels_are_not_series():
-    issue = build_issue(ROWS, WEEK)
-    assert set(issue.by_series) == {"Noir City DC 2026"}
-    assert [f.title for f in issue.on_film] == ["The Devils", "Gilda"]   # chronological: Fri 6pm, Fri 7pm
-
-
-def test_showtimes_line_summarises_long_runs():
+def test_film_lines():
     films = {f.title: f for f in group_films(ROWS)}
-    assert showtimes_line(films["Gilda"]) == "Fri 7pm, Sat 2pm at AFI Silver"
-    assert showtimes_line(films["The Devils"]) == "Fri–Wed, 16 showtimes at AFI Silver · Sat 10pm at Suns Cinema"
-    assert showtimes_line(films["Gilda"], WEEK + timedelta(days=1)) == "7pm at AFI Silver"
+    assert film_line(films["Gilda"], START) == "- [Gilda](https://silver.afi.com/movies/detail/2) @ AFI Silver"
+    assert film_line(films["The Devils"]) == "- [The Devils (35mm)](https://silver.afi.com/movies/detail/1) @ AFI Silver and Suns Cinema"
+    assert film_line(films["Zootopia 2"], START) == "- [Zootopia 2 (free!)](https://damovies.org/week/2026-10-16) @ Avalon"
+    assert film_line(films["Pan's Labyrinth"]) == "- [Pan's Labyrinth](https://damovies.org/week/2026-10-16) @ Lots of Theaters"
+    assert day_heading(START) == "Friday, 10/16"
 
 
-def test_markdown_has_the_sections_posters_and_links():
-    issue = build_issue(ROWS, WEEK)
-    md = render_markdown(issue, "https://damovies.org")
-    assert md.startswith("*7 films on 3 screens around DC, 24 showtimes.*")
-    assert "## Picks of the week" in md and "## On film" in md and "## Series and special events" in md and "## Day by day" in md
-    assert "[![Gilda (1946)](https://image.tmdb.org/t/p/w342/g.jpg)](https://damovies.org/screening/a1)" in md
-    assert "dir. Charles Vidor · 110 min · 35mm · Noir City DC 2026" in md
-    assert "Watch the Trailer" not in md and "Put the blame on Mame." in md
-    assert "https://damovies.org/week/2026-10-15" in md
-    assert "**Friday, October 16**" in md
+def test_markdown_is_short_and_in_the_digest_format():
+    issue = build_issue(ROWS, START)
+    md = render_markdown(issue, "https://damovies.org", "dcmoviedigest@gmail.com")
+    assert md.startswith("# Weekly Specials\n\n- [The Devils (35mm)]")
+    assert "# This Weekend:\n\n## Friday, 10/16\n\n- [Gilda]" in md
+    assert "# Next Week:\n\n## Monday, 10/19\n\n- [King Creole](https://damovies.org/week/2026-10-19) @ AFI Silver" in md
+    assert "## Wednesday, 10/21\n\n- [King Creole](https://damovies.org/week/2026-10-21) @ AFI Silver\n- [Halloween](https://landmark/h) @ Bethesda Row" in md
+    assert "## Sunday, 10/25\n\n- [The Thing](https://damovies.org/week/2026-10-25) @ Alamo and Suns Cinema" in md
+    assert md.rstrip().endswith("Send me a note at dcmoviedigest@gmail.com!")
+    assert "showtime" not in md.lower().replace("every showtime, with filters", "")   # no times in the body
+    assert len(md) < 1500
+    assert issue.subtitle == "The Devils, Pan's Labyrinth, Gilda, and much more..."
     html = render_html(issue)
-    assert "<h2>Picks of the week</h2>" in html and '<img alt="Gilda (1946)"' in html
+    assert "<h1>Weekly Specials</h1>" in html and "<h2>Friday, 10/16</h2>" in html
 
 
-def test_empty_week():
-    issue = build_issue([], WEEK)
-    assert issue.films == [] and issue.picks == []
-    assert "## Day by day" in render_markdown(issue)
+def test_empty_window():
+    issue = build_issue([], START)
+    assert issue.films == [] and issue.specials == [] and issue.weekend == {}
+    assert issue.subtitle == "The week's screenings around DC."
+    assert "Every showtime" in render_markdown(issue)
+
+
+def test_specials_are_capped_and_the_rest_go_daily():
+    rows = list(ROWS)
+    for n in range(8):   # eight more week-long AFI runs
+        rows += [row(f"r{n}-{i}", f"Run {n}", at(i, 20 + (n % 2)), film_year=1960 + n, url=f"https://afi/{n}") for i in range(10)]
+    issue = build_issue(rows, START)
+    assert len(issue.specials) == 6
+    assert issue.specials[0].title == "The Devils"                           # the print leads
+    listed_daily = {f.title for fs in list(issue.weekend.values()) + list(issue.next_week.values()) for f in fs}
+    overflow = {f"Run {n}" for n in range(8)} - {f.title for f in issue.specials}
+    assert overflow and overflow <= listed_daily
+
+
+def test_titles_are_unescaped():
+    [f] = group_films([row("j", "DR. JEKYLL &amp; SISTER HYDE", at(0, 21), theater="suns-cinema", film_year=1971)])
+    assert film_line(f, START).startswith("- [DR. JEKYLL & SISTER HYDE]")
+

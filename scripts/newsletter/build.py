@@ -1,12 +1,19 @@
-"""Turn a week of screenings into the newsletter issue (pure functions, no I/O).
+"""Turn the coming days' screenings into the newsletter issue (pure functions, no I/O).
 
-The issue mirrors what the site treats as worth a trip: film prints first, then
-older films, then series and special events. Multiplexes (AMC, Regal) appear
-only through their special screenings, as on the site's default view.
+The format follows the original DC Movie Digest on Substack: short. One line
+per film, "Title @ Theater", linked to the theater's own page, in three
+sections:
 
-    issue = build_issue(rows, week_start=date(2026, 10, 15))
-    markdown = render_markdown(issue)      # what goes to Buttondown (Markdown is its native format)
-    html = render_html(issue)              # a preview for the run's artifacts
+    # Weekly Specials          films running several days or at several theaters
+    # This Weekend:            Friday / Saturday / Sunday, one list per day
+    # Next Week:               Monday … Sunday, one list per day
+
+No showtimes, posters or blurbs: those are on the site. Only repertory
+screenings make the daily lists (older films, film prints, series and special
+events, free shows); multiplexes appear only through their special screenings.
+
+    issue = build_issue(rows, start=date(2026, 10, 16))   # a Friday, 10 days
+    markdown = render_markdown(issue)                      # what goes to Buttondown
 """
 from __future__ import annotations
 import html as html_mod
@@ -20,11 +27,15 @@ from scripts.shared.theaters import load_theaters
 
 ET = pytz.timezone("America/New_York")
 FILM_GAUGES = {"35mm", "70mm", "16mm", "imax70"}
-FORMAT_LABELS = {"35mm": "35mm", "70mm": "70mm", "16mm": "16mm", "imax70": "IMAX 70mm", "imax": "IMAX"}
-PICKS = 8
-PICKS_PER_SERIES = 2
-DAYS = 7
-# Labels theaters or our scrapers use as catch-alls, not programmes worth a section.
+GAUGE_LABELS = {"35mm": "35mm", "70mm": "70mm", "16mm": "16mm", "imax70": "IMAX 70mm"}
+DAYS = 10                 # Friday through the Sunday after next
+PER_DAY = 6               # longest daily list
+SPECIAL_DAYS = 4          # a run this long is a Weekly Special rather than a daily entry
+SPECIAL_THEATERS = 3      # …as is a film playing at this many theaters
+MAX_SPECIALS = 6          # the rest of the candidates go back into the daily lists
+MIN_RUNTIME = 60          # shorter films (the museum IMAX documentaries) are left out
+LOTS = 3                  # "Lots of Theaters" from this many distinct names
+# Labels theaters or our scrapers use as catch-alls, not programmes.
 GENERIC_SERIES = {"new releases", "special engagements", "repertory", "re-release", "fathom events"}
 _NORM_RE = re.compile(r"[^a-z0-9]+")
 
@@ -33,8 +44,6 @@ _NORM_RE = re.compile(r"[^a-z0-9]+")
 class Film:
     title: str
     year: int | None
-    director: str | None
-    runtime_min: int | None
     showtimes: list[dict[str, Any]] = field(default_factory=list)
 
     @property
@@ -42,22 +51,15 @@ class Film:
         return f"{_NORM_RE.sub('', self.title.lower())}|{self.year or ''}"
 
     @property
-    def poster(self) -> str | None:
-        for s in self.showtimes:
-            if s.get("tmdb_poster"):
-                return s["tmdb_poster"]
-        for s in self.showtimes:
-            if s.get("poster_url"):
-                return s["poster_url"]
-        return None
+    def days(self) -> list[date]:
+        return sorted({local_dt(s["start_at"]).date() for s in self.showtimes})
 
     @property
-    def formats(self) -> list[str]:
+    def theaters(self) -> list[str]:
         seen: list[str] = []
         for s in self.showtimes:
-            f = s.get("format")
-            if f in FORMAT_LABELS and f not in seen:
-                seen.append(f)
+            if s["theater"] not in seen:
+                seen.append(s["theater"])
         return seen
 
     @property
@@ -70,22 +72,26 @@ class Film:
         return self.series if self.series and self.series.lower() not in GENERIC_SERIES else None
 
     @property
-    def description(self) -> str | None:
-        return next((s["description"] for s in self.showtimes if s.get("description")), None)
+    def gauge(self) -> str | None:
+        return next((GAUGE_LABELS[s["format"]] for s in self.showtimes if s.get("format") in FILM_GAUGES), None)
 
     @property
-    def theaters(self) -> list[str]:
-        seen: list[str] = []
-        for s in self.showtimes:
-            if s["theater"] not in seen:
-                seen.append(s["theater"])
-        return seen
+    def free(self) -> bool:
+        return any((s.get("cost_text") or "").strip().lower() == "free" for s in self.showtimes)
+
+    @property
+    def url(self) -> str | None:
+        return next((s["url"] for s in self.showtimes if s.get("url")), None)
+
+    @property
+    def runtime_min(self) -> int | None:
+        return next((s["runtime_min"] for s in self.showtimes if s.get("runtime_min")), None)
 
     def score(self, year_now: int) -> int:
-        """The site's ranking (print +4, older film +2, series +1) plus +1 off the multiplex circuit."""
+        """Film print +4, older film +2, series +1, repertory house +1, free +1."""
         theaters = load_theaters()
         score = 0
-        if any(s.get("format") in FILM_GAUGES for s in self.showtimes):
+        if self.gauge:
             score += 4
         if self.year is not None and self.year <= year_now - 2:
             score += 2
@@ -93,29 +99,37 @@ class Film:
             score += 1
         if any(not (theaters.get(t) or {}).get("multiplex") for t in self.theaters):
             score += 1
+        if self.free:
+            score += 1
         return score
 
 
 @dataclass
 class Issue:
-    week_start: date
-    week_end: date
+    start: date
+    end: date
     films: list[Film]
-    picks: list[Film]
-    on_film: list[Film]
-    by_series: dict[str, list[Film]]
-    by_day: dict[date, list[Film]]
-    theater_count: int
+    specials: list[Film]
+    weekend: dict[date, list[Film]]
+    next_week: dict[date, list[Film]]
     showtime_count: int
 
     @property
     def title(self) -> str:
-        return f"This week at the movies: {_range(self.week_start, self.week_end)}"
+        return f"Movies in DC: {_range(self.start, self.end)}"
 
     @property
     def subtitle(self) -> str:
-        n = len(self.films)
-        return f"{n} film{'s' if n != 1 else ''} on {self.theater_count} screens around DC, {self.showtime_count} showtimes"
+        names = [f.title for f in self.specials]
+        for films in list(self.weekend.values()) + list(self.next_week.values()):
+            names.extend(f.title for f in films)
+        top: list[str] = []
+        for n in names:
+            if n not in top:
+                top.append(n)
+            if len(top) == 3:
+                break
+        return f"{', '.join(top)}, and much more..." if top else "The week's screenings around DC."
 
 
 def local_dt(iso: str) -> datetime:
@@ -132,11 +146,8 @@ def group_films(rows: Iterable[dict[str, Any]]) -> list[Film]:
     """Group rows by film, folding year-less listings into the dated one (as the site does)."""
     films: dict[str, Film] = {}
     for r in rows:
-        f = Film(title=r["title"], year=r.get("film_year"), director=r.get("director"), runtime_min=r.get("runtime_min"))
-        film = films.setdefault(f.key, f)
-        film.director = film.director or r.get("director")
-        film.runtime_min = film.runtime_min or r.get("runtime_min")
-        film.showtimes.append(r)
+        f = Film(title=r["title"], year=r.get("film_year"))
+        films.setdefault(f.key, f).showtimes.append(r)
     by_title: dict[str, list[Film]] = defaultdict(list)
     for f in films.values():
         by_title[f.key.split("|")[0]].append(f)
@@ -156,14 +167,14 @@ def group_films(rows: Iterable[dict[str, Any]]) -> list[Film]:
     return out
 
 
-def build_issue(rows: Iterable[dict[str, Any]], week_start: date, days: int = DAYS) -> Issue:
+def build_issue(rows: Iterable[dict[str, Any]], start: date, days: int = DAYS) -> Issue:
     theaters = load_theaters()
-    week_end = week_start + timedelta(days=days - 1)
-    year_now = week_start.year
+    end = start + timedelta(days=days - 1)
+    year_now = start.year
     kept = []
     for r in rows:
         day = local_dt(r["start_at"]).date()
-        if not (week_start <= day <= week_end):
+        if not (start <= day <= end):
             continue
         t = theaters.get(r["theater"])
         if t is None or not t.get("enabled", True):
@@ -173,37 +184,27 @@ def build_issue(rows: Iterable[dict[str, Any]], week_start: date, days: int = DA
         kept.append(r)
     films = group_films(kept)
 
-    ranked = sorted(enumerate(films), key=lambda p: (-p[1].score(year_now), p[0]))
-    picks: list[Film] = []
-    per_series: dict[str, int] = defaultdict(int)
-    for _, f in ranked:
-        if len(picks) == PICKS:
-            break
-        if f.programme and per_series[f.programme] >= PICKS_PER_SERIES:
-            continue
-        picks.append(f)
-        if f.programme:
-            per_series[f.programme] += 1
-    on_film = [f for f in films if any(s.get("format") in FILM_GAUGES for s in f.showtimes)]
-
-    by_series: dict[str, list[Film]] = defaultdict(list)
-    for f in films:
-        if f.programme:
-            by_series[f.programme].append(f)
-    by_series = dict(sorted(by_series.items(), key=lambda kv: (-len(kv[1]), kv[0])))
+    # repertory only: an older film, a print, a programme, or a free show; no shorts
+    listed = [f for f in films if f.score(year_now) >= 2 and not (f.runtime_min and f.runtime_min < MIN_RUNTIME)]
+    candidates = [f for f in listed if len(f.days) >= SPECIAL_DAYS or len(f.theaters) >= SPECIAL_THEATERS]
+    candidates.sort(key=lambda f: (-f.score(year_now), -len(f.days), f.title))
+    specials = candidates[:MAX_SPECIALS]
+    daily = [f for f in listed if f not in specials]
 
     by_day: dict[date, list[Film]] = defaultdict(list)
-    for f in films:
-        for d in sorted({local_dt(s["start_at"]).date() for s in f.showtimes}):
+    for f in daily:
+        for d in f.days:
             by_day[d].append(f)
-    by_day = {d: by_day[d] for d in sorted(by_day)}
+    for d, fs in by_day.items():
+        fs.sort(key=lambda f: (-f.score(year_now), next(s["start_at"] for s in f.showtimes if local_dt(s["start_at"]).date() == d)))
+        del fs[PER_DAY:]
 
-    return Issue(
-        week_start=week_start, week_end=week_end, films=films, picks=picks, on_film=on_film,
-        by_series=by_series, by_day=by_day,
-        theater_count=len({s["theater"] for f in films for s in f.showtimes}),
-        showtime_count=sum(len(f.showtimes) for f in films),
-    )
+    first_monday = next((start + timedelta(days=i) for i in range(7) if (start + timedelta(days=i)).weekday() == 0), None)
+    weekend = {d: by_day[d] for d in sorted(by_day) if first_monday is None or d < first_monday}
+    next_week = {d: by_day[d] for d in sorted(by_day) if first_monday is not None and d >= first_monday}
+
+    return Issue(start=start, end=end, films=films, specials=specials, weekend=weekend, next_week=next_week,
+                 showtime_count=sum(len(f.showtimes) for f in films))
 
 
 # ---- rendering -------------------------------------------------------------
@@ -214,124 +215,79 @@ def _range(a: date, b: date) -> str:
     return f"{a.strftime('%B')} {a.day} – {b.strftime('%B')} {b.day}"
 
 
-def fmt_time(iso: str) -> str:
-    d = local_dt(iso)
-    h = d.hour % 12 or 12
-    ampm = "am" if d.hour < 12 else "pm"
-    return f"{h}{ampm}" if d.minute == 0 else f"{h}:{d.minute:02d}{ampm}"
+def day_heading(d: date) -> str:
+    return f"{d.strftime('%A')}, {d.month}/{d.day}"
 
 
-def theater_name(slug: str, short: bool = True) -> str:
+def display_name(slug: str) -> str:
+    """The theater as the Digest names it: chains by chain, "Alamo", short names otherwise."""
     t = load_theaters().get(slug) or {}
-    return t.get("short_name" if short else "name") or slug
+    short = t.get("short_name") or slug
+    if t.get("multiplex"):
+        return short.split()[0]            # "AMC", "Regal"
+    if short.startswith("Alamo"):
+        return "Alamo"
+    if slug == "lockheed-martin-imax":
+        return "Air and Space Museum IMAX"
+    return short
 
 
-def film_title(f: Film) -> str:
-    return f"{f.title} ({f.year})" if f.year else f.title
+def where(f: Film, day: date | None = None) -> str:
+    slugs = [s["theater"] for s in f.showtimes if day is None or local_dt(s["start_at"]).date() == day]
+    names: list[str] = []
+    for s in slugs:
+        n = display_name(s)
+        if n not in names:
+            names.append(n)
+    if len(names) >= LOTS:
+        return "Lots of Theaters"
+    return " and ".join(names)
 
 
-def site_url(path: str, site: str) -> str:
-    return site.rstrip("/") + path
+def film_line(f: Film, day: date | None = None, site: str = "https://damovies.org") -> str:
+    title = html_mod.unescape(f.title)
+    if f.gauge:
+        title += f" ({f.gauge})"
+    if f.free:
+        title += " (free!)"
+    link = f.url if f.url and where(f, day) != "Lots of Theaters" else f"{site}/week/{(day or f.days[0]).isoformat()}"
+    return f"- [{title}]({link}) @ {where(f, day)}"
 
 
-MAX_TIMES = 4
-
-
-def _theater_times(dts: list[datetime], one_day: bool) -> str:
-    """Up to four times listed; a longer run is summarised ("daily 11:15am", "Fri–Wed, 16 showtimes")."""
-    if one_day:
-        times = [fmt_time(d.isoformat()) for d in dts]
-        return ", ".join(times) if len(times) <= MAX_TIMES else f"{', '.join(times[:MAX_TIMES])} +{len(times) - MAX_TIMES} more"
-    days = sorted({d.date() for d in dts})
-    clock = {fmt_time(d.isoformat()) for d in dts}
-    if len(dts) <= MAX_TIMES:
-        return ", ".join(f"{d.strftime('%a')} {fmt_time(d.isoformat())}" for d in dts)
-    span = days[0].strftime("%a") if len(days) == 1 else f"{days[0].strftime('%a')}–{days[-1].strftime('%a')}"
-    if len(clock) == 1 and len(days) == len(dts):
-        return f"{'daily' if len(days) >= 6 else span} {clock.pop()}"
-    return f"{span}, {len(dts)} showtimes"
-
-
-def showtimes_line(f: Film, day: date | None = None) -> str:
-    """'Thu 7pm, Sat 2pm at AFI Silver · Fri–Wed, 12 showtimes at Suns Cinema' (one day: times only)."""
-    by_theater: dict[str, list[datetime]] = defaultdict(list)
-    for s in f.showtimes:
-        d = local_dt(s["start_at"])
-        if day is not None and d.date() != day:
-            continue
-        by_theater[s["theater"]].append(d)
-    parts = [f"{_theater_times(dts, day is not None)} at {theater_name(t)}" for t, dts in by_theater.items()]
-    if len(parts) > 3:
-        parts = parts[:3] + [f"and {len(by_theater) - 3} more theaters"]
-    return " · ".join(parts)
-
-
-def render_markdown(issue: Issue, site: str = "https://damovies.org") -> str:
-    week = issue.week_start.isoformat()
+def render_markdown(issue: Issue, site: str = "https://damovies.org", contact: str | None = None) -> str:
     out: list[str] = []
-    out.append(f"*{issue.subtitle}.* Every showtime, with filters by theater and format, is on "
-               f"[the calendar]({site_url('/week/' + week, site)}); the "
-               f"[poster wall]({site_url('/posters/' + week, site)}) shows the week at a glance.")
+    if issue.specials:
+        out.append("# Weekly Specials")
+        out.append("")
+        out.extend(film_line(f, None, site) for f in issue.specials)
+        out.append("")
+        out.append("---")
+        out.append("")
+    for heading, days in (("This Weekend:", issue.weekend), ("Next Week:", issue.next_week)):
+        if not days:
+            continue
+        out.append(f"# {heading}")
+        out.append("")
+        for d, films in days.items():
+            if not films:
+                continue
+            out.append(f"## {day_heading(d)}")
+            out.append("")
+            out.extend(film_line(f, d, site) for f in films)
+            out.append("")
+        out.append("---")
+        out.append("")
+    out.append(f"Every showtime, with filters by theater and format: [{site.replace('https://', '')}]({site}).")
     out.append("")
-
-    if issue.picks:
-        out.append("## Picks of the week")
+    if contact:
+        out.append(f"Did I miss something? Have a movie you want listed? Send me a note at {contact}!")
         out.append("")
-        for f in issue.picks:
-            link = site_url(f"/screening/{f.showtimes[0]['id']}", site)
-            if f.poster:
-                out.append(f"[![{film_title(f)}]({f.poster})]({link})")
-                out.append("")
-            facts = [x for x in (f"dir. {f.director}" if f.director else None,
-                                 f"{f.runtime_min} min" if f.runtime_min else None,
-                                 ", ".join(FORMAT_LABELS[x] for x in f.formats if x in FILM_GAUGES or x == "imax") or None,
-                                 f.series if f.programme or (f.series or "").lower() == "re-release" else None) if x]
-            out.append(f"**[{film_title(f)}]({link})**" + (f" — {' · '.join(facts)}" if facts else ""))
-            out.append("")
-            out.append(showtimes_line(f))
-            out.append("")
-            if f.description:
-                out.append(_clip(f.description, 280))
-                out.append("")
-
-    if issue.on_film:
-        out.append("## On film")
-        out.append("")
-        for f in issue.on_film:
-            gauges = ", ".join(FORMAT_LABELS[x] for x in f.formats if x in FILM_GAUGES)
-            out.append(f"- **{film_title(f)}** ({gauges}) — {showtimes_line(f)}")
-        out.append("")
-
-    if issue.by_series:
-        out.append("## Series and special events")
-        out.append("")
-        for name, films in issue.by_series.items():
-            out.append(f"**{name}**")
-            out.append("")
-            for f in films:
-                out.append(f"- {film_title(f)} — {showtimes_line(f)}")
-            out.append("")
-
-    out.append("## Day by day")
-    out.append("")
-    for d, films in issue.by_day.items():
-        out.append(f"**{d.strftime('%A, %B')} {d.day}**")
-        out.append("")
-        for f in films:
-            out.append(f"- {film_title(f)} — {showtimes_line(f, d)}")
-        out.append("")
-
-    out.append("---")
-    out.append("")
-    out.append(f"Showtimes come straight from each theater's own listings and can change; confirm with the box office. "
-               f"Browse everything, including every AMC and Regal showtime, at [{site.replace('https://', '')}]({site}). "
-               f"Posters and film details may come from TMDB; this newsletter uses the TMDB API but is not endorsed or certified by TMDB.")
     return "\n".join(out).rstrip() + "\n"
 
 
-def render_html(issue: Issue, site: str = "https://damovies.org") -> str:
+def render_html(issue: Issue, site: str = "https://damovies.org", contact: str | None = None) -> str:
     """A plain preview of the issue for the workflow's artifacts and the `--out` file."""
-    md = render_markdown(issue, site)
+    md = render_markdown(issue, site, contact)
     body = []
     for block in md.split("\n\n"):
         block = block.strip()
@@ -339,6 +295,8 @@ def render_html(issue: Issue, site: str = "https://damovies.org") -> str:
             continue
         if block.startswith("## "):
             body.append(f"<h2>{_inline(block[3:])}</h2>")
+        elif block.startswith("# "):
+            body.append(f"<h1>{_inline(block[2:])}</h1>")
         elif block == "---":
             body.append("<hr>")
         elif all(line.startswith("- ") for line in block.splitlines()):
@@ -346,23 +304,12 @@ def render_html(issue: Issue, site: str = "https://damovies.org") -> str:
         else:
             body.append(f"<p>{_inline(block)}</p>")
     return ("<!doctype html><meta charset=utf-8><title>" + html_mod.escape(issue.title) + "</title>"
-            "<style>body{max-width:40em;margin:2em auto;font:16px/1.5 Georgia,serif;color:#222}img{max-width:220px;display:block}</style>"
-            f"<h1>{html_mod.escape(issue.title)}</h1>" + "\n".join(body))
+            "<style>body{max-width:40em;margin:2em auto;font:16px/1.5 Georgia,serif;color:#222}h1{font-size:1.4em}h2{font-size:1.1em}</style>"
+            f"<p><strong>{html_mod.escape(issue.title)}</strong><br>{html_mod.escape(issue.subtitle)}</p>" + "\n".join(body))
 
 
 def _inline(md: str) -> str:
     s = html_mod.escape(md, quote=False)
-    s = re.sub(r"\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)", r'<a href="\3"><img alt="\1" src="\2"></a>', s)
-    s = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img alt="\1" src="\2">', s)
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", s)
     return s.replace("\n", "<br>")
-
-
-def _clip(text: str, n: int) -> str:
-    text = " ".join(text.replace("Watch the Trailer", " ").split())
-    if len(text) <= n:
-        return text
-    cut = text[:n].rsplit(" ", 1)[0]
-    return cut.rstrip(".,;:") + "…"

@@ -37,7 +37,7 @@ Known gaps, all documented in `theaters.yaml` notes: the Hirshhorn's site blocks
 
 ## Newsletter
 
-`.github/workflows/newsletter.yml` runs every Thursday at 12:00 UTC (8am EDT). `python -m scripts.newsletter.publish` reads the coming seven days of screenings, builds the issue (picks of the week ranked as on the site, films on 35mm/70mm/IMAX, series and special events, then day by day; AMC and Regal only through their special screenings) and creates it as a **draft** in [Buttondown](https://buttondown.com) for you to read and send. Copies of the issue (`.md` and `.html`) are attached to the run as an artifact. Buttondown's API takes Markdown and is included on every plan (free to 100 subscribers, then from $9/month).
+`.github/workflows/newsletter.yml` runs every Thursday at 12:00 UTC (8am EDT). `python -m scripts.newsletter.publish` reads the screenings from Friday through the Sunday after next and builds a short issue in the format of the original DC Movie Digest: one line per film, "Title @ Theater" linked to the theater's page, under **Weekly Specials** (runs of three or more days, or films at three or more theaters), **This Weekend** and **Next Week**, one list per day, at most six films a day. Only repertory screenings are listed (older films, film prints, series and special events, free shows); AMC and Regal only through their special screenings. It is created as a **draft** in [Buttondown](https://buttondown.com) for you to retitle and send. Copies of the issue (`.md` and `.html`) are attached to the run as an artifact. Buttondown's API takes Markdown and is included on every plan (free to 100 subscribers, then from $9/month).
 
 Setup:
 
@@ -71,7 +71,7 @@ pytest tests/ -v
 python -m scripts.data_import.suns.run --dry-run            # fetch + parse, write nothing
 python -m scripts.data_import.afisilver.run --dry-run --limit 10
 python -m scripts.enrich.tmdb --dry-run                     # needs TMDB_API_KEY
-python -m scripts.newsletter.publish --week 2026-10-15 --out out --no-send   # write the issue, don't post
+python -m scripts.newsletter.publish --start 2026-10-16 --out out --no-send   # write the issue, don't post
 ```
 
 Dry runs need no Supabase credentials. Real runs need `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.
