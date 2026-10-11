@@ -8,11 +8,13 @@ import { SignupForm } from './SignupForm'
 /**
  * The newsletter signup popup: 30 seconds into a visit (unless snoozed or
  * already signed up), or at once from the header's Sign Up button.
- * "No thanks" snoozes it for 60 days; submitting the form retires it.
+ * "No thanks" snoozes it for 60 days; a successful signup retires it (the
+ * popup stays open to say "check your inbox" until closed).
  */
 export function NewsletterPrompt() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [done, setDone] = useState(false)
   const onNewsletterPage = pathname.startsWith('/newsletter')
 
   useEffect(() => {
@@ -30,8 +32,8 @@ export function NewsletterPrompt() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- decide once per mount, not per navigation
   }, [])
 
-  const dismiss = useCallback(() => { markDismissed(); setOpen(false) }, [])
-  const subscribed = useCallback(() => { markSubscribed(); setOpen(false) }, [])
+  const dismiss = useCallback(() => { if (!done) markDismissed(); setOpen(false) }, [done])
+  const subscribed = useCallback(() => { markSubscribed(); setDone(true) }, [])
 
   if (!open) return null
   return (
@@ -43,7 +45,7 @@ export function NewsletterPrompt() {
       </p>
       <div className="mt-4"><SignupForm compact onSubmitted={subscribed} /></div>
       <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-xs">
-        <button onClick={dismiss} className="underline text-muted hover:text-cream">No thanks</button>
+        <button onClick={dismiss} className="underline text-muted hover:text-cream">{done ? 'Close' : 'No thanks'}</button>
         <Link to="/newsletter" onClick={() => setOpen(false)} className="underline text-muted hover:text-cream ml-auto">About the newsletter</Link>
       </div>
     </Dialog>

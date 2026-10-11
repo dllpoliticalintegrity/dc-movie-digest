@@ -43,12 +43,12 @@ Known gaps, all documented in `theaters.yaml` notes: the Hirshhorn's site blocks
 
 Setup:
 
-1. Create the newsletter on Buttondown and put its username (the part after `buttondown.com/`) in `scripts/site.yaml` under `newsletter.username`. The site then shows the signup prompt and the `/newsletter` page's form, which post straight to Buttondown (double opt-in; Buttondown's confirmation page opens in a new tab).
-2. Copy the API key from Buttondown → Settings → API and add it as the repo secret `BUTTONDOWN_API_KEY`.
+1. Create the newsletter on Buttondown and put its username (the part after `buttondown.com/`) in `scripts/site.yaml` under `newsletter.username`. The site then shows the signup prompt and the `/newsletter` page's form.
+2. Copy the API key from Buttondown → Settings → API and add it as the repo secret `BUTTONDOWN_API_KEY`. The deploy workflow also uploads it as a Worker secret: the form posts to the site's own `/api/subscribe` (`worker/subscribe.ts`), which creates the subscriber through Buttondown's API with the visitor's IP for Buttondown's spam firewall, and shows the answer in place. Buttondown double opts in (the subscriber is *unactivated* until they click the confirmation email; they appear under that filter in Buttondown → Subscribers). Buttondown's embeddable form is not used because it now answers with a Cloudflare Turnstile page instead of subscribing.
 3. Run the workflow by hand once (`mode=draft`) and check the draft in Buttondown. `mode=publish` queues it to send without review; `mode=files-only` skips Buttondown.
 4. Run the `newsletter-setup` workflow to push the design (`scripts/newsletter/design/`: email header and footer, email CSS, archive CSS, the confirmation email) and settings (name, description, Classic template and archive theme, crimson tint, wordmark and icon from `public/newsletter/`, redirects back to `/newsletter?status=…`) to Buttondown. Re-run it after editing those files. Custom email CSS is a paid Buttondown feature; on the free plan that one group is reported as refused and everything else still applies.
 
-The signup popup appears 30 seconds into a visit (counted from the first page, so navigating neither resets nor skips it), or at once from the header's Sign Up button. "No thanks" hides the timed popup for 60 days, submitting the form for good (`localStorage` key `dcmd.newsletter`); the button always works.
+The signup popup appears 30 seconds into a visit (counted from the first page, so navigating neither resets nor skips it), or at once from the header's Sign Up button. "No thanks" hides the timed popup for 60 days, a successful signup for good (`localStorage` key `dcmd.newsletter`); the button always works.
 
 ## Local development
 

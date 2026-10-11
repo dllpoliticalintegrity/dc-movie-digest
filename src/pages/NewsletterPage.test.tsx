@@ -7,7 +7,7 @@ vi.mock('@/lib/site', () => ({
   SITE: { name: 'Da MoVies', tagline: '', url: 'https://damovies.org' },
   NEWSLETTER_USERNAME: 'damovies',
   NEWSLETTER_ENABLED: true,
-  NEWSLETTER_SUBSCRIBE_ACTION: 'https://buttondown.com/api/emails/embed-subscribe/damovies',
+  NEWSLETTER_SUBSCRIBE_ACTION: '/api/subscribe',
   NEWSLETTER_ARCHIVE_URL: 'https://buttondown.com/damovies',
 }))
 vi.mock('@/hooks/useStats', () => ({ useStats: () => null }))
