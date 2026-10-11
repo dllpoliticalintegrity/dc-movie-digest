@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { ComponentProps } from 'react'
@@ -20,6 +20,7 @@ function renderSection(props: Partial<ComponentProps<typeof WeekSection>> = {}) 
 }
 
 beforeEach(() => hook.mockReset())
+afterEach(() => vi.useRealTimers())
 
 describe('WeekSection', () => {
   it('renders the week header and all seven day headings in order', () => {
@@ -31,6 +32,27 @@ describe('WeekSection', () => {
     expect(headings[6]).toContain('SUN · OCT 18')
     expect(screen.getAllByText('— nothing listed')).toHaveLength(7)
     expect(screen.getByText('0 SHOWTIMES')).toBeInTheDocument()
+  })
+
+  it('starts the current week at today, leaving the days already gone out', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 9, 15, 12, 0))   // Thursday, Oct 15, in the week shown
+    hook.mockReturnValue({
+      screenings: [
+        screening('past', new Date(2026, 9, 13, 19, 0).toISOString(), 'Gone'),
+        screening('today', new Date(2026, 9, 15, 19, 0).toISOString(), 'Heat'),
+        screening('later', new Date(2026, 9, 17, 19, 0).toISOString(), 'Chinatown'),
+      ],
+      loading: false, error: null,
+    })
+    renderSection()
+    const headings = screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)
+    expect(headings).toHaveLength(4)
+    expect(headings[0]).toContain('THU · OCT 15')
+    expect(headings[0]).toContain('TODAY')
+    expect(headings[3]).toContain('SUN · OCT 18')
+    expect(screen.queryByText('Gone')).toBeNull()
+    expect(screen.getByText('2 SHOWTIMES')).toBeInTheDocument()   // the past day's showtime is not counted either
   })
 
   it('groups a film\'s showtimes across theaters on its day', () => {

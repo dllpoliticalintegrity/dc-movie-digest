@@ -21,17 +21,20 @@ export interface WeekSectionProps {
 }
 
 /**
- * One "page" of the listings: a sticky week header followed by the seven days
- * of that week, each with its screenings grouped by film (or as a flat list).
+ * One "page" of the listings: a sticky week header followed by the days of
+ * that week, each with its screenings grouped by film (or as a flat list).
+ * In the current week the days already gone are left out, so the feed starts
+ * with today; past and future weeks show all seven days.
  */
 export function WeekSection({ weekStart, theaters, formats, era, multiplex, view, hasFilters, onClearFilters, onSelect }: WeekSectionProps) {
   const { screenings, loading, error } = useScreeningsForWeek(weekStart, theaters ?? undefined, formats, era, multiplex)
   const days = useMemo(() => sevenDays(weekStart), [weekStart])
   const today = isoDateString(todayStamp())
   const isCurrentWeek = days.some(d => isoDateString(d) === today)
+  const shownDays = isCurrentWeek ? days.filter(d => isoDateString(d) >= today) : days
   const byDay = useMemo(() => groupByDay(screenings), [screenings])
 
-  const count = screenings.length
+  const count = shownDays.reduce((n, d) => n + (byDay[isoDateString(d)]?.length ?? 0), 0)
   const countLabel = loading ? '…' : `${count} SHOWTIME${count === 1 ? '' : 'S'}`
 
   return (
@@ -57,7 +60,7 @@ export function WeekSection({ weekStart, theaters, formats, era, multiplex, view
 
       {!error && (
         <ol>
-          {days.map(day => {
+          {shownDays.map(day => {
             const key = isoDateString(day)
             const dayScreenings = byDay[key] ?? []
             const isToday = key === today
