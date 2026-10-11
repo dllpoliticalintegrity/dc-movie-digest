@@ -5,9 +5,9 @@ import { NEWSLETTER_ENABLED } from '@/lib/site'
 import { openNewsletterPrompt } from '@/lib/newsletterPrompt'
 
 const links = [
-  { to: '/', label: 'Calendar', end: true },
+  { to: '/', label: 'Posters', end: true },
+  { to: '/calendar', label: 'Calendar' },
   { to: '/week', label: 'This week' },
-  { to: '/posters', label: 'Posters' },
   { to: '/theaters', label: 'Theaters' },
   { to: '/map', label: 'Map' },
   { to: '/areas', label: 'Areas' },
@@ -18,6 +18,7 @@ const links = [
 /** Label of the section the visitor is in, shown beside the menu button on phones. */
 function currentLabel(pathname: string): string {
   if (pathname.startsWith('/month')) return 'Calendar'
+  if (pathname.startsWith('/posters')) return 'Posters'
   const hit = links.find(l => matchPath({ path: l.to, end: l.end ?? false }, pathname))
   return hit?.label ?? 'Menu'
 }

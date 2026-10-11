@@ -12,7 +12,7 @@ describe('sitemap', () => {
   it('lists the fixed pages, every theater and area, then the screenings with their update dates', () => {
     const urls = sitemapUrls(reg, [{ id: 'e1', updated_at: '2026-10-09T09:12:00.000Z' }])
     expect(urls.map(u => u.loc)).toEqual([
-      'https://damovies.org/', 'https://damovies.org/week', 'https://damovies.org/posters', 'https://damovies.org/theaters',
+      'https://damovies.org/', 'https://damovies.org/calendar', 'https://damovies.org/week', 'https://damovies.org/theaters',
       'https://damovies.org/areas', 'https://damovies.org/map', 'https://damovies.org/newsletter', 'https://damovies.org/about',
       'https://damovies.org/theaters/afi-silver', 'https://damovies.org/areas/a', 'https://damovies.org/screening/e1',
     ])

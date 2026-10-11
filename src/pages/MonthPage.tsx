@@ -27,9 +27,9 @@ function parseMonth(s?: string): { y: number; m: number } {
 }
 
 /**
- * The default page: one month at a time as a grid of days, every day listing
+ * The month calendar: one month at a time as a grid of days, every day listing
  * its films and showtimes, in the manner of Alamo Drafthouse's monthly
- * calendar. The month lives in the URL (`/month/2026-11`; `/` is this month).
+ * calendar. The month lives in the URL (`/month/2026-11`; `/calendar` is this month).
  */
 export function MonthPage() {
   const { yyyymm } = useParams()
@@ -60,7 +60,7 @@ export function MonthPage() {
     const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
     const now = todayStamp()
     const isNow = d.getUTCFullYear() === now.getUTCFullYear() && d.getUTCMonth() === now.getUTCMonth()
-    nav({ pathname: isNow ? '/' : `/month/${key}`, search })
+    nav({ pathname: isNow ? '/calendar' : `/month/${key}`, search })
     window.scrollTo({ top: 0 })
   }, [nav, search])
   const goPrev = useCallback(() => goTo(y, m - 1), [goTo, y, m])

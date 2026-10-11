@@ -43,7 +43,7 @@ export function ListingsPage() {
         <WeekPager {...pagerProps} />
       </div>
       <div className="font-mono text-[10px] text-muted mt-2 flex gap-4">
-        <Link to={{ pathname: '/', search }} className="underline hover:text-marquee">◂ month calendar</Link>
+        <Link to={{ pathname: '/calendar', search }} className="underline hover:text-marquee">◂ month calendar</Link>
         <Link to={{ pathname: `/posters/${isoDateString(weekStart)}`, search }} className="underline hover:text-marquee">posters for this week</Link>
       </div>
 

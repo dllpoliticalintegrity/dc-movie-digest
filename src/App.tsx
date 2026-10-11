@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ListingsPage } from './pages/ListingsPage'
 import { MonthPage } from './pages/MonthPage'
 import { PostersPage } from './pages/PostersPage'
@@ -13,15 +13,22 @@ import { NewsletterPage } from './pages/NewsletterPage'
 
 const MapPage = lazy(() => import('./pages/MapPage').then(m => ({ default: m.MapPage })))
 
+/** /posters is the home page now; send old links there, filters and all. */
+function PostersHome() {
+  const { search } = useLocation()
+  return <Navigate to={{ pathname: '/', search }} replace />
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<MonthPage />} />
+      <Route path="/" element={<PostersPage />} />
+      <Route path="/posters" element={<PostersHome />} />
+      <Route path="/posters/:isoDate" element={<PostersPage />} />
+      <Route path="/calendar" element={<MonthPage />} />
       <Route path="/month/:yyyymm" element={<MonthPage />} />
       <Route path="/week" element={<ListingsPage />} />
       <Route path="/week/:isoDate" element={<ListingsPage />} />
-      <Route path="/posters" element={<PostersPage />} />
-      <Route path="/posters/:isoDate" element={<PostersPage />} />
       <Route path="/theaters" element={<TheatersPage />} />
       <Route path="/theaters/:slug" element={<TheaterPage />} />
       <Route path="/areas" element={<AreasPage />} />

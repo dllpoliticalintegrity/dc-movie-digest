@@ -113,6 +113,9 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
   if (parts.length > 2) return missing('page')
 
   switch (head) {
+    case 'calendar':
+      if (arg) return missing('page')
+      return titled("This month's movies in DC: calendar", `Every repertory, art-house and museum screening around Washington, DC this month, one calendar cell per day, with each day's films and theaters.`)
     case 'month':
       if (!arg || !isYearMonth(arg)) return missing('page')
       return titled(`Movies in DC in ${monthName(arg)}`, `Every repertory, art-house and museum screening around Washington, DC in ${monthName(arg)}, one calendar cell per day, with showtimes and theaters.`)
@@ -121,7 +124,7 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
       if (!isIsoDate(arg)) return missing('page')
       return titled(`Movies in DC, week of ${longDate(arg)}`, `Repertory, art-house and museum screenings around Washington, DC for the week of ${longDate(arg)}, day by day with showtimes and theaters.`)
     case 'posters':
-      if (!arg) return titled("This week's films in DC, as posters", `A poster for every film showing at the repertory, art-house and museum theaters around Washington, DC this week; each one opens the film's showtimes.`)
+      if (!arg) return routeMeta('/', reg)   // /posters redirects to /, the poster wall
       if (!isIsoDate(arg)) return missing('page')
       return titled(`Films in DC, week of ${longDate(arg)}: posters`, `A poster for every film showing around Washington, DC in the week of ${longDate(arg)}, with each film's showtimes and theaters.`)
     case 'theaters':

@@ -10,11 +10,12 @@ function parseWeek(s?: string): Date {
 }
 
 /**
- * The week in view comes from the URL (`{base}/:isoDate`, `{base}` = this
- * week); prev / next / today / pick-a-date navigate, keeping the query
- * string (filters). Arrow keys page through weeks unless `paused`.
+ * The week in view comes from the URL (`{base}/:isoDate`; `{home}`, by
+ * default `{base}`, = this week); prev / next / today / pick-a-date navigate,
+ * keeping the query string (filters). Arrow keys page through weeks unless
+ * `paused`.
  */
-export function useWeekNavigation(base: string, paused: boolean) {
+export function useWeekNavigation(base: string, paused: boolean, home: string = base) {
   const { isoDate } = useParams()
   const nav = useNavigate()
   const { search } = useLocation()
@@ -24,9 +25,9 @@ export function useWeekNavigation(base: string, paused: boolean) {
 
   const goToWeek = useCallback((target: Date) => {
     const iso = isoDateString(target)
-    nav({ pathname: iso === thisWeek ? base : `${base}/${iso}`, search })
+    nav({ pathname: iso === thisWeek ? home : `${base}/${iso}`, search })
     window.scrollTo({ top: 0 })
-  }, [nav, thisWeek, search, base])
+  }, [nav, thisWeek, search, base, home])
   const goPrev = useCallback(() => goToWeek(addDays(weekStart, -7)), [goToWeek, weekStart])
   const goNext = useCallback(() => goToWeek(addDays(weekStart, 7)), [goToWeek, weekStart])
   const goToday = useCallback(() => goToWeek(startOfIsoWeek(todayStamp())), [goToWeek])

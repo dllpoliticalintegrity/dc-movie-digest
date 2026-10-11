@@ -28,7 +28,7 @@ describe('Header mobile menu', () => {
 
   it('closes when a link is chosen, on Escape and on a tap outside', () => {
     renderAt('/')
-    expect(screen.getByText('Calendar', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByText('Posters', { selector: 'span' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
     fireEvent.click(document.getElementById('mobile-nav')!.querySelector('a[href="/map"]')!)
     expect(document.getElementById('mobile-nav')).toBeNull()
@@ -43,9 +43,14 @@ describe('Header mobile menu', () => {
     expect(document.getElementById('mobile-nav')).toBeNull()
   })
 
-  it('treats month pages as the calendar', () => {
+  it('treats month pages as the calendar and the home page as the posters', () => {
     renderAt('/month/2026-11')
     expect(screen.getByText('Calendar', { selector: 'span' })).toBeInTheDocument()
+    renderAt('/calendar')
+    expect(screen.getAllByText('Calendar', { selector: 'span' })).toHaveLength(2)
+    const nav = document.querySelectorAll('nav a')
+    expect(nav[0]).toHaveAttribute('href', '/')
+    expect(nav[0]).toHaveTextContent('Posters')
   })
 
   it('the Sign Up button opens the newsletter popup', () => {

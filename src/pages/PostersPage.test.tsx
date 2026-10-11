@@ -13,6 +13,8 @@ const rows: ScreeningRow[] = [
   screening('c', new Date(2026, 10, 17, 20, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
   screening('d', new Date(2026, 10, 17, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
   screening('e', new Date(2026, 10, 19, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-crystal-city' }),
+  // a film whose only showtime that week has already passed (the hook is mocked, so it lands in any week asked for)
+  screening('old', new Date(2026, 9, 6, 19, 0).toISOString(), 'Gone Already', { film_year: 1960 }),
 ]
 vi.mock('@/hooks/useScreenings', () => ({ useScreeningsForWeek: () => ({ screenings: rows, loading: false, error: null }) }))
 vi.mock('@/hooks/useStats', () => ({ useStats: () => null }))
@@ -26,7 +28,7 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/posters" element={<><PostersPage /><LocationProbe /></>} />
+        <Route path="/" element={<><PostersPage /><LocationProbe /></>} />
         <Route path="/posters/:isoDate" element={<><PostersPage /><LocationProbe /></>} />
       </Routes>
     </MemoryRouter>,
@@ -37,10 +39,10 @@ describe('PostersPage', () => {
   it('shows one poster per film for the week: the TMDB poster, or a typographic card', () => {
     renderAt('/posters/2026-11-16')
     const grid = screen.getByTestId('poster-grid')
-    expect(within(grid).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(3)
     expect(within(grid).getByAltText('Poster for Chinatown')).toHaveAttribute('src', 'https://image.tmdb.org/t/p/w342/c.jpg')
     expect(within(grid).getByRole('img', { name: 'No poster for Brand New Thing' })).toBeInTheDocument()
-    expect(screen.getByText('2 FILMS THIS WEEK')).toBeInTheDocument()
+    expect(screen.getByText('3 FILMS THIS WEEK')).toBeInTheDocument()
   })
 
   it('"featured" puts film prints and older films first; "most showtimes" reorders', () => {
@@ -87,10 +89,29 @@ describe('PostersPage', () => {
 
 describe('sortFilms', () => {
   it('sorts featured, by showtime count, and a–z', () => {
-    const films = groupByFilm(rows)
+    const films = groupByFilm(rows.filter(r => r.id !== 'old'))
     const now = new Date(2026, 9, 9)
     expect(sortFilms(films, 'featured', now).map(f => f.title)).toEqual(['Chinatown', 'Brand New Thing'])
     expect(sortFilms(films, 'most', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown'])
     expect(sortFilms(films, 'az', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown'])
+  })
+
+  it('greys out a film whose showtimes this week have all passed', () => {
+    renderAt('/posters/2026-10-05')
+    const gone = screen.getByRole('link', { name: 'Gone Already (1960): 1 showtime this week, all passed' })
+    expect(gone.closest('li')).toHaveAttribute('data-over', 'true')
+    expect(gone).toHaveTextContent('no more showtimes this week')
+    expect(gone.querySelector('.grayscale')).not.toBeNull()
+    const live = screen.getByRole('link', { name: /^Chinatown/ })
+    expect(live.closest('li')).not.toHaveAttribute('data-over')
+    expect(live.querySelector('.grayscale')).toBeNull()
+  })
+
+  it('is the home page: this week lives at / and other weeks at /posters/:date', () => {
+    renderAt('/?era=rerelease')
+    fireEvent.click(screen.getAllByLabelText('next week')[0])
+    expect(screen.getByTestId('loc').textContent).toMatch(/^\/posters\/\d{4}-\d{2}-\d{2}\?era=rerelease$/)
+    fireEvent.click(screen.getAllByLabelText('previous week')[0])
+    expect(screen.getByTestId('loc')).toHaveTextContent('/?era=rerelease')
   })
 })

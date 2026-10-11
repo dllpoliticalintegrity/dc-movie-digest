@@ -10,8 +10,8 @@ export function sitemapUrls(reg: SeoRegistry, screenings: ScreeningStub[]): Site
   const at = (path: string) => `${site}${path}`
   return [
     { loc: at('/'), changefreq: 'daily', priority: '1.0' },
+    { loc: at('/calendar'), changefreq: 'daily', priority: '0.9' },
     { loc: at('/week'), changefreq: 'daily', priority: '0.9' },
-    { loc: at('/posters'), changefreq: 'daily', priority: '0.8' },
     { loc: at('/theaters'), changefreq: 'weekly', priority: '0.7' },
     { loc: at('/areas'), changefreq: 'weekly', priority: '0.6' },
     { loc: at('/map'), changefreq: 'monthly', priority: '0.4' },

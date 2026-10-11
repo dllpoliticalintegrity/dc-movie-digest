@@ -26,6 +26,8 @@ describe('routeMeta', () => {
     expect(routeMeta('/month/2026-11', reg).title).toBe('Movies in DC in November 2026 | Da MoVies')
     expect(routeMeta('/week', reg).title).toBe("This week's movies in DC | Da MoVies")
     expect(routeMeta('/week/2026-10-12', reg).title).toBe('Movies in DC, week of October 12, 2026 | Da MoVies')
+    expect(routeMeta('/calendar', reg).title).toBe("This month's movies in DC: calendar | Da MoVies")
+    expect(routeMeta('/posters', reg)).toEqual(routeMeta('/', reg))   // redirects home
     expect(routeMeta('/posters/2026-10-12/', reg).title).toBe('Films in DC, week of October 12, 2026: posters | Da MoVies')
     expect(routeMeta('/posters/2026-10-12/', reg).canonical).toBe('https://damovies.org/posters/2026-10-12')
   })

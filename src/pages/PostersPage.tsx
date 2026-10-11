@@ -17,15 +17,19 @@ import type { ScreeningRow } from '@/lib/supabase-types'
 import { groupByFilm, type FilmDay } from '@/lib/films'
 import { SORTS, sortFilms, type Sort } from '@/lib/posterSort'
 import { FILM_GAUGES } from '@/lib/formats'
-import { isoDateString } from '@/lib/dates'
+import { isoDateString, isPast } from '@/lib/dates'
 
-/** A poster for every film showing in the week; a poster opens that film's showtimes for the week. */
+/**
+ * The home page: a poster for every film showing in the week (`/` = this
+ * week, `/posters/:isoDate` = another); a poster opens that film's showtimes
+ * for the week. Films whose showtimes have all passed stay in place, greyed.
+ */
 export function PostersPage() {
   const f = useFilterState()
   const [film, setFilm] = useState<FilmDay | null>(null)
   const [open, setOpen] = useState<ScreeningRow | null>(null)
   const [sort, setSort] = useState<Sort>('featured')
-  const { weekStart, search, pagerProps } = useWeekNavigation('/posters', film !== null || open !== null)
+  const { weekStart, search, pagerProps } = useWeekNavigation('/posters', film !== null || open !== null, '/')
   const { screenings, loading, error } = useScreeningsForWeek(weekStart, f.theaters ?? undefined, f.formats, f.era, f.multiplex)
   const films = useMemo(() => sortFilms(groupByFilm(screenings), sort), [screenings, sort])
   const shared = useMemo(() => sharedImages(screenings), [screenings])
@@ -92,21 +96,24 @@ export function PostersPage() {
 function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlySet<string>; onOpen: () => void }) {
   const theaters = new Set(film.showtimes.map(s => s.theater)).size
   const gauge = film.showtimes.find(s => s.format && FILM_GAUGES.has(s.format))?.format ?? null
+  // every showtime this week has passed: keep the poster, greyed out
+  const over = film.showtimes.every(s => isPast(s.start_at))
+  const count = `${film.showtimes.length} showtime${film.showtimes.length === 1 ? '' : 's'}`
   return (
-    <li>
+    <li data-over={over || undefined}>
       <ScreeningLink
         s={film.showtimes[0]}
         onOpen={onOpen}
-        label={`${film.title}${film.film_year ? ` (${film.film_year})` : ''}: ${film.showtimes.length} showtimes this week`}
+        label={`${film.title}${film.film_year ? ` (${film.film_year})` : ''}: ${count} this week${over ? ', all passed' : ''}`}
         className="group block w-full text-left"
       >
-        <div className="relative overflow-hidden border border-line group-hover:border-marquee transition-colors">
+        <div className={`relative overflow-hidden border border-line group-hover:border-marquee transition-colors ${over ? 'grayscale opacity-40 group-hover:opacity-60' : ''}`}>
           <PosterArt film={film} shared={shared} className="group-hover:opacity-90" />
           {gauge && <span className="absolute top-1.5 left-1.5 bg-screen/90 px-0.5"><FormatBadge format={gauge} /></span>}
         </div>
-        <div className="mt-1.5 font-serif text-sm text-cream leading-tight line-clamp-2 group-hover:text-marquee">{film.title}</div>
+        <div className={`mt-1.5 font-serif text-sm leading-tight line-clamp-2 group-hover:text-marquee ${over ? 'text-muted' : 'text-cream'}`}>{film.title}</div>
         <div className="font-mono text-[10px] text-muted">
-          {film.film_year ? `${film.film_year} · ` : ''}{film.showtimes.length} showtime{film.showtimes.length === 1 ? '' : 's'} · {theaters} theater{theaters === 1 ? '' : 's'}
+          {film.film_year ? `${film.film_year} · ` : ''}{over ? 'no more showtimes this week' : `${count} · ${theaters} theater${theaters === 1 ? '' : 's'}`}
         </div>
       </ScreeningLink>
     </li>

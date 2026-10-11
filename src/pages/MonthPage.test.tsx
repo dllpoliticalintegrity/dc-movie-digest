@@ -27,7 +27,7 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/" element={<><MonthPage /><LocationProbe /></>} />
+        <Route path="/calendar" element={<><MonthPage /><LocationProbe /></>} />
         <Route path="/month/:yyyymm" element={<><MonthPage /><LocationProbe /></>} />
       </Routes>
     </MemoryRouter>,
@@ -109,8 +109,11 @@ describe('MonthPage', () => {
     const now = new Date()
     const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     renderAt(`/month/${thisMonth}`)
-    // the current month renders at "/" once navigated to
+    // the current month renders at "/calendar" once navigated to
     expect(screen.getAllByText('THIS MONTH').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByLabelText('next month')[1])
+    fireEvent.click(screen.getAllByLabelText('previous month')[1])
+    expect(screen.getAllByTestId('loc')[1]).toHaveTextContent('/calendar')
   })
 
   it('a film opens a popout with its showtimes for the day, and a showtime the detail modal on top', () => {
