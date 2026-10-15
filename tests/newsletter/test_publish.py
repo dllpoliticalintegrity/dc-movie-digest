@@ -59,6 +59,7 @@ def test_create_email_posts_markdown_to_buttondown():
     assert out["id"] == "em_1"
     req = responses.calls[0].request
     assert req.headers["Authorization"] == "Token secret"
+    assert "X-Buttondown-Live-Dangerously" not in req.headers   # a draft needs no confirmation
     body = json.loads(req.body)
     assert body["subject"] == issue.title and body["status"] == "draft" and body["email_type"] == "public"
     assert body["slug"] == "week-of-2026-10-16" and body["description"] == issue.subtitle
@@ -76,3 +77,4 @@ def test_create_email_reports_api_errors():
     else:
         raise AssertionError("expected RuntimeError")
     assert json.loads(responses.calls[0].request.body)["status"] == "about_to_send"
+    assert responses.calls[0].request.headers["X-Buttondown-Live-Dangerously"] == "true"

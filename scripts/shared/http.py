@@ -1,5 +1,8 @@
 from __future__ import annotations
 import logging
+import random
+import time
+from collections.abc import Callable
 import requests
 
 log = logging.getLogger(__name__)
@@ -15,13 +18,41 @@ BROWSER_UA = (
 )
 TIMEOUT = 45
 
+# Answers worth a second try: the server is overloaded or restarting, not refusing us.
+TRANSIENT_STATUSES = {408, 425, 429, 500, 502, 503, 504}
+ATTEMPTS = 4
 
-def get(url: str, **kwargs) -> requests.Response:
+
+def is_transient(exc: BaseException) -> bool:
+    """A failure that a retry may well fix: a dropped or broken connection, a timeout, a 5xx."""
+    if isinstance(exc, requests.HTTPError):
+        resp = exc.response
+        return resp is not None and resp.status_code in TRANSIENT_STATUSES
+    return isinstance(exc, (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError))
+
+
+def get(url: str, *, attempts: int = ATTEMPTS, sleep: Callable[[float], None] = time.sleep, **kwargs) -> requests.Response:
+    """
+    GET with the site's User-Agent, raising for a non-2xx answer. Transient
+    failures (connection reset, broken read, timeout, 429/5xx) are retried up
+    to `attempts` times with 2, 4, 8 second pauses plus jitter; anything else
+    is raised at once.
+    """
     headers = {"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"}
     headers.update(kwargs.pop("headers", {}) or {})
-    resp = requests.get(url, headers=headers, timeout=kwargs.pop("timeout", TIMEOUT), **kwargs)
-    resp.raise_for_status()
-    return resp
+    timeout = kwargs.pop("timeout", TIMEOUT)
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = requests.get(url, headers=headers, timeout=timeout, **kwargs)
+            resp.raise_for_status()
+            return resp
+        except Exception as e:  # noqa: BLE001 — decided by is_transient
+            if attempt == attempts or not is_transient(e):
+                raise
+            delay = 2 ** attempt + random.uniform(0, 1)
+            log.warning("http: %s failed (%s); retrying in %.0fs (%d/%d)", url, e, delay, attempt, attempts)
+            sleep(delay)
+    raise AssertionError("unreachable")
 
 
 def warn_blocked(source_key: str, url: str, status: int) -> None:

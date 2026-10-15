@@ -75,12 +75,11 @@ def create_email(issue: Issue, body_html: str, api_key: str, publish: bool = Fal
         "description": issue.subtitle,
         "metadata": {"start": issue.start.isoformat(), "films": str(len(issue.films))},
     }
-    resp = requests.post(
-        f"{BUTTONDOWN_API}/emails",
-        json=payload,
-        headers={"Authorization": f"Token {api_key}", "Content-Type": "application/json"},
-        timeout=60,
-    )
+    headers = {"Authorization": f"Token {api_key}", "Content-Type": "application/json"}
+    if publish:
+        # Buttondown refuses to create an email that sends at once unless the caller says it means it.
+        headers["X-Buttondown-Live-Dangerously"] = "true"
+    resp = requests.post(f"{BUTTONDOWN_API}/emails", json=payload, headers=headers, timeout=60)
     if not resp.ok:
         raise RuntimeError(f"Buttondown answered HTTP {resp.status_code}: {resp.text[:400]}")
     return resp.json() or {}

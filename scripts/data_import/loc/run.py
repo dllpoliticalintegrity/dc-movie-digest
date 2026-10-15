@@ -13,10 +13,9 @@ import re
 from datetime import datetime, timedelta
 from dateutil import parser as dparser
 import pytz
-import requests
 from scripts.shared.source import SourceBase, RawCandidate, ExtractedScreening, main_for
 from scripts.shared.films import clean_text, detect_format, parse_runtime, split_title_year, stable_id
-from scripts.shared.http import USER_AGENT
+from scripts.shared import http
 
 log = logging.getLogger(__name__)
 
@@ -80,8 +79,8 @@ class LOCSource(SourceBase):
         for _ in range(MAX_PAGES):
             if not url:
                 break
-            resp = requests.get(url, params=params, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}, timeout=TIMEOUT)
-            resp.raise_for_status()
+            # loc.gov answers 503 or drops the connection mid-response now and then: http.get retries those
+            resp = http.get(url, params=params, headers={"Accept": "application/json"}, timeout=TIMEOUT)
             data = resp.json()
             out.extend(parse_results(data))
             nxt = (data.get("pagination") or {}).get("next")
