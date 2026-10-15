@@ -9,9 +9,9 @@ on:
         required: false
         default: ""
       mode:
-        description: "draft (default) | publish | files-only"
+        description: "publish (default, same as the scheduled run) | draft | files-only"
         required: false
-        default: "draft"
+        default: "publish"
 
 jobs:
   newsletter:
@@ -27,13 +27,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install -e .
-      - name: Build the issue and create the Buttondown draft
+      - name: Build the issue and send it through Buttondown
         run: |
           ARGS="--out out"
           if [ -n "${{ github.event.inputs.week }}" ]; then ARGS="$ARGS --start ${{ github.event.inputs.week }}"; fi
+          # The scheduled run has no inputs: it sends. A manual run can ask for a draft or files only.
           case "${{ github.event.inputs.mode }}" in
-            publish)    ARGS="$ARGS --publish" ;;
+            draft)      ;;
             files-only) ARGS="$ARGS --no-send" ;;
+            *)          ARGS="$ARGS --publish" ;;
           esac
           python -m scripts.newsletter.publish $ARGS
       - name: Keep a copy of the issue
