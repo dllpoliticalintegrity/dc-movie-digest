@@ -72,7 +72,7 @@ def explain(detail: dict[str, Any]) -> str:
         return _short(raw, 160)
     if isinstance(body, dict):
         bits = [body.get("code"), body.get("detail")]
-        return " — ".join(str(b) for b in bits if b) or _short(body, 160)
+        return " — ".join(str(b) for b in bits if b) or (_short(body, 160) if body else "")
     return _short(body, 160)
 
 
