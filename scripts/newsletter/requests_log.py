@@ -84,7 +84,10 @@ def format_rows(rows: list[dict[str, Any]], details: dict[str, dict[str, Any]]) 
         when = (r.get("creation_date") or "")[:19].replace("T", " ")
         who = f"{r.get('source') or '?'}@{r.get('ip_address') or '?'}"
         sent = mask_emails(_short(d.get("request_data") or "", 120))
-        lines.append(f"{when}  {r.get('status_code')}  {r.get('method'):<6} {r.get('path'):<28} {who:<28} {mask_emails(explain(d))}" + (f"\n{'':22}sent: {sent}" if sent else ""))
+        # the X-Buttondown-* headers say how the request asked to be treated (collision behaviour, firewall bypass)
+        flags = ", ".join(f"{k}: {v}" for k, v in (d.get("headers") or {}).items() if k.lower().startswith("x-buttondown"))
+        lines.append(f"{when}  {r.get('status_code')}  {r.get('method'):<6} {r.get('path'):<28} {who:<28} {mask_emails(explain(d))}"
+                     + (f"\n{'':22}sent: {sent}" if sent else "") + (f"\n{'':22}with: {flags}" if flags else ""))
     return "\n".join(lines)
 
 
