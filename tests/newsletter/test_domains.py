@@ -44,6 +44,20 @@ def test_cf_upsert_creates_updates_or_leaves_records():
 
 
 @responses.activate
+def test_main_carries_on_when_the_hosting_domain_is_refused(monkeypatch, capsys):
+    responses.get(f"{API}/newsletters", json={"results": [{"id": "nl_2", "username": "damovies"}]})
+    responses.add_callback(responses.PATCH, f"{API}/newsletters/nl_2", callback=lambda req: (403, {}, '{"code":"forbidden"}') if "domain" in json.loads(req.body) and "email_domain" not in json.loads(req.body) else (200, {}, '{"id":"nl_2"}'), content_type="application/json")
+    responses.get(f"{API}/newsletters/nl_2/sending-domain", json=SENDING)
+    monkeypatch.setenv("BUTTONDOWN_API_KEY", "k")
+    monkeypatch.delenv("CLOUDFLARE_DNS_TOKEN", raising=False)
+    monkeypatch.setattr(dm, "site_settings", lambda: {"newsletter": {"username": "damovies", "sending_domain": "mail.damovies.org", "hosting_domain": "news.damovies.org"}})
+    assert dm.main([]) == 0
+    out = capsys.readouterr().out
+    assert "::warning::Buttondown refused the hosting domain news.damovies.org" in out
+    assert "NS     mail.damovies.org" in out and "CNAME  news.damovies.org" not in out
+
+
+@responses.activate
 def test_main_sets_domains_prints_records_and_waits_for_verification(monkeypatch, capsys):
     responses.get(f"{API}/newsletters", json={"results": [{"id": "nl_2", "username": "damovies"}]})
     responses.patch(f"{API}/newsletters/nl_2", json={"id": "nl_2"})

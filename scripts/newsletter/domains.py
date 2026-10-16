@@ -39,8 +39,11 @@ def sending_requirements(api_key: str, newsletter_id: str, force: bool = False) 
     return r.json()
 
 
-def hosting_requirement(api_key: str, newsletter_id: str) -> dict[str, Any]:
+def hosting_requirement(api_key: str, newsletter_id: str) -> dict[str, Any] | None:
+    """Buttondown's record for the archive domain, or None when no hosting domain is set (404)."""
     r = requests.get(f"{API}/newsletters/{newsletter_id}/hosting-domain", headers=bd_headers(api_key), timeout=30)
+    if r.status_code == 404:
+        return None
     r.raise_for_status()
     return r.json()
 
@@ -149,13 +152,16 @@ def main(argv: list[str] | None = None) -> int:
     if sending_domain:
         ok, why = patch_newsletter(api_key, newsletter_id, {"email_domain": sending_domain})
         log.info("buttondown: sending domain %s → %s", sending_domain, why)
+    hosting_ok = False
     if hosting_domain:
-        ok, why = patch_newsletter(api_key, newsletter_id, {"domain": hosting_domain})
+        hosting_ok, why = patch_newsletter(api_key, newsletter_id, {"domain": hosting_domain})
         log.info("buttondown: hosting domain %s → %s", hosting_domain, why)
+        if not hosting_ok:
+            print(f"::warning::Buttondown refused the hosting domain {hosting_domain}: {why}", flush=True)
 
     # 2. the records it wants
     sending = sending_requirements(api_key, newsletter_id) if sending_domain else None
-    hosting = hosting_requirement(api_key, newsletter_id) if hosting_domain else None
+    hosting = hosting_requirement(api_key, newsletter_id) if hosting_ok else None
     records = plan_records(sending, hosting)
     if not records:
         print("::warning::Buttondown listed no DNS records yet; check Settings → Domains in Buttondown")
