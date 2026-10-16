@@ -13,7 +13,7 @@
     // Unmatched paths (e.g. /week/2026-10-12, /theaters/afi-silver) fall back
     // to index.html, which the Worker then rewrites for the route.
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/*", "!/assets/*", "!/newsletter/*", "!/favicon.svg", "!/robots.txt", "!/og.png"]
+    "run_worker_first": ["/*", "!/assets/*", "!/newsletter/*.png", "!/favicon.svg", "!/robots.txt", "!/og.png"]
   },
   // The theater, area, source and site registries are bundled as text and
   // parsed with js-yaml at startup (worker/registry.ts).
