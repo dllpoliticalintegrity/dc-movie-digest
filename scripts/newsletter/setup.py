@@ -81,6 +81,13 @@ def setting_groups(settings: dict[str, Any], images: dict[str, str] | None = Non
             "template": "classic",
             "archive_theme": "classic",
         },
+        # Buttondown's firewall scored every real signup from the site's Worker as
+        # spam (21 of 21 in the first two days, all with the visitor's own IP
+        # attached), and its bypass header allows five requests an hour. Off:
+        # the Worker rate-limits and honeypots /api/subscribe, and double opt-in
+        # still applies. Turn it back on from Buttondown → Settings → Firewall
+        # ("Accept and mark as blocked" lets you review instead of refuse).
+        "firewall": {"auditing_mode": "disabled"},
         "header_footer": {
             "header": (DESIGN / "header.html").read_text().strip().replace("{{WORDMARK_URL}}", wordmark),
             "footer": (DESIGN / "footer.html").read_text().strip(),

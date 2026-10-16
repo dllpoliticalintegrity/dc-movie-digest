@@ -15,7 +15,7 @@ describe('createSubscriber', () => {
     expect(init.method).toBe('POST')
     expect(init.headers.Authorization).toBe('Token KEY')
     expect(init.headers['X-Buttondown-Collision-Behavior']).toBe('add')
-    expect(init.headers['X-Buttondown-Bypass-Firewall']).toBe('true')
+    expect(init.headers).not.toHaveProperty('X-Buttondown-Bypass-Firewall')   // capped at 5/hour by Buttondown: useless for a public form
     expect(JSON.parse(init.body as string)).toEqual({ email_address: 'me@example.com', type: 'unactivated', ip_address: '203.0.113.9', referrer_url: 'https://damovies.org/newsletter' })
   })
 

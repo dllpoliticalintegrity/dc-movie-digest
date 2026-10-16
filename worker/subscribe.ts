@@ -4,10 +4,11 @@
  * the Worker creates the subscriber through Buttondown's API with the key held
  * as a Worker secret. Buttondown still double opts in (the subscriber is
  * "unactivated" until they click the confirmation email). Buttondown's own
- * spam firewall is bypassed: it blocked every real signup from the Worker
- * (21 of 21 over the first two days), so abuse is held off here instead,
- * by the honeypot field and a per-IP rate limit, with the confirmation
- * email as the last line.
+ * spam firewall is turned off for the newsletter (scripts/newsletter/setup.py,
+ * auditing_mode): it blocked every real signup from the Worker, 21 of 21 over
+ * the first two days, and its bypass header is capped at five requests an
+ * hour. Abuse is held off here instead, by the honeypot field and a per-IP
+ * rate limit, with the confirmation email as the last line.
  */
 export const BUTTONDOWN_SUBSCRIBERS = 'https://api.buttondown.com/v1/subscribers'
 
@@ -42,8 +43,6 @@ export async function createSubscriber(
         'Content-Type': 'application/json',
         // an address we already know: merge rather than fail (an unsubscribed or pending reader gets a fresh confirmation email)
         'X-Buttondown-Collision-Behavior': 'add',
-        // the Worker is a trusted source (see the module comment); the visitor's IP still goes along for Buttondown's records
-        'X-Buttondown-Bypass-Firewall': 'true',
       },
       body: JSON.stringify(body),
     })
