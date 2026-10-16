@@ -61,3 +61,64 @@
   border-radius: 0 !important;
   font-family: var(--font-mono) !important;
 }
+
+/* The embedded signup form (buttondown.com/damovies?as_embed=true), framed on
+   damovies.org: the frame's background is --color-background-card, so paint
+   the form like the site's own panels. */
+body.route--subscribe {
+  background-color: #141210;
+}
+
+.embedded-subscribe-form #subscribe-form .card,
+.embedded-subscribe-form .card {
+  background-color: #141210 !important;
+  border: 0 !important;
+}
+
+.archive__subscribe-form .field-label,
+.archive__subscribe-form label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #9a927f;
+}
+
+.archive__subscribe-form .required-marker { color: #c1121f; }
+
+.archive__input,
+.archive__subscribe-form-input {
+  background-color: #141210 !important;
+  color: #f3ecd8 !important;
+  border: 1px solid #2e2a24 !important;
+  border-radius: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 14px !important;
+}
+
+.archive__input::placeholder { color: #6b6457 !important; }
+.archive__input:focus { border-color: #f2b134 !important; outline: none !important; box-shadow: none !important; }
+
+.archive__subscribe-form-button {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase !important;
+}
+
+.archive__subscribe-form-button.disabled,
+.archive__subscribe-form-button:disabled {
+  opacity: .5 !important;
+}
+
+.archive__subscribe-form-button:hover:not(:disabled) {
+  background-color: #f3ecd8 !important;
+  color: #141210 !important;
+}
+
+/* Buttondown's "you're subscribed" / success copy inside the frame */
+.embedded-subscribe-form .subscribe-success,
+.embedded-subscribe-form .success-message {
+  font-family: var(--font-mono);
+  color: #f3ecd8;
+}
