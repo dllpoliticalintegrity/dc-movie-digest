@@ -34,20 +34,28 @@ def _headers(api_key: str) -> dict[str, str]:
     return {"Authorization": f"Token {api_key}"}
 
 
-def list_requests(api_key: str, since: datetime, *, failed_only: bool = True) -> list[dict[str, Any]]:
-    """Every request since `since`, newest first (failures only unless `failed_only` is False)."""
+PAGE_SIZE = 100
+MAX_PAGES = 50
+
+
+def list_requests(api_key: str, since: datetime, *, failed_only: bool = True, filters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """
+    Every request since `since`, newest first (failures only unless
+    `failed_only` is False). Buttondown pages by number; `filters` are extra
+    query parameters it filters on server-side (method, path, status_code).
+    Reading the log is itself logged, so filter as much as possible.
+    """
     out: list[dict[str, Any]] = []
-    url: str | None = f"{API}/api_requests"
-    params: dict[str, Any] | None = {"creation_date__gt": since.isoformat(), "ordering": "-creation_date", "limit": 100}
-    while url:
-        r = requests.get(url, headers=_headers(api_key), params=params, timeout=30)
+    for page in range(1, MAX_PAGES + 1):
+        params: dict[str, Any] = {"creation_date__gt": since.isoformat(), "ordering": "-creation_date", "page": page, **(filters or {})}
+        r = requests.get(f"{API}/api_requests", headers=_headers(api_key), params=params, timeout=30)
         r.raise_for_status()
-        data = r.json()
-        for item in data.get("results", []):
+        results = r.json().get("results", [])
+        for item in results:
             if not failed_only or int(item.get("status_code") or 0) >= 400:
                 out.append(item)
-        url = data.get("next")
-        params = None   # `next` carries the query string
+        if len(results) < PAGE_SIZE:
+            break
     return out
 
 
