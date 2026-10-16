@@ -37,12 +37,13 @@ def test_apply_patches_each_group_and_reports_refusals(monkeypatch, capsys):
     monkeypatch.setattr(setup, "site_settings", lambda: {"name": "Da MoVies", "url": "https://damovies.org", "newsletter": {"username": "damovies"}})
     assert setup.main([]) == 0
     patches = [c for c in responses.calls if c.request.method == "PATCH"]
-    assert len(patches) == 6 and all("/newsletters/nl_2" in c.request.url for c in patches)
+    assert len(patches) == 7 and all("/newsletters/nl_2" in c.request.url for c in patches)
+    assert {"auditing_mode": "disabled"} in [json.loads(c.request.body) for c in patches]   # the firewall is switched off
     uploads = [c for c in responses.calls if c.request.method == "POST"]
     assert len(uploads) == 1 and b'filename="icon.png"' in uploads[0].request.body
     identity = json.loads(patches[0].request.body)
     assert identity["image"] == "https://cdn.bd/w.png" and identity["icon"] == "https://cdn.bd/i.png"
-    assert 'src="https://cdn.bd/w.png"' in json.loads(patches[2].request.body)["header"]
+    assert 'src="https://cdn.bd/w.png"' in json.loads(patches[3].request.body)["header"]
     out = capsys.readouterr().out
     assert "::warning::buttondown email_css: refused: HTTP 402" in out
     assert "::notice::buttondown identity: ok" in out
