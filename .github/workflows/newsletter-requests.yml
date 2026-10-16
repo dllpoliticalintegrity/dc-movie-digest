@@ -1,0 +1,30 @@
+name: newsletter-requests
+# Lists the API requests Buttondown refused (signups, sends, settings) with
+# the reason, in the job log. Run it when a signup or a send went missing.
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many days back"
+        required: false
+        default: "14"
+      all:
+        description: "true = every request, not only failures"
+        required: false
+        default: "false"
+
+jobs:
+  requests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - run: |
+          ARGS="--days ${{ github.event.inputs.days || '14' }}"
+          if [ "${{ github.event.inputs.all }}" = "true" ]; then ARGS="$ARGS --all"; fi
+          python -m scripts.newsletter.requests_log $ARGS
