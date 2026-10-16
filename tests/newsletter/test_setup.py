@@ -15,7 +15,7 @@ def test_setting_groups_read_the_design_files():
     assert hosted["identity"]["image"] == "https://cdn.bd/w.png" and hosted["identity"]["icon"] == "https://cdn.bd/i.png"
     assert 'src="https://cdn.bd/w.png"' in hosted["header_footer"]["header"]
     assert "{{ confirmation_url }}" in groups["confirmation_email"]["custom_subscription_confirmation_email_text"]
-    assert ".newsletter-body h2" in groups["email_css"]["css"]
+    assert ".subject" in groups["email_css"]["css"]
     assert "--color-action" in groups["web_css"]["web_css"]
 
 

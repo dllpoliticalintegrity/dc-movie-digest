@@ -1,61 +1,33 @@
-/* Da MoVies email styling, applied on top of Buttondown's Classic template.
-   Email clients ignore most modern CSS, so this stays to fonts, colors and
-   spacing. The marquee look lives in the header image; the body is light for
-   readability in every client. */
+/* Da MoVies email styling on top of Buttondown's Classic template.
+   The body HTML carries its own inline styles (build.py); this sheet covers
+   what the template owns: the card, the subject line and the links in it.
+   Email clients ignore most modern CSS, so it stays to fonts, colors, spacing. */
 
-.newsletter-body,
-.newsletter-body p,
-.newsletter-body li {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 16px;
-  line-height: 1.55;
+body, .email-wrapper, .email-container {
+  background-color: #2a2621;
+}
+
+.email-body, .newsletter-body, .content {
+  background-color: #fbf7ee;
   color: #222018;
-}
-
-.newsletter-body h2 {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 22px;
-  font-weight: bold;
-  color: #141210;
-  margin: 32px 0 12px 0;
-  padding-bottom: 6px;
-  border-bottom: 2px solid #f2b134;
 }
 
-.newsletter-body a {
-  color: #c1121f;
-  text-decoration: underline;
-}
-
-.newsletter-body strong {
+h1, .subject, .email-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  line-height: 1.2;
   color: #141210;
 }
 
-/* posters: the linked images in "Picks of the week" */
-.newsletter-body img {
-  max-width: 200px;
-  height: auto;
-  display: block;
-  margin: 18px 0 8px 0;
-  border: 1px solid #e4dcc8;
-}
-
-.newsletter-body ul {
-  padding-left: 20px;
-  margin: 8px 0 16px 0;
-}
-
-.newsletter-body li {
-  margin: 0 0 6px 0;
-}
-
-.newsletter-body hr {
-  border: 0;
-  border-top: 1px solid #e4dcc8;
-  margin: 28px 0;
-}
-
-/* the intro line and the day-by-day labels */
-.newsletter-body em {
+.description, .email-detail-date, .email-metadata {
+  font-family: "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
   color: #6b6457;
+}
+
+a {
+  color: #c1121f;
 }

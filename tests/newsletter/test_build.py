@@ -112,8 +112,6 @@ def test_markdown_is_short_and_in_the_digest_format():
     assert "showtime" not in md.lower().replace("every showtime, with filters", "")   # no times in the body
     assert len(md) < 1500
     assert issue.subtitle == "The Devils, Pan's Labyrinth, Gilda, and much more..."
-    html = render_html(issue)
-    assert "<h1>Weekly Specials</h1>" in html and "<h2>Friday, 10/16</h2>" in html
 
 
 def test_empty_window():
@@ -144,11 +142,27 @@ def test_email_html_is_compact_with_one_film_per_line():
     issue = build_issue(ROWS, START)
     html = render_email_html(issue, "https://damovies.org", "dcmoviedigest@gmail.com")
     assert html.count("<ul>") == 0 and html.count("<li>") == 0
-    assert '<h2 style="font-size:19px;line-height:1.2;margin:22px 0 6px 0;">Weekly Specials</h2>' in html
-    assert '<h3 style="font-size:15px;line-height:1.2;margin:14px 0 2px 0;">Friday, 10/16</h3>' in html
-    assert ('<p style="margin:0 0 4px 0;line-height:1.45;"><a href="https://silver.afi.com/movies/detail/2">Gilda</a> @ AFI Silver<br>\n'
-            '<a href="https://damovies.org/week/2026-10-16">Zootopia 2 (free!)</a> @ Avalon</p>') in html
+    # a mono crimson kicker and an amber rule per section
+    assert html.startswith('<p style="margin:26px 0 0 0;font-family:\'JetBrains Mono\'')
+    assert 'color:#c1121f;">Weekly Specials</p>' in html and 'color:#c1121f;">This Weekend</p>' in html
+    assert html.count('background:#f2b134;margin:4px 0 12px 0') == 3   # specials, this weekend, next week
+    # one serif line per film: linked title, badges, the theater in small mono
+    assert '<h3 style="margin:16px 0 6px 0;font-family:\'JetBrains Mono\'' in html and ">Friday, 10/16</h3>" in html
+    assert ('<a href="https://silver.afi.com/movies/detail/2" style="color:#141210;text-decoration:none;border-bottom:1px solid #f2b134;">Gilda</a>'
+            '<span style="font-family:\'JetBrains Mono\',Menlo,Consolas,\'Courier New\',monospace;font-size:12px;color:#6b6457;"> &nbsp;@ AFI Silver</span></p>') in html
+    assert '>Zootopia 2</a><span style="display:inline-block;' in html and '>free</span>' in html
+    assert '>The Devils</a><span style="display:inline-block;' in html and '>35mm</span>' in html
     assert "Pan&#x27;s" not in html and "Pan's Labyrinth" in html
     assert html.rstrip().endswith("Send me a note at dcmoviedigest@gmail.com!</p>")
-    assert '<p style="margin:0 0 4px 0;font-size:12px;line-height:1.4;color:#6b6457;">Every showtime' in html
+    assert 'font-size:11px;line-height:1.5;color:#6b6457;">Every showtime' in html
+    assert "<style" not in html and "<script" not in html
 
+
+def test_preview_document_wraps_the_email_in_header_and_footer():
+    issue = build_issue(ROWS, START)
+    html = render_html(issue)
+    assert html.startswith("<!doctype html>")
+    assert 'src="https://damovies.org/newsletter/wordmark.png"' in html
+    assert '<h1 class="subject">Movies in DC: October 16–25</h1>' in html
+    assert 'color:#c1121f;">Weekly Specials</p>' in html
+    assert "Unsubscribe" in html and "{{" not in html

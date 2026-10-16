@@ -285,68 +285,95 @@ def render_markdown(issue: Issue, site: str = "https://damovies.org", contact: s
     return "\n".join(out).rstrip() + "\n"
 
 
+# --- the email's look: the site's palette, inline so every mail client keeps it
+SERIF = "Georgia,'Times New Roman',serif"
+MONO = "'JetBrains Mono',Menlo,Consolas,'Courier New',monospace"
+INK = "#222018"       # body text on the cream card
+MUTED = "#6b6457"
+AMBER = "#f2b134"
+CRIMSON = "#c1121f"
+SCREEN = "#141210"
+
+
+def film_link(f: Film, day: date | None, site: str) -> str:
+    """Where a film line points: the theater's page, or the site's week when it plays at many theaters."""
+    return f.url if f.url and where(f, day) != "Lots of Theaters" else f"{site}/week/{(day or f.days[0]).isoformat()}"
+
+
+def _badge(text: str, *, fill: bool = False) -> str:
+    base = f"display:inline-block;font-family:{MONO};font-size:10px;line-height:1;letter-spacing:.08em;text-transform:uppercase;padding:2px 4px;margin-left:5px;vertical-align:middle;border-radius:0;"
+    look = f"background:{AMBER};color:{SCREEN};border:1px solid {AMBER};" if fill else f"color:{CRIMSON};border:1px solid {CRIMSON};"
+    return f'<span style="{base}{look}">{text}</span>'
+
+
 def _film_html(f: Film, day: date | None, site: str) -> str:
-    """The film_line as HTML: <a>Title</a> @ Theater."""
-    line = film_line(f, day, site)[2:]                     # drop the "- "
-    m = re.match(r"\[(.+?)\]\((.+?)\) @ (.+)$", line)
-    assert m, line
-    title, link, venue = m.groups()
-    return f'<a href="{html_mod.escape(link, quote=True)}">{html_mod.escape(title, quote=False)}</a> @ {html_mod.escape(venue, quote=False)}'
+    """One film line: the title linked, a print or free badge, then the theater in small mono."""
+    title = html_mod.escape(html_mod.unescape(f.title), quote=False)
+    link = html_mod.escape(film_link(f, day, site), quote=True)
+    out = f'<a href="{link}" style="color:{SCREEN};text-decoration:none;border-bottom:1px solid {AMBER};">{title}</a>'
+    if f.gauge:
+        out += _badge(f.gauge)
+    if f.free:
+        out += _badge("free", fill=True)
+    out += f'<span style="font-family:{MONO};font-size:12px;color:{MUTED};"> &nbsp;@ {html_mod.escape(where(f, day), quote=False)}</span>'
+    return out
 
 
 def render_email_html(issue: Issue, site: str = "https://damovies.org", contact: str | None = None) -> str:
-    """The issue as compact HTML for the email: one film per line, tight spacing.
-
-    Buttondown's Markdown lists take its template's list spacing, which the
-    free plan cannot restyle, so the body is HTML with the spacing inline.
-    Markdown passes block HTML through untouched.
     """
-    H2 = 'style="font-size:19px;line-height:1.2;margin:22px 0 6px 0;"'
-    H3 = 'style="font-size:15px;line-height:1.2;margin:14px 0 2px 0;"'
-    P = 'style="margin:0 0 4px 0;line-height:1.45;"'
-    SMALL = 'style="margin:0 0 4px 0;font-size:12px;line-height:1.4;color:#6b6457;"'
+    The issue as HTML for the email, in the site's look: a mono crimson kicker
+    and an amber rule for each section, mono day labels, one serif film line
+    per film with the theater in small mono, badges for prints and free shows.
+    Everything is inline (mail clients drop stylesheets); Buttondown's Markdown
+    mode passes block HTML through untouched.
+    """
+    FILM = f'style="margin:0 0 6px 0;font-family:{SERIF};font-size:16px;line-height:1.4;color:{INK};"'
+    DAY = f'style="margin:16px 0 6px 0;font-family:{MONO};font-size:12px;line-height:1.4;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:{MUTED};"'
+    SMALL = f'style="margin:0 0 4px 0;font-family:{MONO};font-size:11px;line-height:1.5;color:{MUTED};"'
+
+    def section(title: str) -> str:
+        return (f'<p style="margin:26px 0 0 0;font-family:{MONO};font-size:11px;line-height:1.4;letter-spacing:.2em;text-transform:uppercase;color:{CRIMSON};">{title}</p>\n'
+                f'<div style="height:2px;background:{AMBER};margin:4px 0 12px 0;font-size:0;line-height:0;">&nbsp;</div>')
+
     out: list[str] = []
     if issue.specials:
-        out.append(f"<h2 {H2}>Weekly Specials</h2>")
-        out.append(f"<p {P}>" + "<br>\n".join(_film_html(f, None, site) for f in issue.specials) + "</p>")
-        out.append('<hr style="border:0;border-top:1px solid #ddd;margin:18px 0;">')
-    for heading, days in (("This Weekend:", issue.weekend), ("Next Week:", issue.next_week)):
+        out.append(section("Weekly Specials"))
+        out.extend(f"<p {FILM}>{_film_html(f, None, site)}</p>" for f in issue.specials)
+    for heading, days in (("This Weekend", issue.weekend), ("Next Week", issue.next_week)):
         if not days:
             continue
-        out.append(f"<h2 {H2}>{heading}</h2>")
+        out.append(section(heading))
         for d, films in days.items():
             if not films:
                 continue
-            out.append(f"<h3 {H3}>{day_heading(d)}</h3>")
-            out.append(f"<p {P}>" + "<br>\n".join(_film_html(f, d, site) for f in films) + "</p>")
-        out.append('<hr style="border:0;border-top:1px solid #ddd;margin:18px 0;">')
-    out.append(f'<p {SMALL}>Every showtime, with filters by theater and format: <a href="{site}" style="color:#6b6457;">{site.replace("https://", "")}</a>.</p>')
+            out.append(f"<h3 {DAY}>{day_heading(d)}</h3>")
+            out.extend(f"<p {FILM}>{_film_html(f, d, site)}</p>" for f in films)
+    out.append(f'<div style="height:1px;background:#e4dcc8;margin:26px 0 12px 0;font-size:0;line-height:0;">&nbsp;</div>')
+    out.append(f'<p {SMALL}>Every showtime, with filters by theater and format: <a href="{site}" style="color:{MUTED};">{site.replace("https://", "")}</a>.</p>')
     if contact:
         out.append(f"<p {SMALL}>Did I miss something? Have a movie you want listed? Send me a note at {html_mod.escape(contact)}!</p>")
     return "\n".join(out) + "\n"
 
 
+DESIGN_DIR = __import__("pathlib").Path(__file__).resolve().parent / "design"
+
+
 def render_html(issue: Issue, site: str = "https://damovies.org", contact: str | None = None) -> str:
-    """A plain preview of the issue for the workflow's artifacts and the `--out` file."""
-    md = render_markdown(issue, site, contact)
-    body = []
-    for block in md.split("\n\n"):
-        block = block.strip()
-        if not block:
-            continue
-        if block.startswith("## "):
-            body.append(f"<h2>{_inline(block[3:])}</h2>")
-        elif block.startswith("# "):
-            body.append(f"<h1>{_inline(block[2:])}</h1>")
-        elif block == "---":
-            body.append("<hr>")
-        elif all(line.startswith("- ") for line in block.splitlines()):
-            body.append("<ul>" + "".join(f"<li>{_inline(l[2:])}</li>" for l in block.splitlines()) + "</ul>")
-        else:
-            body.append(f"<p>{_inline(block)}</p>")
-    return ("<!doctype html><meta charset=utf-8><title>" + html_mod.escape(issue.title) + "</title>"
-            "<style>body{max-width:40em;margin:2em auto;font:16px/1.5 Georgia,serif;color:#222}h1{font-size:1.4em}h2{font-size:1.1em}</style>"
-            f"<p><strong>{html_mod.escape(issue.title)}</strong><br>{html_mod.escape(issue.subtitle)}</p>" + "\n".join(body))
+    """
+    A preview of the whole email (the workflow's artifact and the `--out` file):
+    the design's header and footer around the body, on a page styled like
+    Buttondown's Classic template, with the site's own copy of the wordmark.
+    """
+    header = (DESIGN_DIR / "header.html").read_text().replace("{{WORDMARK_URL}}", f"{site}/newsletter/wordmark.png").replace("{{ email.absolute_url }}", "#")
+    footer = (DESIGN_DIR / "footer.html").read_text().replace("{{ unsubscribe_url }}", "#")
+    return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            f"<title>{html_mod.escape(issue.title)}</title>"
+            "<style>body{margin:0;padding:24px 12px;background:#2a2621;font-family:Georgia,serif;color:#222018}"
+            ".card{max-width:600px;margin:0 auto;background:#fbf7ee;border:1px solid #e4dcc8}.card .body{padding:8px 28px 24px}"
+            "h1.subject{font:bold 26px/1.2 Georgia,serif;color:#141210;margin:18px 0 4px}"
+            ".description{font:13px/1.4 Georgia,serif;color:#6b6457;margin:0 0 10px}</style>"
+            f'<div class="card">{header}<div class="body"><h1 class="subject">{html_mod.escape(issue.title)}</h1>'
+            f'<p class="description">{html_mod.escape(issue.subtitle)}</p>{render_email_html(issue, site, contact)}</div>{footer}</div>')
 
 
 def _inline(md: str) -> str:
