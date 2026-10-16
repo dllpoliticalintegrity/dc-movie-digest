@@ -21,7 +21,9 @@ newsletter:
   # newsletter-domains workflow). Blank = Buttondown's defaults.
   #   sending_domain – subdomain delegated to Buttondown for sending (its "managed" setup: two NS records)
   #   from_address   – the From address, at the sending domain
-  #   hosting_domain – where the archive lives (one CNAME to custom-domains.buttondown.com)
+  #   hosting_domain – where the archive lives (one CNAME to custom-domains.buttondown.com);
+  #                    blank keeps the archive at buttondown.com/<username>. It cannot be the
+  #                    sending subdomain (NS and CNAME records cannot share a name).
   sending_domain: "newsletter.damovies.org"
   from_address: "newsletter@newsletter.damovies.org"
-  hosting_domain: "news.damovies.org"
+  hosting_domain: ""
