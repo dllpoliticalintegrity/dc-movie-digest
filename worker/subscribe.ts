@@ -54,6 +54,8 @@ export async function createSubscriber(
   try { data = await res.json() } catch { /* no body */ }
   if (res.ok) return data.type === 'regular' || data.type === 'premium' ? { status: 'subscribed' } : { status: 'pending' }
   const code = data.code ?? ''
+  // Buttondown's own quota (100 subscriber requests a day) or a 429: not this address's fault
+  if (res.status === 429 || /rate_limit/i.test(code)) return { status: 'unavailable' }
   if (/invalid/i.test(code) || /email/i.test(code) && /valid/i.test(data.detail ?? '')) return { status: 'invalid' }
   if (/already|exists|duplicate/i.test(code)) return { status: 'subscribed' }
   return { status: 'rejected', detail: data.detail || code || `Buttondown answered ${res.status}` }

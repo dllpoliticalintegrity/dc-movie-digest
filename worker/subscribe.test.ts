@@ -34,6 +34,8 @@ describe('createSubscriber', () => {
     expect(await createSubscriber('KEY', 'me@example.com')).toEqual({ status: 'invalid' })
     api.mockResolvedValueOnce(json(400, { code: 'subscriber_suppressed', detail: 'This address is blocked.' }))
     expect(await createSubscriber('KEY', 'me@example.com')).toEqual({ status: 'rejected', detail: 'This address is blocked.' })
+    api.mockResolvedValueOnce(json(400, { code: 'rate_limited', detail: "You've hit the limit of 100 subscriber requests for today." }))
+    expect(await createSubscriber('KEY', 'me@example.com')).toEqual({ status: 'unavailable' })
     api.mockResolvedValueOnce(json(401, { detail: 'bad key' }))
     expect(await createSubscriber('KEY', 'me@example.com')).toEqual({ status: 'unavailable' })
     api.mockRejectedValueOnce(new TypeError('down'))
