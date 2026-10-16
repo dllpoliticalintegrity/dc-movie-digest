@@ -40,6 +40,7 @@ def test_create_sends_the_confirmation_and_falls_back_to_the_bypass_header(capsy
         return (status, {}, json.dumps(body))
 
     responses.add_callback(responses.POST, f"{API}/subscribers", callback=cb, content_type="application/json")
+    responses.get(f"{API}/subscribers/pat@gmail.com", json={"detail": "not found"}, status=404)
     monkeypatch.setenv("BUTTONDOWN_API_KEY", "k")
     assert rb.main(["--days", "30"]) == 0
     assert len(seen) == 2
@@ -51,6 +52,21 @@ def test_create_sends_the_confirmation_and_falls_back_to_the_bypass_header(capsy
     out = capsys.readouterr().out
     assert "created (confirmation email sent): 1" in out
     assert "pat@gmail.com" not in out and "p…@gmail.com" in out
+
+
+@responses.activate
+def test_leaves_people_already_on_the_list_alone(capsys, monkeypatch):
+    _log([
+        {"id": "1", "creation_date": "2026-10-16T16:51:37+00:00", "status_code": 400, "method": "POST", "path": "/v1/subscribers", "_sent": json.dumps({"email_address": "pat@gmail.com"})},
+        {"id": "2", "creation_date": "2026-10-16T16:50:00+00:00", "status_code": 400, "method": "POST", "path": "/v1/subscribers", "_sent": json.dumps({"email_address": "kim@gmail.com"})},
+    ])
+    responses.get(f"{API}/subscribers/pat@gmail.com", json={"email_address": "pat@gmail.com", "type": "unactivated"})
+    responses.get(f"{API}/subscribers/kim@gmail.com", json={"email_address": "kim@gmail.com", "type": "regular"})
+    monkeypatch.setenv("BUTTONDOWN_API_KEY", "k")
+    assert rb.main([]) == 0
+    assert not [c for c in responses.calls if c.request.method == "POST"]   # no second confirmation email
+    out = capsys.readouterr().out
+    assert "already subscribed: 1" in out and "confirmation email not yet clicked: 1" in out
 
 
 @responses.activate

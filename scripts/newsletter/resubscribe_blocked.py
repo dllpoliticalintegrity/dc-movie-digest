@@ -58,6 +58,15 @@ def blocked_attempts(api_key: str, since: datetime) -> list[dict[str, Any]]:
     return sorted(seen.values(), key=lambda e: e["last"] or "", reverse=True)
 
 
+def existing(api_key: str, email: str) -> str | None:
+    """The subscriber's current type (regular, unactivated, unsubscribed, ...) if Buttondown has the address; None if not."""
+    resp = requests.get(f"{API}/subscribers/{email}", headers={"Authorization": f"Token {api_key}"}, timeout=30)
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    return str(resp.json().get("type") or "")
+
+
 def create(api_key: str, attempt: dict[str, Any], bypass: bool = False) -> tuple[str, str]:
     """('created' | 'exists' | 'blocked' | 'failed', detail)."""
     body: dict[str, Any] = {"email_address": attempt["email"], "type": "unactivated"}
@@ -103,8 +112,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     bypass_used = 0
-    tally: dict[str, list[str]] = {"created": [], "exists": [], "blocked": [], "failed": []}
+    tally: dict[str, list[str]] = {"created": [], "exists": [], "pending": [], "blocked": [], "failed": []}
     for e in attempts:
+        # already on the list (confirmed, or waiting on their confirmation email): leave them be, no second email
+        have = existing(api_key, e["email"])
+        if have and have not in ("unsubscribed", "churned"):
+            outcome, detail = ("pending" if have == "unactivated" else "exists"), f"type={have}"
+            tally[outcome].append(e["email"])
+            log.info("%s: %s — %s", outcome, mask_emails(e["email"]), detail)
+            continue
         outcome, detail = create(api_key, e)
         if outcome == "blocked" and bypass_used < BYPASS_PER_HOUR:
             bypass_used += 1
@@ -116,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     print()
     print(f"created (confirmation email sent): {len(tally['created'])}")
     print(f"already subscribed: {len(tally['exists'])}")
+    print(f"already added, confirmation email not yet clicked: {len(tally['pending'])}")
     if tally["blocked"]:
         print(f"::warning::still blocked by the firewall, run again in an hour: {', '.join(mask_emails(x) for x in tally['blocked'])}")
     if tally["failed"]:
