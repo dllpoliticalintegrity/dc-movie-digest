@@ -7,12 +7,26 @@ export const SORTS: { key: Sort; label: string }[] = [
   { key: 'az', label: 'a–z' },
 ]
 
-/** "Featured" puts film prints, then older films, then series screenings first, like the calendar. */
+/** Every showtime of the film is behind us. */
+export function isOver(film: FilmDay, now: Date = new Date()): boolean {
+  return film.showtimes.every(s => new Date(s.start_at).getTime() < now.getTime())
+}
+
+/**
+ * Films whose showtimes have all passed go to the end, greyed on the wall;
+ * within each group, "featured" puts film prints, then older films, then
+ * series screenings first (like the calendar), "most" by showtime count, "az"
+ * by title.
+ */
 export function sortFilms(films: FilmDay[], sort: Sort, now: Date = new Date()): FilmDay[] {
   const year = now.getFullYear()
   const byTitle = (a: FilmDay, b: FilmDay) => a.title.localeCompare(b.title)
-  const copy = [...films]
-  if (sort === 'az') return copy.sort(byTitle)
-  if (sort === 'most') return copy.sort((a, b) => b.showtimes.length - a.showtimes.length || byTitle(a, b))
-  return copy.sort((a, b) => filmScore(b, year) - filmScore(a, year) || b.showtimes.length - a.showtimes.length || byTitle(a, b))
+  const order = (a: FilmDay, b: FilmDay) => {
+    if (sort === 'az') return byTitle(a, b)
+    if (sort === 'most') return b.showtimes.length - a.showtimes.length || byTitle(a, b)
+    return filmScore(b, year) - filmScore(a, year) || b.showtimes.length - a.showtimes.length || byTitle(a, b)
+  }
+  const live = films.filter(f => !isOver(f, now)).sort(order)
+  const over = films.filter(f => isOver(f, now)).sort(order)
+  return [...live, ...over]
 }

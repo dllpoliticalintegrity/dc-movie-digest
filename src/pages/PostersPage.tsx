@@ -15,14 +15,14 @@ import { useWeekNavigation } from '@/hooks/useWeekNavigation'
 import { useScreeningsForWeek } from '@/hooks/useScreenings'
 import type { ScreeningRow } from '@/lib/supabase-types'
 import { groupByFilm, type FilmDay } from '@/lib/films'
-import { SORTS, sortFilms, type Sort } from '@/lib/posterSort'
+import { SORTS, sortFilms, isOver, type Sort } from '@/lib/posterSort'
 import { FILM_GAUGES } from '@/lib/formats'
-import { isoDateString, isPast } from '@/lib/dates'
+import { isoDateString } from '@/lib/dates'
 
 /**
  * The home page: a poster for every film showing in the week (`/` = this
  * week, `/posters/:isoDate` = another); a poster opens that film's showtimes
- * for the week. Films whose showtimes have all passed stay in place, greyed.
+ * for the week. Films whose showtimes have all passed sink to the end, greyed.
  */
 export function PostersPage() {
   const f = useFilterState()
@@ -96,8 +96,8 @@ export function PostersPage() {
 function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlySet<string>; onOpen: () => void }) {
   const theaters = new Set(film.showtimes.map(s => s.theater)).size
   const gauge = film.showtimes.find(s => s.format && FILM_GAUGES.has(s.format))?.format ?? null
-  // every showtime this week has passed: keep the poster, greyed out
-  const over = film.showtimes.every(s => isPast(s.start_at))
+  // every showtime this week has passed: the poster stays, greyed, after the films still to come
+  const over = isOver(film)
   const count = `${film.showtimes.length} showtime${film.showtimes.length === 1 ? '' : 's'}`
   return (
     <li data-over={over || undefined}>

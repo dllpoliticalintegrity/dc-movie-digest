@@ -96,6 +96,17 @@ describe('sortFilms', () => {
     expect(sortFilms(films, 'az', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown'])
   })
 
+  it('moves films whose showtimes have all passed to the end, whatever the sort', () => {
+    const films = groupByFilm(rows)   // "Gone Already" (1960, Oct 6) would lead "featured" and "a–z" on its own merits
+    const now = new Date(2026, 9, 9)
+    expect(sortFilms(films, 'featured', now).map(f => f.title)).toEqual(['Chinatown', 'Brand New Thing', 'Gone Already'])
+    expect(sortFilms(films, 'az', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown', 'Gone Already'])
+    expect(sortFilms(films, 'most', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown', 'Gone Already'])
+    // before any of them has happened, the natural order holds
+    expect(sortFilms(films, 'az', new Date(2026, 9, 1)).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown', 'Gone Already'])
+    expect(sortFilms(films, 'featured', new Date(2026, 9, 1)).map(f => f.title)).toEqual(['Chinatown', 'Gone Already', 'Brand New Thing'])
+  })
+
   it('greys out a film whose showtimes this week have all passed', () => {
     renderAt('/posters/2026-10-05')
     const gone = screen.getByRole('link', { name: 'Gone Already (1960): 1 showtime this week, all passed' })
@@ -105,6 +116,9 @@ describe('sortFilms', () => {
     const live = screen.getByRole('link', { name: /^Chinatown/ })
     expect(live.closest('li')).not.toHaveAttribute('data-over')
     expect(live.querySelector('.grayscale')).toBeNull()
+    // and it sits at the end of the wall
+    const items = within(screen.getByTestId('poster-grid')).getAllByRole('listitem')
+    expect(items.at(-1)).toHaveAttribute('data-over', 'true')
   })
 
   it('is the home page: this week lives at / and other weeks at /posters/:date', () => {
