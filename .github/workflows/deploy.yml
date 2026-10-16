@@ -46,13 +46,10 @@ jobs:
           packageManager: bun
           command: deploy
           # The Worker reads screenings for page metadata and the sitemap with
-          # the same project URL and anon key the bundle carries, and creates
-          # newsletter subscribers through Buttondown's API (/api/subscribe).
+          # the same project URL and anon key the bundle carries.
           secrets: |
             SUPABASE_URL
             SUPABASE_ANON_KEY
-            BUTTONDOWN_API_KEY
         env:
           SUPABASE_URL: ${{ env.VITE_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ env.VITE_SUPABASE_ANON_KEY }}
-          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}

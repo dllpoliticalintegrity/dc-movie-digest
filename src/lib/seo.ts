@@ -143,6 +143,7 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
       if (arg) return missing('page')
       return titled('About', `${reg.site.name} is a daily-updated guide to repertory, art-house, museum and special film screenings around Washington, DC, modeled on Los Angeles's Revival Houses. Where the showtimes come from and how to add a theater.`)
     case 'newsletter':
+      if (arg === 'thanks') return titled('Check your inbox', 'You signed up for the newsletter; a confirmation email is on its way.', { noindex: true })
       if (arg) return missing('page')
       return titled('The weekly newsletter', `One short email every Thursday: the re-releases, repertory screenings and special showings around Washington, DC for the coming week, day by day. Free.`)
     default:

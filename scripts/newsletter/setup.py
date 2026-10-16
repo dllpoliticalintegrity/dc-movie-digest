@@ -74,7 +74,8 @@ def setting_groups(settings: dict[str, Any], images: dict[str, str] | None = Non
             "icon": icon,
             "icon_alt_text": f"{name} marquee icon",
             "image": wordmark,
-            "subscription_redirect_url": f"{site}/newsletter?status=pending",
+            # shown inside the site's signup frame right after the form is submitted
+            "subscription_redirect_url": f"{site}/newsletter/thanks",
             "subscription_confirmation_redirect_url": f"{site}/newsletter?status=confirmed",
         },
         "templates": {

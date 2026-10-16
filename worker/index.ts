@@ -5,8 +5,7 @@
  * with the route's own title, description, canonical URL, Open Graph tags and,
  * for screenings and theaters, schema.org structured data, so crawlers and
  * link previews see a real page instead of the one generic shell. It also
- * answers /sitemap.xml from the registry and the upcoming screenings, and
- * /api/subscribe for the newsletter form (worker/subscribe.ts).
+ * answers /sitemap.xml from the registry and the upcoming screenings.
  */
 import { routeMeta, screeningMeta, type PageMeta } from '../src/lib/seo'
 import { movieTheaterLd, screeningEventLd, type JsonLd } from '../src/lib/jsonld'
@@ -15,7 +14,6 @@ import { REGISTRY } from './registry'
 import { applyMeta } from './html'
 import { dbFromEnv, fetchScreening, fetchUpcomingAt, fetchUpcomingStubs } from './supabase'
 import { renderSitemap, sitemapUrls } from './sitemap'
-import { handleSubscribe } from './subscribe'
 
 /** Paths with a file extension are assets; anything the asset worker has not already served gets index.html. */
 const looksLikeFile = (pathname: string) => /\.[a-z0-9]{1,8}$/i.test(pathname)
@@ -49,7 +47,6 @@ async function sitemap(env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
-    if (url.pathname === '/api/subscribe') return handleSubscribe(request, env)
     if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
     if (url.pathname === '/sitemap.xml') return sitemap(env)
     if (looksLikeFile(url.pathname)) return env.ASSETS.fetch(request)

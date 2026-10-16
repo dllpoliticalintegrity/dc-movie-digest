@@ -21,7 +21,11 @@ const trim = (s: string | undefined) => (s ?? '').trim().replace(/\/+$/, '')
 /** Buttondown username, '' when the newsletter is not set up yet. */
 export const NEWSLETTER_USERNAME: string = trim(SITE.newsletter?.username)
 export const NEWSLETTER_ENABLED: boolean = NEWSLETTER_USERNAME !== ''
-/** The site's own signup endpoint (the Worker creates the subscriber through Buttondown's API). */
-export const NEWSLETTER_SUBSCRIBE_ACTION = '/api/subscribe'
+/** Buttondown's embeddable signup form (it carries Buttondown's spam check and sends the confirmation email). */
+export const NEWSLETTER_EMBED_URL: string = `https://buttondown.com/${NEWSLETTER_USERNAME}?as_embed=true`
+/** Buttondown's origin, for the message the thank-you page posts back to the embedding page. */
+export const SITE_ORIGIN: string = trim(SITE.url)
+/** window message the thank-you page sends its parent once someone has signed up through the embedded form */
+export const SUBSCRIBED_MESSAGE = 'dcmd:subscribed'
 /** The newsletter's public page and archive. */
 export const NEWSLETTER_ARCHIVE_URL: string = trim(SITE.newsletter?.archive_url) || `https://buttondown.com/${NEWSLETTER_USERNAME}`

@@ -8,8 +8,9 @@ import { SignupForm } from './SignupForm'
 /**
  * The newsletter signup popup: 30 seconds into a visit (unless snoozed or
  * already signed up), or at once from the header's Sign Up button.
- * "No thanks" snoozes it for 60 days; a successful signup retires it (the
- * popup stays open to say "check your inbox" until closed).
+ * "No thanks" snoozes it for 60 days; a signup through the embedded form
+ * (reported by the thank-you page inside it) retires it, and the popup stays
+ * open until closed.
  */
 export function NewsletterPrompt() {
   const { pathname } = useLocation()
@@ -43,6 +44,7 @@ export function NewsletterPrompt() {
       <p className="font-serif text-sm text-cream/85 mt-2">
         One short email a week: the re-releases, repertory screenings and special showings around DC, day by day. Free, no spam.
       </p>
+      {done && <p role="status" className="font-mono text-xs text-marquee mt-2">Thanks! Check your inbox for the confirmation email.</p>}
       <div className="mt-4"><SignupForm compact onSubmitted={subscribed} /></div>
       <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-xs">
         <button onClick={dismiss} className="underline text-muted hover:text-cream">{done ? 'Close' : 'No thanks'}</button>

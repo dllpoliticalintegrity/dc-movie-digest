@@ -6,7 +6,7 @@ import scripts.newsletter.setup as setup
 def test_setting_groups_read_the_design_files():
     groups = setup.setting_groups({"name": "Da MoVies", "url": "https://damovies.org"})
     assert groups["identity"]["image"] == "https://damovies.org/newsletter/wordmark.png"
-    assert groups["identity"]["subscription_redirect_url"] == "https://damovies.org/newsletter?status=pending"
+    assert groups["identity"]["subscription_redirect_url"] == "https://damovies.org/newsletter/thanks"
     assert groups["templates"] == {"template": "classic", "archive_theme": "classic"}
     assert "{{ unsubscribe_url }}" in groups["header_footer"]["footer"]
     assert groups["header_footer"]["footer"].count("font-size:11px") == 3   # every footer paragraph, not just the wrapper

@@ -63,6 +63,6 @@ describe('Header mobile menu', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getAllByRole('button', { name: 'Sign up' })[0])
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument()
+    expect(screen.getByTitle('Newsletter signup')).toBeInTheDocument()
   })
 })

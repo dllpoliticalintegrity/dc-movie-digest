@@ -10,6 +10,7 @@ import { AreaPage } from './pages/AreaPage'
 import { ScreeningPage } from './pages/ScreeningPage'
 import { AboutPage } from './pages/AboutPage'
 import { NewsletterPage } from './pages/NewsletterPage'
+import { NewsletterThanksPage } from './pages/NewsletterThanksPage'
 
 const MapPage = lazy(() => import('./pages/MapPage').then(m => ({ default: m.MapPage })))
 
@@ -37,6 +38,7 @@ export default function App() {
       <Route path="/map" element={<Suspense fallback={<div className="font-mono text-xs text-muted p-6">Loading map…</div>}><MapPage /></Suspense>} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/newsletter" element={<NewsletterPage />} />
+      <Route path="/newsletter/thanks" element={<NewsletterThanksPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

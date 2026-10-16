@@ -16,12 +16,4 @@ interface Env {
   /** Supabase project URL and anon key, set as Worker secrets by the deploy workflow */
   SUPABASE_URL?: string
   SUPABASE_ANON_KEY?: string
-  /** Buttondown API key, for /api/subscribe */
-  BUTTONDOWN_API_KEY?: string
-  /** Cloudflare rate limiter for /api/subscribe (wrangler.jsonc → ratelimits) */
-  SUBSCRIBE_LIMITER?: RateLimit
-}
-
-interface RateLimit {
-  limit(options: { key: string }): Promise<{ success: boolean }>
 }
