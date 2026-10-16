@@ -153,6 +153,15 @@ def main(argv: list[str] | None = None) -> int:
     newsletter_id = newsletter["id"] if isinstance(newsletter, dict) else str(newsletter)
 
     if a.dry_run:
+        current = requests.get(f"{API}/newsletters/{newsletter_id}", headers=bd_headers(api_key), timeout=30).json()
+        print("currently in Buttondown:")
+        for field in ("email_domain", "email_address", "domain"):
+            print(f"  {field:<14} {current.get(field) or '(not set)'}")
+        try:
+            sd = sending_requirements(api_key, newsletter_id)
+            print(f"  sending domain {sd.get('domain')}: status {sd.get('status')}")
+        except requests.HTTPError as e:
+            print(f"  sending domain: {e.response.status_code if e.response is not None else e}")
         print(f"would set email_domain={sending_domain or '-'} domain={hosting_domain or '-'} email_address={from_address or '-'} on newsletter {newsletter_id}")
         print("Cloudflare DNS token:", "present (records would be created)" if cf_token else "absent (records would be printed for manual entry)")
         return 0
