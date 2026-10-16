@@ -6,20 +6,25 @@ from scripts.newsletter.setup import API
 SENDING = {
     "domain": "mail.damovies.org", "status": "pending", "warnings": [],
     "requirements": [
-        {"record_type": "NS", "name": "mail.damovies.org", "required_values": ["ns1.buttondown.com", "ns2.buttondown.com"], "is_valid": False, "context": "managed"},
         {"record_type": "TXT", "name": "pm._domainkey.mail.damovies.org", "required_value": "k=rsa; p=ABC", "is_valid": False, "context": "manual"},
+        {"record_type": "CNAME", "name": "pm-bounces.mail.damovies.org", "required_value": "pm.mtasv.net", "is_valid": False, "context": "manual"},
+        {"record_type": "NS", "name": "mail.damovies.org", "required_values": ["ns1.buttondown.com", "ns2.buttondown.com"], "is_valid": False, "context": "managed"},
     ],
 }
+MANUAL_ONLY = {"domain": "mail.damovies.org", "status": "pending", "requirements": SENDING["requirements"][:2]}
 HOSTING = {"domain": "news.damovies.org", "record_type": "CNAME", "data": ["custom-domains.buttondown.com"], "status": "pending"}
 
 
-def test_plan_records_collects_every_value_once():
+def test_plan_records_prefers_the_managed_setup_and_collects_every_value_once():
     recs = dm.plan_records(SENDING, HOSTING)
     assert recs == [
         {"type": "NS", "name": "mail.damovies.org", "content": "ns1.buttondown.com"},
         {"type": "NS", "name": "mail.damovies.org", "content": "ns2.buttondown.com"},
-        {"type": "TXT", "name": "pm._domainkey.mail.damovies.org", "content": "k=rsa; p=ABC"},
         {"type": "CNAME", "name": "news.damovies.org", "content": "custom-domains.buttondown.com"},
+    ]
+    assert dm.plan_records(MANUAL_ONLY, None) == [
+        {"type": "TXT", "name": "pm._domainkey.mail.damovies.org", "content": "k=rsa; p=ABC"},
+        {"type": "CNAME", "name": "pm-bounces.mail.damovies.org", "content": "pm.mtasv.net"},
     ]
     assert dm.plan_records(None, None) == []
     assert dm.zone_of("mail.damovies.org") == "damovies.org"
@@ -71,6 +76,7 @@ def test_main_sets_domains_prints_records_and_waits_for_verification(monkeypatch
     assert patches == [{"email_domain": "mail.damovies.org"}, {"domain": "news.damovies.org"}]   # the From address waits for verification
     out = capsys.readouterr().out
     assert "NS     mail.damovies.org" in out and "ns2.buttondown.com" in out
+    assert "pm._domainkey" not in out   # the manual alternative is not listed when the managed pair is offered
     assert "CNAME  news.damovies.org" in out
     assert "sending domain status: pending" in out
     assert "will be set once the sending domain verifies" in out

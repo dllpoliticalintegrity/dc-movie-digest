@@ -49,9 +49,18 @@ def hosting_requirement(api_key: str, newsletter_id: str) -> dict[str, Any] | No
 
 
 def plan_records(sending: dict[str, Any] | None, hosting: dict[str, Any] | None) -> list[dict[str, str]]:
-    """The DNS records to hold: {type, name, content} from Buttondown's answers (managed NS records included)."""
+    """
+    The DNS records to hold: {type, name, content} from Buttondown's answers.
+    Buttondown lists both of its setups for a sending domain: the "managed" one
+    (two NS records delegating the subdomain to it) and the "manual" one (DKIM,
+    bounce, tracking, MX, DMARC records). They are alternatives; the managed
+    pair is what Buttondown recommends and what Cloudflare's guide describes,
+    so when it is offered only those are planned.
+    """
     out: list[dict[str, str]] = []
-    for req in (sending or {}).get("requirements") or []:
+    reqs = (sending or {}).get("requirements") or []
+    managed = [r for r in reqs if str(r.get("context") or "").lower() == "managed" or str(r.get("record_type") or "").upper() == "NS"]
+    for req in managed or reqs:
         rtype = str(req.get("record_type") or "").upper()
         name = str(req.get("name") or "")
         values = req.get("required_values") or ([req.get("required_value")] if req.get("required_value") else [])
@@ -115,10 +124,10 @@ def zone_of(domain: str) -> str:
 
 def print_records(records: list[dict[str, str]], sending: dict[str, Any] | None) -> None:
     valid = {str(r.get("name") or ""): r.get("is_valid") for r in (sending or {}).get("requirements") or []}
-    print(f"{'TYPE':<6} {'NAME':<40} {'VALUE':<60} OK")
+    print(f"{'TYPE':<6} {'NAME':<36} {'OK':<8} VALUE")
     for r in records:
         ok = valid.get(r["name"])
-        print(f"{r['type']:<6} {r['name']:<40} {r['content'][:60]:<60} {'yes' if ok else ('' if ok is None else 'not yet')}")
+        print(f"{r['type']:<6} {r['name']:<36} {('yes' if ok else ('' if ok is None else 'not yet')):<8} {r['content']}")
 
 
 def main(argv: list[str] | None = None) -> int:
