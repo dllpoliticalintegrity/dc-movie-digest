@@ -16,6 +16,10 @@ on:
         description: "true = only print how Buttondown answers a few parameter combinations"
         required: false
         default: "false"
+      filters:
+        description: "server-side filters, space separated, e.g. method=POST path=/v1/subscribers"
+        required: false
+        default: ""
 
 jobs:
   requests:
@@ -32,4 +36,5 @@ jobs:
           ARGS="--days ${{ github.event.inputs.days || '14' }}"
           if [ "${{ github.event.inputs.all }}" = "true" ]; then ARGS="$ARGS --all"; fi
           if [ "${{ github.event.inputs.probe }}" = "true" ]; then ARGS="$ARGS --probe"; fi
+          for f in ${{ github.event.inputs.filters }}; do ARGS="$ARGS --filter $f"; done
           python -m scripts.newsletter.requests_log $ARGS

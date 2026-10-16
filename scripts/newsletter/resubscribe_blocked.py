@@ -32,8 +32,8 @@ SKIP_DOMAINS = ("example.com", "example.org", "example.net", ".test", ".invalid"
 def blocked_attempts(api_key: str, since: datetime) -> list[dict[str, Any]]:
     """Distinct addresses whose POST /v1/subscribers was refused, oldest attempt's details, newest first by last try."""
     seen: dict[str, dict[str, Any]] = {}
-    # only the refused subscriber creations, filtered by Buttondown so the log is not read page by page
-    refused = list_requests(api_key, since, filters={"method": "POST", "path": "/v1/subscribers"})
+    # only the refused subscriber creations, filtered by Buttondown (it returns at most the newest 100 matches)
+    refused = list_requests(api_key, since, filters={"method": "POST", "path": "/v1/subscribers", "status_code": 400})
     posts = [r for r in refused if str(r.get("method", "")).upper() == "POST" and "/subscribers" in str(r.get("path", ""))]
     log.info("%d refused requests, %d of them subscriber creations", len(refused), len(posts))
     for r in posts:

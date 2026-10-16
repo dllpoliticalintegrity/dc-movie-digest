@@ -13,20 +13,16 @@ def test_explain_reads_buttondown_error_bodies():
 
 
 @responses.activate
-def test_lists_failures_across_pages_and_formats_them():
-    page1 = [{"id": f"f{i}", "creation_date": "2026-10-15T13:00:00+00:00", "status_code": 200, "path": "/v1/api_requests", "method": "GET", "source": "python", "ip_address": "1.2.3.4"} for i in range(98)]
-    page1 = [
+def test_lists_failures_with_server_side_filters_and_formats_them():
+    responses.get(f"{rl.API}/api_requests", json={"results": [
         {"id": "a", "creation_date": "2026-10-15T13:42:21+00:00", "status_code": 400, "path": "/v1/emails", "method": "POST", "source": "python", "ip_address": "1.2.3.4"},
         {"id": "ok", "creation_date": "2026-10-15T13:40:00+00:00", "status_code": 201, "path": "/v1/emails", "method": "POST", "source": "python", "ip_address": "1.2.3.4"},
-        *page1,
-    ]
-    responses.get(f"{rl.API}/api_requests", json={"results": page1}, match=[responses.matchers.query_param_matcher({"page": "1"}, strict_match=False)])
-    responses.get(f"{rl.API}/api_requests", json={"results": [
         {"id": "b", "creation_date": "2026-10-11T04:00:00+00:00", "status_code": 400, "path": "/v1/subscribers", "method": "POST", "source": "api", "ip_address": "5.6.7.8"},
-    ]}, match=[responses.matchers.query_param_matcher({"page": "2"}, strict_match=False)])
+    ]}, match=[responses.matchers.query_param_matcher({"method": "POST"}, strict_match=False)])
     from datetime import datetime, timezone
-    rows = rl.list_requests("k", datetime(2026, 10, 1, tzinfo=timezone.utc))
+    rows = rl.list_requests("k", datetime(2026, 10, 1, tzinfo=timezone.utc), filters={"method": "POST"})
     assert [r["id"] for r in rows] == ["a", "b"]
+    assert "creation_date__gt" in responses.calls[0].request.url and "page=" not in responses.calls[0].request.url
     details = {
         "a": {"response_data": '{"code":"sending_requires_confirmation","detail":"needs the header"}', "request_data": '{"subject":"Movies in DC"}'},
         "b": {"response_data": '{"code":"subscriber_suppressed","detail":"blocked by your firewall."}', "request_data": '{"email_address":"someone@example.com"}'},

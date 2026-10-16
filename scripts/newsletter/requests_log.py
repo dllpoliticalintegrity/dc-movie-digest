@@ -34,29 +34,26 @@ def _headers(api_key: str) -> dict[str, str]:
     return {"Authorization": f"Token {api_key}"}
 
 
-PAGE_SIZE = 100
-MAX_PAGES = 50
+# Buttondown answers this endpoint with the newest 100 matches and ignores
+# `page` (checked with --probe), so the only way to see further back is to
+# filter server-side: method, path and status_code are honoured.
+WINDOW = 100
 
 
 def list_requests(api_key: str, since: datetime, *, failed_only: bool = True, filters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """
-    Every request since `since`, newest first (failures only unless
-    `failed_only` is False). Buttondown pages by number; `filters` are extra
-    query parameters it filters on server-side (method, path, status_code).
-    Reading the log is itself logged, so filter as much as possible.
+    The newest requests since `since` that match `filters` (server-side:
+    method, path, status_code), at most 100, newest first; failures only
+    unless `failed_only` is False. Reading the log is itself logged, so the
+    unfiltered view fills with these reads quickly: filter.
     """
-    out: list[dict[str, Any]] = []
-    for page in range(1, MAX_PAGES + 1):
-        params: dict[str, Any] = {"creation_date__gt": since.isoformat(), "ordering": "-creation_date", "page": page, **(filters or {})}
-        r = requests.get(f"{API}/api_requests", headers=_headers(api_key), params=params, timeout=30)
-        r.raise_for_status()
-        results = r.json().get("results", [])
-        for item in results:
-            if not failed_only or int(item.get("status_code") or 0) >= 400:
-                out.append(item)
-        if len(results) < PAGE_SIZE:
-            break
-    return out
+    params: dict[str, Any] = {"creation_date__gt": since.isoformat(), "ordering": "-creation_date", **(filters or {})}
+    r = requests.get(f"{API}/api_requests", headers=_headers(api_key), params=params, timeout=30)
+    r.raise_for_status()
+    results = r.json().get("results", [])
+    if len(results) >= WINDOW:
+        log.warning("Buttondown returns at most %d requests; older matches are cut off, narrow the filters", WINDOW)
+    return [item for item in results if not failed_only or int(item.get("status_code") or 0) >= 400]
 
 
 def request_detail(api_key: str, request_id: str) -> dict[str, Any]:
@@ -130,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--days", type=int, default=14)
     p.add_argument("--all", action="store_true", help="every request, not only failures")
     p.add_argument("--probe", action="store_true", help="print how Buttondown answers a few parameter combinations, then stop")
+    p.add_argument("--filter", action="append", default=[], metavar="KEY=VALUE", help="server-side filter, e.g. method=POST path=/v1/subscribers status_code=400 (repeatable)")
     a = p.parse_args(argv)
     api_key = os.environ.get("BUTTONDOWN_API_KEY", "").strip()
     if not api_key:
@@ -139,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.probe:
         probe(api_key, since)
         return 0
-    rows = list_requests(api_key, since, failed_only=not a.all)
+    filters = dict(f.split("=", 1) for f in a.filter if "=" in f)
+    rows = list_requests(api_key, since, failed_only=not a.all, filters=filters or None)
     details = {r["id"]: request_detail(api_key, r["id"]) for r in rows}
     kind = "requests" if a.all else "failed requests"
     print(f"{len(rows)} {kind} since {since.date()}\n")
