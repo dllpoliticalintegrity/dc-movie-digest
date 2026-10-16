@@ -12,6 +12,10 @@ on:
         description: "true = every request, not only failures"
         required: false
         default: "false"
+      probe:
+        description: "true = only print how Buttondown answers a few parameter combinations"
+        required: false
+        default: "false"
 
 jobs:
   requests:
@@ -27,4 +31,5 @@ jobs:
       - run: |
           ARGS="--days ${{ github.event.inputs.days || '14' }}"
           if [ "${{ github.event.inputs.all }}" = "true" ]; then ARGS="$ARGS --all"; fi
+          if [ "${{ github.event.inputs.probe }}" = "true" ]; then ARGS="$ARGS --probe"; fi
           python -m scripts.newsletter.requests_log $ARGS

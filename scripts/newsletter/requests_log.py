@@ -99,17 +99,46 @@ def format_rows(rows: list[dict[str, Any]], details: dict[str, dict[str, Any]]) 
     return "\n".join(lines)
 
 
+def probe(api_key: str, since: datetime) -> None:
+    """Print what Buttondown returns for a few parameter combinations (to pin down its paging and filtering)."""
+    combos = {
+        "bare": {},
+        "since": {"creation_date__gt": since.isoformat()},
+        "since+page1": {"creation_date__gt": since.isoformat(), "page": 1},
+        "since+page2": {"creation_date__gt": since.isoformat(), "page": 2},
+        "since+ordering": {"creation_date__gt": since.isoformat(), "ordering": "-creation_date"},
+        "since+ordering+page1": {"creation_date__gt": since.isoformat(), "ordering": "-creation_date", "page": 1},
+        "since+filters": {"creation_date__gt": since.isoformat(), "method": "POST", "path": "/v1/subscribers"},
+        "since+status": {"creation_date__gt": since.isoformat(), "status_code": 400},
+        "page99": {"page": 99},
+    }
+    for name, params in combos.items():
+        r = requests.get(f"{API}/api_requests", headers=_headers(api_key), params=params, timeout=30)
+        try:
+            data = r.json()
+        except ValueError:
+            data = {}
+        results = data.get("results") or []
+        dates = [x.get("creation_date", "")[:19] for x in results]
+        kinds = sorted({f"{x.get('method')} {x.get('path')} {x.get('status_code')}" for x in results})[:4]
+        print(f"{name:<22} HTTP {r.status_code}  count={data.get('count')}  results={len(results)}  next={data.get('next')!r}  newest={dates[:1]} oldest={dates[-1:]}  kinds={kinds}")
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser()
     p.add_argument("--days", type=int, default=14)
     p.add_argument("--all", action="store_true", help="every request, not only failures")
+    p.add_argument("--probe", action="store_true", help="print how Buttondown answers a few parameter combinations, then stop")
     a = p.parse_args(argv)
     api_key = os.environ.get("BUTTONDOWN_API_KEY", "").strip()
     if not api_key:
         print("BUTTONDOWN_API_KEY not set", file=sys.stderr)
         return 2
     since = datetime.now(timezone.utc) - timedelta(days=a.days)
+    if a.probe:
+        probe(api_key, since)
+        return 0
     rows = list_requests(api_key, since, failed_only=not a.all)
     details = {r["id"]: request_detail(api_key, r["id"]) for r in rows}
     kind = "requests" if a.all else "failed requests"
