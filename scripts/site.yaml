@@ -17,3 +17,11 @@ newsletter:
   archive_url: ""
   # Address printed at the end of each issue ("Did I miss something? …"); blank to omit
   contact_email: "dcmoviedigest@gmail.com"
+  # Custom domains, applied by `python -m scripts.newsletter.domains` (the
+  # newsletter-domains workflow). Blank = Buttondown's defaults.
+  #   sending_domain – subdomain delegated to Buttondown for sending (its "managed" setup: two NS records)
+  #   from_address   – the From address, at the sending domain
+  #   hosting_domain – where the archive lives (one CNAME to custom-domains.buttondown.com)
+  sending_domain: "mail.damovies.org"
+  from_address: "newsletter@mail.damovies.org"
+  hosting_domain: "news.damovies.org"

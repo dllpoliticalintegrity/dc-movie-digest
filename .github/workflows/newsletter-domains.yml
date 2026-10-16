@@ -1,0 +1,29 @@
+name: newsletter-domains
+# Sets the newsletter's sending and hosting domains (scripts/site.yaml) in
+# Buttondown, creates the DNS records in Cloudflare when CLOUDFLARE_DNS_TOKEN
+# is set (an "Edit zone DNS" token for the site's zone), and reports
+# verification. Re-run until both statuses read "valid".
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = only show what would be done"
+        required: false
+        default: "false"
+
+jobs:
+  domains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BUTTONDOWN_API_KEY:   ${{ secrets.BUTTONDOWN_API_KEY }}
+      CLOUDFLARE_DNS_TOKEN: ${{ secrets.CLOUDFLARE_DNS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
+          python -m scripts.newsletter.domains $ARGS
