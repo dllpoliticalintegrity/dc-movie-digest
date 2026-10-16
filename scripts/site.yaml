@@ -22,6 +22,6 @@ newsletter:
   #   sending_domain – subdomain delegated to Buttondown for sending (its "managed" setup: two NS records)
   #   from_address   – the From address, at the sending domain
   #   hosting_domain – where the archive lives (one CNAME to custom-domains.buttondown.com)
-  sending_domain: "mail.damovies.org"
-  from_address: "newsletter@mail.damovies.org"
+  sending_domain: "newsletter.damovies.org"
+  from_address: "newsletter@newsletter.damovies.org"
   hosting_domain: "news.damovies.org"
