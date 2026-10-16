@@ -32,16 +32,25 @@ SKIP_DOMAINS = ("example.com", "example.org", "example.net", ".test", ".invalid"
 def blocked_attempts(api_key: str, since: datetime) -> list[dict[str, Any]]:
     """Distinct addresses whose POST /v1/subscribers was refused, oldest attempt's details, newest first by last try."""
     seen: dict[str, dict[str, Any]] = {}
-    for r in list_requests(api_key, since):
-        if r.get("method") != "POST" or not str(r.get("path", "")).startswith("/v1/subscribers"):
-            continue
+    refused = list_requests(api_key, since)
+    posts = [r for r in refused if str(r.get("method", "")).upper() == "POST" and "/subscribers" in str(r.get("path", ""))]
+    log.info("%d refused requests, %d of them subscriber creations", len(refused), len(posts))
+    for r in posts:
         d = request_detail(api_key, r["id"])
+        raw = d.get("request_data")
         try:
-            sent = json.loads(d.get("request_data") or "{}")
+            sent = json.loads(raw) if isinstance(raw, str) else (raw or {})
         except json.JSONDecodeError:
+            log.warning("request %s: unreadable body %s", r["id"], mask_emails(str(raw)[:80]))
+            continue
+        if not isinstance(sent, dict):
+            log.warning("request %s: body is %s", r["id"], type(sent).__name__)
             continue
         email = str(sent.get("email_address") or "").strip().lower()
-        if not email or "@" not in email or email.endswith(SKIP_DOMAINS):
+        if not email or "@" not in email:
+            log.warning("request %s: no address in %s", r["id"], mask_emails(json.dumps(sent)[:120]))
+            continue
+        if email.endswith(SKIP_DOMAINS):
             continue
         entry = seen.setdefault(email, {"email": email, "ip": sent.get("ip_address"), "referrer": sent.get("referrer_url"), "attempts": 0, "last": r.get("creation_date")})
         entry["attempts"] += 1
