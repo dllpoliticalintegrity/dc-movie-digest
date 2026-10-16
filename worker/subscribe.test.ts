@@ -15,6 +15,7 @@ describe('createSubscriber', () => {
     expect(init.method).toBe('POST')
     expect(init.headers.Authorization).toBe('Token KEY')
     expect(init.headers['X-Buttondown-Collision-Behavior']).toBe('add')
+    expect(init.headers['X-Buttondown-Bypass-Firewall']).toBe('true')
     expect(JSON.parse(init.body as string)).toEqual({ email_address: 'me@example.com', type: 'unactivated', ip_address: '203.0.113.9', referrer_url: 'https://damovies.org/newsletter' })
   })
 
@@ -57,6 +58,18 @@ describe('handleSubscribe', () => {
     const res = await post(body, { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html' })
     expect(res.status).toBe(303)
     expect(res.headers.get('location')).toBe('https://damovies.org/newsletter?status=pending')
+  })
+
+  it('answers 429 once an address has used its attempts for the minute', async () => {
+    let calls = 0
+    const limiter = { limit: async () => ({ success: ++calls <= 2 }) }
+    const limited = (body: string) => handleSubscribe(new Request('https://damovies.org/api/subscribe', { method: 'POST', body, headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.7' } }), { ...env, SUBSCRIBE_LIMITER: limiter })
+    expect((await limited('{"email":"a@example.com"}')).status).toBe(200)
+    expect((await limited('{"email":"b@example.com"}')).status).toBe(200)
+    const third = await limited('{"email":"c@example.com"}')
+    expect(third.status).toBe(429)
+    expect(await third.json()).toMatchObject({ status: 'rate_limited' })
+    expect(api).toHaveBeenCalledTimes(2)
   })
 
   it('pretends to accept a bot that filled the honeypot, creating nothing', async () => {

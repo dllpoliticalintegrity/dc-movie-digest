@@ -18,6 +18,8 @@
   // The theater, area, source and site registries are bundled as text and
   // parsed with js-yaml at startup (worker/registry.ts).
   "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
+  // /api/subscribe: at most 5 attempts a minute per visitor IP (worker/subscribe.ts).
+  "ratelimits": [{ "name": "SUBSCRIBE_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   // Keep the workers.dev address on. (Wrangler turns it off by default as soon
   // as "routes" are listed.)
   "workers_dev": true,

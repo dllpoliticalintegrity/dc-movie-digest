@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { ListingsPage } from './ListingsPage'
@@ -23,6 +23,10 @@ function renderAt(path: string) {
     </MemoryRouter>,
   )
 }
+
+// the tests address the week of Oct 12, 2026 by URL: pin the clock before it so it is never "this week" (which lives at /week)
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 1, 12, 0)) })
+afterEach(() => vi.useRealTimers())
 
 describe('ListingsPage (one week per page)', () => {
   it('renders exactly one week, the one in the URL, plus the status line', () => {

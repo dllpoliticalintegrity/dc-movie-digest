@@ -19,7 +19,8 @@ function renderSection(props: Partial<ComponentProps<typeof WeekSection>> = {}) 
   )
 }
 
-beforeEach(() => hook.mockReset())
+// the fixtures live in the week of Oct 12, 2026: pin the clock before it so that week is never "the current week"
+beforeEach(() => { hook.mockReset(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 1, 12, 0)) })
 afterEach(() => vi.useRealTimers())
 
 describe('WeekSection', () => {
@@ -35,7 +36,6 @@ describe('WeekSection', () => {
   })
 
   it('starts the current week at today, leaving the days already gone out', () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 9, 15, 12, 0))   // Thursday, Oct 15, in the week shown
     hook.mockReturnValue({
       screenings: [

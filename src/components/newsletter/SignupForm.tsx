@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { NEWSLETTER_ARCHIVE_URL, NEWSLETTER_ENABLED, NEWSLETTER_SUBSCRIBE_ACTION } from '@/lib/site'
 
-type Reply = { status: 'pending' | 'subscribed' | 'invalid' | 'rejected' | 'unavailable'; message: string }
+type Reply = { status: 'pending' | 'subscribed' | 'invalid' | 'rejected' | 'rate_limited' | 'unavailable'; message: string }
 type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; reply: Reply } | { kind: 'failed'; message: string }
 
 const NETWORK_FAILURE = 'Could not reach the signup service. Please try again.'
