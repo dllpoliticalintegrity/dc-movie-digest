@@ -3,8 +3,12 @@
    what the template owns: the card, the subject line and the links in it.
    Email clients ignore most modern CSS, so it stays to fonts, colors, spacing. */
 
+/* Keep the outer page light. Buttondown's transactional emails (confirmation,
+   reminder, unsubscribe) render their dark headline and text straight on the
+   page, not inside the light card, so a dark page left them unreadable. */
 body, .email-wrapper, .email-container {
-  background-color: #2a2621;
+  background-color: #efe9dc;
+  color: #222018;
 }
 
 .email-body, .newsletter-body, .content {

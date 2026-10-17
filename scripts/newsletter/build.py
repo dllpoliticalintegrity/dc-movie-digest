@@ -368,7 +368,7 @@ def render_html(issue: Issue, site: str = "https://damovies.org", contact: str |
     footer = (DESIGN_DIR / "footer.html").read_text().replace("{{ unsubscribe_url }}", "#")
     return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             f"<title>{html_mod.escape(issue.title)}</title>"
-            "<style>body{margin:0;padding:24px 12px;background:#2a2621;font-family:Georgia,serif;color:#222018}"
+            "<style>body{margin:0;padding:24px 12px;background:#efe9dc;font-family:Georgia,serif;color:#222018}"
             ".card{max-width:600px;margin:0 auto;background:#fbf7ee;border:1px solid #e4dcc8}.card .body{padding:8px 28px 24px}"
             "h1.subject{font:bold 26px/1.2 Georgia,serif;color:#141210;margin:18px 0 4px}"
             ".description{font:13px/1.4 Georgia,serif;color:#6b6457;margin:0 0 10px}</style>"
