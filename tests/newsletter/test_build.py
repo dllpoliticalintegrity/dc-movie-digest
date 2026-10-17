@@ -142,8 +142,11 @@ def test_email_html_is_compact_with_one_film_per_line():
     issue = build_issue(ROWS, START)
     html = render_email_html(issue, "https://damovies.org", "dcmoviedigest@gmail.com")
     assert html.count("<ul>") == 0 and html.count("<li>") == 0
+    # the card's own background and text color, inline, so no template or dark
+    # mail client can leave the body dark-on-dark; one HTML block, no blank lines
+    assert html.startswith('<div style="background:#fbf7ee;color:#222018;padding:4px 0 8px 0;">\n<p style="margin:26px 0 0 0;font-family:\'JetBrains Mono\'')
+    assert html.rstrip().endswith("</div>") and "\n\n" not in html
     # a mono crimson kicker and an amber rule per section
-    assert html.startswith('<p style="margin:26px 0 0 0;font-family:\'JetBrains Mono\'')
     assert 'color:#c1121f;">Weekly Specials</p>' in html and 'color:#c1121f;">This Weekend</p>' in html
     assert html.count('background:#f2b134;margin:4px 0 12px 0') == 3   # specials, this weekend, next week
     # one serif line per film: linked title, badges, the theater in small mono
@@ -153,7 +156,7 @@ def test_email_html_is_compact_with_one_film_per_line():
     assert '>Zootopia 2</a><span style="display:inline-block;' in html and '>free</span>' in html
     assert '>The Devils</a><span style="display:inline-block;' in html and '>35mm</span>' in html
     assert "Pan&#x27;s" not in html and "Pan's Labyrinth" in html
-    assert html.rstrip().endswith("Send me a note at dcmoviedigest@gmail.com!</p>")
+    assert "Send me a note at dcmoviedigest@gmail.com!</p>\n</div>" in html
     assert 'font-size:11px;line-height:1.5;color:#6b6457;">Every showtime' in html
     assert "<style" not in html and "<script" not in html
 

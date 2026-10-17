@@ -352,7 +352,12 @@ def render_email_html(issue: Issue, site: str = "https://damovies.org", contact:
     out.append(f'<p {SMALL}>Every showtime, with filters by theater and format: <a href="{site}" style="color:{MUTED};">{site.replace("https://", "")}</a>.</p>')
     if contact:
         out.append(f"<p {SMALL}>Did I miss something? Have a movie you want listed? Send me a note at {html_mod.escape(contact)}!</p>")
-    return "\n".join(out) + "\n"
+    # One wrapper carries the card's own background and text color, so the
+    # body reads the same whatever page color Buttondown's template (or a dark
+    # mail client) puts behind it. No blank lines inside: Markdown mode keeps
+    # a div as one HTML block only until the first empty line.
+    body = "\n".join(line for line in out if line.strip())
+    return (f'<div style="background:#fbf7ee;color:{INK};padding:4px 0 8px 0;">\n{body}\n</div>\n')
 
 
 DESIGN_DIR = __import__("pathlib").Path(__file__).resolve().parent / "design"

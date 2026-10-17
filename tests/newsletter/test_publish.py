@@ -36,7 +36,7 @@ def test_creates_a_draft_or_sends(monkeypatch, tmp_path, capsys):
 
     monkeypatch.setattr(pub, "create_email", fake_create)
     assert pub.main(["--start", "2026-10-16", "--out", str(tmp_path)]) == 0
-    assert calls == [("Movies in DC: October 16–25", "k-123", False, "<p style=\"margin:2")]
+    assert calls == [("Movies in DC: October 16–25", "k-123", False, "<div style=\"backgr")]
     assert "draft ready — https://buttondown.com/emails/em_42" in capsys.readouterr().out
     assert pub.main(["--week", "2026-10-16", "--out", str(tmp_path), "--publish"]) == 0   # --week still accepted
     assert calls[-1][2] is True
