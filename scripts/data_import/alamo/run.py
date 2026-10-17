@@ -23,7 +23,6 @@ SITE = "https://drafthouse.com"
 MARKET = "dc-metro-area"
 SCHEDULE_URL = f"{SITE}/s/mother/v2/schedule/market/{MARKET}"
 PRESENTATION_URL = f"{SITE}/s/mother/v2/schedule/presentation/{MARKET}/{{slug}}"
-URL_MARKET_SLUG = "dc"
 ET = pytz.timezone("America/New_York")
 
 # Alamo cinema id → theaters.yaml slug
@@ -123,7 +122,7 @@ class AlamoSource(SourceBase):
             "start_at": local.isoformat(),
             "end_at": (local + timedelta(minutes=runtime)).isoformat() if runtime else None,
             "theater": theater,
-            "url": f"{SITE}/{URL_MARKET_SLUG}/show/{raw['slug']}",
+            "url": f"{SITE}/show/{raw['slug']}",   # drafthouse.com dropped the market prefix; /dc/show/… now 404s
             "cost_text": cost,
             "source_url": SCHEDULE_URL,
         }

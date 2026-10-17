@@ -311,10 +311,11 @@ def _film_html(f: Film, day: date | None, site: str) -> str:
     title = html_mod.escape(html_mod.unescape(f.title), quote=False)
     link = html_mod.escape(film_link(f, day, site), quote=True)
     out = f'<a href="{link}" style="color:{SCREEN};text-decoration:none;border-bottom:1px solid {AMBER};">{title}</a>'
+    # a real space before each badge: mail clients drop the span's margin
     if f.gauge:
-        out += _badge(f.gauge)
+        out += " " + _badge(f.gauge)
     if f.free:
-        out += _badge("free", fill=True)
+        out += " " + _badge("free", fill=True)
     out += f'<span style="font-family:{MONO};font-size:12px;color:{MUTED};"> &nbsp;@ {html_mod.escape(where(f, day), quote=False)}</span>'
     return out
 

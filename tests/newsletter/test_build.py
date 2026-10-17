@@ -153,8 +153,8 @@ def test_email_html_is_compact_with_one_film_per_line():
     assert '<h3 style="margin:16px 0 6px 0;font-family:\'JetBrains Mono\'' in html and ">Friday, 10/16</h3>" in html
     assert ('<a href="https://silver.afi.com/movies/detail/2" style="color:#141210;text-decoration:none;border-bottom:1px solid #f2b134;">Gilda</a>'
             '<span style="font-family:\'JetBrains Mono\',Menlo,Consolas,\'Courier New\',monospace;font-size:12px;color:#6b6457;"> &nbsp;@ AFI Silver</span></p>') in html
-    assert '>Zootopia 2</a><span style="display:inline-block;' in html and '>free</span>' in html
-    assert '>The Devils</a><span style="display:inline-block;' in html and '>35mm</span>' in html
+    assert '>Zootopia 2</a> <span style="display:inline-block;' in html and '>free</span>' in html
+    assert '>The Devils</a> <span style="display:inline-block;' in html and '>35mm</span>' in html
     assert "Pan&#x27;s" not in html and "Pan's Labyrinth" in html
     assert "Send me a note at dcmoviedigest@gmail.com!</p>\n</div>" in html
     assert 'font-size:11px;line-height:1.5;color:#6b6457;">Every showtime' in html

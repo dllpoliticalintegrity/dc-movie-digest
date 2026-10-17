@@ -28,7 +28,7 @@ def test_extract_maps_cinemas_to_theaters():
     [ex] = src.extract(nine)
     p = ex["payload"]
     assert p["theater"] == "alamo-dc" and p["film_year"] == 1980 and p["format"] == "digital"
-    assert p["start_at"].endswith("-04:00") and p["url"] == "https://drafthouse.com/dc/show/9-to-5"
+    assert p["start_at"].endswith("-04:00") and p["url"] == "https://drafthouse.com/show/9-to-5"
     assert p["end_at"] is not None
     other = next(r for r in rows if r["cinema_id"] == "1102")
     assert src.extract(other)[0]["payload"]["theater"] == "alamo-crystal-city"
