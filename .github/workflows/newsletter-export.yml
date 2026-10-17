@@ -1,0 +1,25 @@
+name: newsletter-export
+# Exports subscribers and per-issue engagement from Buttondown as a short-lived
+# artifact (subscribers.json, issues.json) for the subscriber database kept
+# outside Buttondown. The files hold personal data: the repo is private and the
+# artifact expires after 3 days.
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - run: python -m scripts.newsletter.export_subscribers --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: subscribers
+          path: out/
+          retention-days: 3
