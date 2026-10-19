@@ -9,8 +9,9 @@ come from the site's client config; the ids below are the ones it uses.
 
 LOOK is a first-run chain, so its theaters are marked `multiplex` and the site
 shows only the special screenings: the series below, film prints and older films.
-The year is left to TMDB enrichment (LOOK's release date is the booking's,
-not the film's), as for the other chains.
+Each film carries LOOK's own TMDB id, which the payload passes on: TMDB
+enrichment then takes the year from that film rather than searching by title
+(LOOK's release date is the booking's, not the film's, for an encore).
 """
 from __future__ import annotations
 import logging
@@ -92,7 +93,7 @@ QUERY = """query ($date: String, $siteIds: [ID]) {
   showingsForDate(date: $date, siteIds: $siteIds) {
     data {
       id time published private seatsRemaining showingBadgeIds
-      movie { id name urlSlug directedBy duration titleClassId }
+      movie { id name urlSlug directedBy duration titleClassId tmdbId }
     }
   }
 }"""
@@ -145,6 +146,7 @@ def parse_day(data: dict, site_id: str) -> list[RawCandidate]:
             "title_class": str(m.get("titleClassId") or ""),
             "director": m.get("directedBy"),
             "runtime": m.get("duration"),
+            "tmdb_id": m.get("tmdbId"),
         })
     return out
 
@@ -194,6 +196,8 @@ class LookSource(SourceBase):
             "series": series,
             "description": ". ".join(notes) or None,
             "poster_url": None,
+            # LOOK's own TMDB id: enrichment takes year, poster and director from it
+            "tmdb_id": int(raw["tmdb_id"]) if str(raw.get("tmdb_id") or "").isdigit() else None,
             "start_at": local.isoformat(),
             "end_at": (local + timedelta(minutes=runtime)).isoformat() if runtime else None,
             "theater": theater,

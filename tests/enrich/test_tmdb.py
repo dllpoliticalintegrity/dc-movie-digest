@@ -1,5 +1,5 @@
 import responses
-from scripts.enrich.tmdb import API, enrichment_for, poster_for, title_matches
+from scripts.enrich.tmdb import API, enrichment_for, known_id_updates, poster_for, title_matches
 
 
 def test_title_matching_is_strict_but_tolerant_of_punctuation():
@@ -44,3 +44,22 @@ def test_poster_backfill_for_an_already_matched_film():
     responses.get(f"{API}/movie/1", status=404)
     assert poster_for(3767, "k") == "https://image.tmdb.org/t/p/w342/gilda.jpg"
     assert poster_for(1, "k") is None
+
+
+def test_a_theater_supplied_tmdb_id_corrects_the_year_and_poster():
+    details = {"id": 1117898, "release_date": "2026-11-06", "poster_path": "/cat26.jpg"}
+    rows = [
+        # mis-dated by an earlier title search that found the 2003 film
+        {"id": "a", "film_year": 2003, "director": "Bo Welch", "poster_url": None, "tmdb_poster": "https://image.tmdb.org/t/p/w342/cat03.jpg"},
+        {"id": "b", "film_year": None, "director": None, "poster_url": "https://theater/p.jpg", "tmdb_poster": None},
+    ]
+    poster = "https://image.tmdb.org/t/p/w342/cat26.jpg"
+    assert known_id_updates(rows, details, director="Alessandro Carloni") == [
+        (["a", "b"], {"film_year": 2026}),
+        (["a", "b"], {"tmdb_poster": poster}),
+        (["a"], {"poster_url": poster}),
+        (["b"], {"director": "Alessandro Carloni"}),
+    ]
+    in_line = [{"id": "c", "film_year": 2026, "director": "x", "poster_url": "p", "tmdb_poster": poster}]
+    assert known_id_updates(in_line, details) == []
+    assert known_id_updates(in_line, details, with_poster_column=False) == []

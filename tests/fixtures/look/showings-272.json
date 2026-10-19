@@ -19,7 +19,8 @@
       "urlSlug": "street-fighter",
       "directedBy": "Kitao Sakurai",
       "duration": 119,
-      "titleClassId": "561"
+      "titleClassId": "561",
+      "tmdbId": "1153576"
      }
     },
     {
@@ -39,7 +40,8 @@
       "urlSlug": "avengers-endgame-encore",
       "directedBy": "Anthony Russo, Joe Russo",
       "duration": 181,
-      "titleClassId": "561"
+      "titleClassId": "561",
+      "tmdbId": "299534"
      }
     },
     {
@@ -59,7 +61,8 @@
       "urlSlug": "a-nightmare-on-elm-street-2",
       "directedBy": "Wes Craven",
       "duration": 91,
-      "titleClassId": "556"
+      "titleClassId": "556",
+      "tmdbId": "377"
      }
     },
     {
@@ -77,7 +80,8 @@
       "urlSlug": "private-movie-party---pick-any-movie-2",
       "directedBy": null,
       "duration": 150,
-      "titleClassId": "664"
+      "titleClassId": "664",
+      "tmdbId": null
      }
     },
     {
@@ -98,7 +102,8 @@
       "urlSlug": "practical-magic-2",
       "directedBy": "Susanne Bier",
       "duration": 130,
-      "titleClassId": "561"
+      "titleClassId": "561",
+      "tmdbId": "1302904"
      }
     },
     {
@@ -121,7 +126,8 @@
       "urlSlug": "the-metropolitan-opera-macbeth-encore-2026",
       "directedBy": "Gary Halvorson",
       "duration": 157,
-      "titleClassId": "1082"
+      "titleClassId": "1082",
+      "tmdbId": null
      }
     },
     {
@@ -141,7 +147,8 @@
       "urlSlug": "clue",
       "directedBy": "Jonathan Lynn",
       "duration": 94,
-      "titleClassId": "557"
+      "titleClassId": "557",
+      "tmdbId": null
      }
     },
     {
@@ -161,7 +168,8 @@
       "urlSlug": "ufc-333-volkanovski-vs-evloev",
       "directedBy": "",
       "duration": 180,
-      "titleClassId": "582"
+      "titleClassId": "582",
+      "tmdbId": null
      }
     }
    ]

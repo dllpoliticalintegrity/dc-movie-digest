@@ -123,6 +123,68 @@ def has_poster_column(sb) -> bool:
         return False
 
 
+# Scrapers that send the theater's own TMDB id. Their rows never reach the title
+# search (it only looks at rows without an id), so the year, poster and director
+# come from that id instead, and a year that disagrees with it is corrected: a
+# title search made before the id arrived may have picked an older film of the
+# same name ("The Cat in the Hat", 2003, for the 2026 one).
+ID_SOURCES = ("look",)
+
+
+def details_for(tmdb_id: int, api_key: str) -> dict[str, Any] | None:
+    r = requests.get(f"{API}/movie/{tmdb_id}", params={"api_key": api_key}, timeout=30)
+    return r.json() if r.ok else None
+
+
+def known_id_updates(rows: list[dict[str, Any]], details: dict[str, Any], director: str | None = None,
+                     with_poster_column: bool = True) -> list[tuple[list[str], dict[str, Any]]]:
+    """(row ids, columns) updates that bring rows in line with their film's TMDB details."""
+    release = details.get("release_date") or ""
+    year = int(release[:4]) if release[:4].isdigit() else None
+    poster = poster_url(details.get("poster_path"))
+    out: list[tuple[list[str], dict[str, Any]]] = []
+
+    def add(ids: list[str], update: dict[str, Any]) -> None:
+        if ids:
+            out.append((ids, update))
+
+    if year:
+        add([r["id"] for r in rows if r.get("film_year") != year], {"film_year": year})
+    if poster and with_poster_column:
+        add([r["id"] for r in rows if r.get("tmdb_poster") != poster], {"tmdb_poster": poster})
+    if poster:
+        add([r["id"] for r in rows if not r.get("poster_url")], {"poster_url": poster})
+    if director:
+        add([r["id"] for r in rows if not r.get("director")], {"director": director})
+    return out
+
+
+def fill_from_known_ids(sb, api_key: str, now: str, dry_run: bool, poster_col: bool = True) -> int:
+    cols = "id,tmdb_id,film_year,director,poster_url" + (",tmdb_poster" if poster_col else "")
+    rows = fetch_all(lambda: sb.table("screenings").select(cols).gte("start_at", now).gt("tmdb_id", 0)
+                     .in_("source", list(ID_SOURCES)).order("id"))
+    by_tmdb: dict[int, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_tmdb.setdefault(int(r["tmdb_id"]), []).append(r)
+    touched: set[str] = set()
+    for tmdb_id, group in by_tmdb.items():
+        try:
+            details = details_for(tmdb_id, api_key)
+            director = director_of(tmdb_id, api_key) if details and any(not r.get("director") for r in group) else None
+        except requests.RequestException as e:
+            log.warning("tmdb: details for %s failed: %s", tmdb_id, e)
+            continue
+        if not details:
+            continue
+        updates = known_id_updates(group, details, director, poster_col)
+        for ids, update in updates:
+            log.info("tmdb: id %s → %s  [%d rows]", tmdb_id, update, len(ids))
+            if not dry_run:
+                update_ids(sb, ids, update)
+            touched.update(ids)
+    return len(touched)
+
+
 def backfill_posters(sb, api_key: str, now: str, dry_run: bool) -> int:
     """Rows matched to TMDB before the tmdb_poster column existed."""
     rows = fetch_all(lambda: sb.table("screenings").select("id,tmdb_id")
@@ -150,10 +212,11 @@ def run(limit: int = 150, dry_run: bool = False) -> dict[str, int]:
     api_key = os.environ.get("TMDB_API_KEY")
     if not api_key:
         log.info("TMDB_API_KEY not set; skipping enrichment")
-        return {"films": 0, "updated": 0, "backfilled": 0}
+        return {"films": 0, "updated": 0, "backfilled": 0, "from_ids": 0}
     sb = get_supabase_client()
     now = datetime.now(timezone.utc).isoformat()
     poster_col = has_poster_column(sb)
+    from_ids = fill_from_known_ids(sb, api_key, now, dry_run, poster_col)
     backfilled = backfill_posters(sb, api_key, now, dry_run) if poster_col else 0
 
     rows = fetch_all(lambda: sb.table("screenings").select("id,title,film_year,director,poster_url")
@@ -184,7 +247,7 @@ def run(limit: int = 150, dry_run: bool = False) -> dict[str, int]:
         updated += len(group)
     if len(by_film) > limit:
         log.info("tmdb: %d more films left for the next run", len(by_film) - limit)
-    return {"films": films, "updated": updated, "backfilled": backfilled}
+    return {"films": films, "updated": updated, "backfilled": backfilled, "from_ids": from_ids}
 
 
 if __name__ == "__main__":

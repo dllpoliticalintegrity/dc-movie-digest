@@ -37,6 +37,8 @@ def test_encore_suffix_becomes_a_note_and_times_are_eastern():
     got = _by_title(_rows())
     end = got["Avengers Endgame"]
     assert end["description"] == "Encore screening"
+    assert end["tmdb_id"] == 299534 and end["film_year"] is None              # the 2019 film; enrichment fills the year
+    assert got["Clue"]["tmdb_id"] is None
     sf = got["Street Fighter"]
     assert sf["theater"] == "look-tysons" and sf["url"] == "https://www.lookcinemas.com/tysons/movie/street-fighter"
     assert sf["start_at"].endswith("-04:00") and sf["end_at"] and sf["runtime_min"]
