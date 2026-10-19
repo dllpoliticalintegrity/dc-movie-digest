@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AREAS, DEFAULT_THEATER_SLUGS, MULTIPLEX_SLUGS, THEATERS, isDefaultSelection, type MultiplexMode } from '@/lib/theaters'
+import { AREAS, MULTIPLEX_CHAINS, MULTIPLEX_SLUGS, NO_CHAIN_SLUGS, THEATERS, isNoChainSelection, type MultiplexMode } from '@/lib/theaters'
 import { FORMATS, formatLabel } from '@/lib/formats'
 import type { View } from '@/hooks/useFilterState'
 import { ERAS, ERA_LABELS, type Era } from '@/lib/era'
@@ -17,7 +17,7 @@ export interface FilterPanelProps {
   onClear: () => void
   /** show the by-film / by-time switch (the month grid has no such modes) */
   viewSwitch?: boolean
-  /** chain multiplexes (AMC, Regal, LOOK): special screenings only, or every showtime (switch hidden when absent) */
+  /** first-run chains (AMC, Regal, LOOK, Angelika): special screenings only, or every showtime (switch hidden when absent) */
   multiplex?: MultiplexMode
   onSetMultiplex?: (m: MultiplexMode) => void
 }
@@ -26,9 +26,8 @@ export interface FilterPanelProps {
 export function FilterPanel(p: FilterPanelProps) {
   const [open, setOpen] = useState(false)
   const selected = new Set(p.theaters ?? THEATERS.map(t => t.slug))
-  const isDefault = isDefaultSelection(p.theaters)
   const summary = p.theaters === null ? 'all theaters'
-    : isDefault ? 'all but AMC, Regal & LOOK'
+    : isNoChainSelection(p.theaters) ? 'all but the first-run chains'
     : `${p.theaters.length} of ${THEATERS.length} theaters`
   const fmtSummary = p.formats.length > 0 ? ` · ${p.formats.map(formatLabel).join(', ')}` : ''
   const eraSummary = p.era !== 'all' ? ` · ${ERA_LABELS[p.era]}` : ''
@@ -46,7 +45,7 @@ export function FilterPanel(p: FilterPanelProps) {
           {open ? 'hide filters' : 'filters'}
         </button>
         <span className="text-muted">{summary}{fmtSummary}{eraSummary}{multiplexSummary}</span>
-        {((p.theaters !== null && !isDefault) || p.formats.length > 0 || p.era !== 'all' || p.multiplex === 'all') && (
+        {(p.theaters !== null || p.formats.length > 0 || p.era !== 'all' || p.multiplex === 'all') && (
           <button onClick={p.onClear} className="underline text-muted hover:text-marquee">clear</button>
         )}
         <span className="ml-auto flex gap-1" role="group" aria-label="era">
@@ -80,14 +79,14 @@ export function FilterPanel(p: FilterPanelProps) {
           <div className="flex gap-3">
             <button onClick={() => p.onSetTheaters(null)} className="underline text-muted hover:text-marquee">all</button>
             {MULTIPLEX_SLUGS.length > 0 && (
-              <button onClick={() => p.onSetTheaters(DEFAULT_THEATER_SLUGS)} className="underline text-muted hover:text-marquee">no chains</button>
+              <button onClick={() => p.onSetTheaters(NO_CHAIN_SLUGS)} className="underline text-muted hover:text-marquee">no chains</button>
             )}
             <button onClick={() => p.onSetTheaters([])} className="underline text-muted hover:text-marquee">none</button>
             <span className="text-muted/70">— your choice is remembered on this device</span>
           </div>
           {showMultiplex && (
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-muted mb-1">AMC, Regal &amp; LOOK, when included</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted mb-1">{`First-run chains (${MULTIPLEX_CHAINS.join(', ')})`}</div>
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="multiplex showtimes">
                 {(['specials', 'all'] as MultiplexMode[]).map(m => (
                   <button

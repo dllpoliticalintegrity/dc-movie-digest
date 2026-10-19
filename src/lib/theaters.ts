@@ -18,7 +18,7 @@ export type Theater = {
   area: string
   url: string
   kind: 'indoor' | 'outdoor'
-  /** chain multiplex (AMC, Regal, LOOK): by default only its special screenings are listed */
+  /** first-run theater (AMC, Regal, LOOK, Angelika): by default only its special screenings are listed */
   multiplex?: boolean
   /** Fandango's theater id, for the multiplex scrapers */
   fandango_id?: string
@@ -77,13 +77,25 @@ export function theaterCode(slug: string): string {
 /** Slugs of the multiplexes on the site. */
 export const MULTIPLEX_SLUGS: string[] = THEATERS.filter(t => t.multiplex).map(t => t.slug)
 
-/** What a visitor sees until they pick theaters themselves: everything but the chain multiplexes. */
-export const DEFAULT_THEATER_SLUGS: string[] = THEATERS.filter(t => !t.multiplex).map(t => t.slug)
+/**
+ * Every theater but the first-run chains: the filter panel's "no chains" preset.
+ * Visitors see every theater by default; the chains contribute only their
+ * special screenings unless asked for every showtime.
+ */
+export const NO_CHAIN_SLUGS: string[] = THEATERS.filter(t => !t.multiplex).map(t => t.slug)
 
-export function isDefaultSelection(list: string[] | null): boolean {
-  if (list === null || list.length !== DEFAULT_THEATER_SLUGS.length) return false
+export function isNoChainSelection(list: string[] | null): boolean {
+  if (list === null || list.length !== NO_CHAIN_SLUGS.length) return false
   const set = new Set(list)
-  return DEFAULT_THEATER_SLUGS.every(s => set.has(s))
+  return NO_CHAIN_SLUGS.every(s => set.has(s))
+}
+
+/** The first-run chains on the site, by the first word of their theaters' names: AMC, Regal, LOOK, Angelika. */
+export const MULTIPLEX_CHAINS: string[] = [...new Set(THEATERS.filter(t => t.multiplex).map(t => t.short_name.split(' ')[0]))]
+
+/** "AMC, Regal, LOOK and Angelika" */
+export function chainList(chains: string[] = MULTIPLEX_CHAINS): string {
+  return chains.length <= 1 ? chains.join('') : `${chains.slice(0, -1).join(', ')} and ${chains[chains.length - 1]}`
 }
 
 export function isMultiplex(slug: string): boolean {

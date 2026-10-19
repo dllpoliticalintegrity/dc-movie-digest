@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { THEATERS, ALL_THEATERS, AREAS, theaterBySlug, theaterName, theaterCode, theatersInArea, SOURCES, MULTIPLEX_SLUGS, isMultiplex, multiplexSpecialsFilter } from './theaters'
+import { THEATERS, ALL_THEATERS, AREAS, theaterBySlug, theaterName, theaterCode, theatersInArea, SOURCES, MULTIPLEX_SLUGS, MULTIPLEX_CHAINS, chainList, isMultiplex, multiplexSpecialsFilter } from './theaters'
 
 describe('theater registry', () => {
   it('every theater points at a known area and every enabled theater at an enabled source', () => {
@@ -34,7 +34,10 @@ describe('multiplexes', () => {
     expect(MULTIPLEX_SLUGS).toContain('regal-gallery-place')
     expect(MULTIPLEX_SLUGS).toContain('look-tysons')
     expect(isMultiplex('afi-silver')).toBe(false)
-    expect(isMultiplex('angelika-mosaic')).toBe(false)
+    expect(isMultiplex('angelika-mosaic')).toBe(true)
+    expect(MULTIPLEX_CHAINS).toEqual(['AMC', 'Angelika', 'LOOK', 'Regal'])
+    expect(chainList(['AMC', 'Regal', 'LOOK'])).toBe('AMC, Regal and LOOK')
+    expect(chainList(['AMC'])).toBe('AMC')
     for (const slug of MULTIPLEX_SLUGS) {
       const t = theaterBySlug(slug)
       if (t?.source === 'amc' || t?.source === 'regal') expect(t.fandango_id, slug).toMatch(/^[A-Z]{5}$/)

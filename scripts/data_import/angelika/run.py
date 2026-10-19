@@ -49,6 +49,7 @@ SHOWTYPE_NOTES = {
 _PRINT_RE = re.compile(r"\s+(?:in|on)\s+(?:35|70|16)\s?mm\b", re.I)
 _PAREN_NOTE_RE = re.compile(r"\s*\((?P<note>[^()]*[A-Za-z][^()]*)\)\s*$")
 _NO_DIRECTOR = {"tbd", "tba", "n/a", "na", "-", "unknown", "various"}
+_REISSUE_NOTE_RE = re.compile(r"restor|anniversar|remaster|re-?release|director'?s cut|\b4k\b", re.I)
 
 
 def api_headers(token: str | None = None) -> dict[str, str]:
@@ -111,6 +112,7 @@ def parse_day(data: dict, cinema_id: str, series: dict[str, str]) -> list[RawCan
                         "runtime": m.get("length"),
                         "synopsis": m.get("excerpt") or m.get("synopsis"),
                         "poster": m.get("poster_image") or m.get("film_image_medium_size"),
+                        "release_date": m.get("release_date"),
                     })
     return out
 
@@ -180,6 +182,20 @@ class AngelikaSource(SourceBase):
         if note and type_note and "Q&A" in note and "Q&A" in type_note:
             type_note = None   # "MEGALOPOLIS (LIVESTREAM Q&A)" shown as "Virtual Q&A": one note is enough
         notes = [n for n in (note, type_note) if n]
+        # Angelika is marked `multiplex`, so only its reruns and events are listed by
+        # default: its signature series, restorations and anniversary reissues, Q&As.
+        series = raw.get("series")
+        reissue = bool(note and _REISSUE_NOTE_RE.search(note))
+        if not series and reissue:
+            series = "Re-release"
+        elif not series and any("Q&A" in n for n in notes):
+            series = "Q&A"
+        if year is None and not series:
+            # A first-run booking. Angelika's release date is the booking's first day,
+            # which for a new film is its year; without it a TMDB title search may
+            # pick an older film of the same name ("The Cat in the Hat", 2003).
+            release = str(raw.get("release_date") or "")
+            year = int(release[:4]) if release[:4].isdigit() else None
         slug = raw.get("movie_slug")
         payload = {
             "title": title,
@@ -187,7 +203,7 @@ class AngelikaSource(SourceBase):
             "director": None if (clean_text(raw.get("director")) or "").lower() in _NO_DIRECTOR else clean_text(raw.get("director")),
             "runtime_min": runtime,
             "format": fmt or detect_format(raw.get("show_type")),
-            "series": raw.get("series"),
+            "series": series,
             "description": ". ".join(notes) or None,
             "poster_url": raw.get("poster") or None,
             "start_at": local.isoformat(),

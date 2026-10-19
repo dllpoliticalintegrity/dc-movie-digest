@@ -18,7 +18,7 @@ export type ScreeningQuery = {
   formats?: string[]
   /** new releases vs rereleases (undefined = all) */
   era?: Era
-  /** at the chain multiplexes (AMC, Regal, LOOK), list only special screenings (default) or every showtime */
+  /** at the first-run chains (AMC, Regal, LOOK, Angelika), list only special screenings (default) or every showtime */
   multiplex?: MultiplexMode
 }
 

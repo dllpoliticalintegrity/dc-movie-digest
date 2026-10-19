@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { useCallback, useMemo } from 'react'
-import { DEFAULT_THEATER_SLUGS, THEATERS, isDefaultSelection, isMultiplexMode, type MultiplexMode } from '@/lib/theaters'
+import { THEATERS, isMultiplexMode, type MultiplexMode } from '@/lib/theaters'
 import { isFormat } from '@/lib/formats'
 import { isEra, type Era } from '@/lib/era'
 
@@ -27,12 +27,12 @@ export type View = 'films' | 'list'
 
 /**
  * Filter state lives in the query string so every view is linkable:
- *   ?theaters=afi-silver,suns-cinema   only these theaters (absent = every theater but the chain multiplexes;
+ *   ?theaters=afi-silver,suns-cinema   only these theaters (absent = every theater;
  *                                      empty = every theater)
  *   ?formats=35mm,70mm                 only these projection formats
  *   ?era=rerelease                     rereleases (older films) or ?era=new for new releases
  *   ?view=list                         flat chronological list instead of grouped by film
- *   ?multiplex=all                     every AMC / Regal / LOOK showtime, not just their special screenings
+ *   ?multiplex=all                     every showtime at the first-run chains, not just their special screenings
  * The theater selection is also remembered in localStorage and applied when a
  * URL carries no `theaters` parameter, like a "my theaters" preference.
  */
@@ -44,7 +44,7 @@ export function useFilterState() {
     if (raw === null) {
       const saved = readSaved()
       if (saved) return saved
-      return DEFAULT_THEATER_SLUGS.length < THEATERS.length ? DEFAULT_THEATER_SLUGS : null
+      return null
     }
     if (raw === '') return null
     const list = raw.split(',').filter(s => known.has(s))
@@ -120,7 +120,7 @@ export function useFilterState() {
     })
   }, [setParams])
 
-  const theatersFiltered = theaters !== null && !isDefaultSelection(theaters)
+  const theatersFiltered = theaters !== null
   const hasFilters = theatersFiltered || formats.length > 0 || era !== 'all' || multiplex !== 'specials'
   return { theaters, formats, era, view, multiplex, hasFilters, setTheaters, toggleTheater, toggleFormat, setEra, setMultiplex, setView, clear }
 }

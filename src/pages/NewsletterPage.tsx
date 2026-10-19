@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Page } from '@/components/layout/Page'
 import { SignupForm } from '@/components/newsletter/SignupForm'
 import { NEWSLETTER_ARCHIVE_URL, NEWSLETTER_ENABLED, SITE } from '@/lib/site'
+import { chainList } from '@/lib/theaters'
 
 /** Buttondown sends people back here after they sign up (?status=pending) and after they confirm (?status=confirmed). */
 function StatusNote({ status }: { status: string | null }) {
@@ -31,7 +32,7 @@ export function NewsletterPage() {
       <h1 className="font-serif text-3xl font-bold text-cream mt-1">The {SITE.name} newsletter</h1>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
         One short email a week: the re-releases, repertory screenings and special showings around DC, day by day,
-        from this weekend through the week after. AMC, Regal and LOOK appear only for their re-releases and events.
+        from this weekend through the week after. {chainList()} appear only for their re-releases and events.
       </p>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
         It is written from the same listings as this site, sent through Buttondown, and free.

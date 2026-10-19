@@ -63,7 +63,8 @@ def test_regal_extract_70mm_and_fathom():
     [pans] = src.extract(next(r for r in rows if r["title"].startswith("Pan's")))
     q = pans["payload"]
     assert q["title"] == "Pan's Labyrinth" and q["film_year"] is None
-    assert q["series"] == "Fathom Events" and q["description"].startswith("20th Anniversary")
+    # Fandango tags it "Fathom Features" (a distribution label); the anniversary title makes it a reissue
+    assert q["series"] == "Re-release" and q["description"].startswith("20th Anniversary")
 
 
 def test_regal_imax():
@@ -127,3 +128,15 @@ def test_block_midway_disables_pruning(monkeypatch):
     rows = src.fetch()
     assert rows and src.lists_full_schedule is False
     assert RegalSource.lists_full_schedule is True
+
+
+def test_fathom_features_is_a_first_run_label_not_an_event():
+    from scripts.data_import.amc.run import AMCSource
+    src = AMCSource()
+    raw = {"fandango_id": "AAQPV", "movie_id": 1, "title": "Wildwood (2026)", "runtime": 100, "release_date": "2026-10-23",
+           "amenities": ["Closed caption", "Recliner Seats", "Fathom Features", "Laser at AMC"],
+           "ticketing_date": "2026-10-24+12:30", "showtime_key": "k1", "sold_out": False}
+    p = src.extract(raw)[0]["payload"]
+    assert p["series"] is None and p["film_year"] == 2026
+    p = src.extract(dict(raw, amenities=["Fathom Events"], showtime_key="k2"))[0]["payload"]
+    assert p["series"] == "Fathom Events"

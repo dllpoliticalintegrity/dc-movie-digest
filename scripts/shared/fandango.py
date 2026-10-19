@@ -213,7 +213,9 @@ class FandangoSource(SourceBase):
                 repertory = True
             elif int(released) <= local.year - 2:
                 repertory, year = True, int(released)
-        fathom = any("fathom" in a.lower() for a in amenities)
+        # "Fathom Events" marks an event booking; "Fathom Features" is only Fathom's
+        # first-run distribution label (LAIKA's "Wildwood" at 17 theaters), not an event.
+        fathom = any("fathom" in a.lower() and "feature" not in a.lower() for a in amenities)
         series = ("Fathom Events" if fathom else "Re-release" if reissue
                   else "Repertory" if repertory else None)
         notes = []

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { FilterPanel } from './FilterPanel'
-import { DEFAULT_THEATER_SLUGS, THEATERS } from '@/lib/theaters'
+import { NO_CHAIN_SLUGS, THEATERS } from '@/lib/theaters'
 
 function renderPanel(over: Partial<Parameters<typeof FilterPanel>[0]> = {}) {
   const props = {
@@ -59,13 +59,18 @@ describe('FilterPanel', () => {
     expect(screen.getByText('all theaters · every multiplex showtime')).toBeInTheDocument()
   })
 
-  it('describes the default selection without a clear link and offers "no chains"', () => {
-    const p = renderPanel({ theaters: DEFAULT_THEATER_SLUGS })
-    expect(screen.getByText('all but AMC, Regal & LOOK')).toBeInTheDocument()
+  it('offers "no chains" and describes that selection, with a clear link back to every theater', () => {
+    const all = renderPanel()
     expect(screen.queryByText('clear')).toBeNull()
     fireEvent.click(screen.getByText('filters'))
-    expect(screen.getByRole('button', { name: 'AMC Georgetown' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'AMC Georgetown' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByText('no chains'))
-    expect(p.onSetTheaters).toHaveBeenCalledWith(DEFAULT_THEATER_SLUGS)
+    expect(all.onSetTheaters).toHaveBeenCalledWith(NO_CHAIN_SLUGS)
+  })
+
+  it('summarizes the no-chains selection', () => {
+    renderPanel({ theaters: NO_CHAIN_SLUGS })
+    expect(screen.getByText('all but the first-run chains')).toBeInTheDocument()
+    expect(screen.getByText('clear')).toBeInTheDocument()
   })
 })

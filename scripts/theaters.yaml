@@ -5,8 +5,9 @@
 #   source   – key of the scraper in sources.yaml that lists this theater
 #   enabled  – false hides the theater from the site (no scraper yet)
 #   kind     – indoor | outdoor
-#   multiplex – true for chain multiplexes; the site shows only their special
-#               screenings (re-releases, events, film prints) unless asked for all
+#   multiplex – true for first-run theaters (AMC, Regal, LOOK, Angelika); the site
+#               shows only their special screenings (re-releases, series, events,
+#               film prints) unless asked for every showtime
 - slug: afi-silver
   name: "AFI Silver Theatre and Cultural Center"
   short_name: "AFI Silver"
@@ -273,9 +274,10 @@
   area: northern-virginia
   url: "https://angelikafilmcenter.com/mosaic"
   kind: indoor
+  multiplex: true
   source: angelika
   enabled: true
-  notes: "Art-house multiplex with Angelika's classics series (Classics in Black & White, Musical Mondays, Monday Epics) alongside first-run indies."
+  notes: "Mostly first-run; the site lists its classics series (Classics in Black & White, Musical Mondays, Monday Epics), restorations and Q&As."
 
 - slug: angelika-union-market
   name: "Angelika Pop-Up at Union Market"
@@ -288,9 +290,10 @@
   area: capitol-hill-and-northeast
   url: "https://angelikafilmcenter.com/dc"
   kind: indoor
+  multiplex: true
   source: angelika
   enabled: true
-  notes: "Angelika's pop-up beside Union Market; indies, foreign films and the chain's classics series."
+  notes: "Angelika's pop-up beside Union Market; mostly first-run indies, so the site lists its classics series, restorations and Q&As."
 
 - slug: look-reston
   name: "LOOK Dine-In Cinemas Reston"

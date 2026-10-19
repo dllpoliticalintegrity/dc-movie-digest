@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { Page } from '@/components/layout/Page'
 import { EmptyState } from '@/components/layout/EmptyState'
-import { areaBySlug, theatersInArea } from '@/lib/theaters'
+import { areaBySlug, chainList, theatersInArea } from '@/lib/theaters'
 import { UpcomingAt } from './UpcomingAt'
 
 export function AreaPage() {
@@ -25,7 +25,7 @@ export function AreaPage() {
         : <UpcomingAt theaters={theaters.map(t => t.slug)} showTheater multiplex="specials" />}
       {theaters.some(t => t.multiplex) && (
         <p className="font-mono text-[10px] text-muted mt-4">
-          AMC, Regal and LOOK theaters show only their special screenings here (re-releases, events, film prints); each theater&apos;s own page lists every showtime.
+          {chainList()} theaters show only their special screenings here (re-releases, series, events, film prints); each theater&apos;s own page lists every showtime.
         </p>
       )}
     </Page>

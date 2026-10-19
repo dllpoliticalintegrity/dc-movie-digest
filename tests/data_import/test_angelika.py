@@ -101,3 +101,19 @@ def test_placeholder_directors_are_dropped():
     for placeholder in ("TBD", "N/A", " tba "):
         assert src.extract(dict(row, director=placeholder))[0]["payload"]["director"] is None
     assert src.extract(dict(row, director="Robert Eggers"))[0]["payload"]["director"] == "Robert Eggers"
+
+
+def test_reruns_get_a_series_and_first_run_bookings_their_year():
+    src = AngelikaSource()
+    base = {"cinema_id": MOSAIC, "showtime_id": "1", "movie_slug": "x", "date_time": "2026-11-06T19:00:00-05",
+            "show_type": "Standard", "runtime": "90", "release_date": "2026-11-06"}
+    first_run = src.extract(dict(base, title="THE CAT IN THE HAT"))[0]["payload"]
+    assert first_run["series"] is None and first_run["film_year"] == 2026          # not left to a title search
+    classic = src.extract(dict(base, title="THE MISFITS", series="100 Years of Marilyn Monroe"))[0]["payload"]
+    assert classic["series"] == "100 Years of Marilyn Monroe" and classic["film_year"] is None
+    restored = src.extract(dict(base, title="WILD AT HEART (NEW RESTORATION)"))[0]["payload"]
+    assert restored["series"] == "Re-release" and restored["film_year"] is None
+    qa = src.extract(dict(base, title="KRATOM: SIDE EFFECTS MAY INCLUDE", show_type="Q&A to follow the screening"))[0]["payload"]
+    assert qa["series"] == "Q&A"
+    dated = src.extract(dict(base, title="THE LIGHTHOUSE (2019)"))[0]["payload"]
+    assert dated["film_year"] == 2019
