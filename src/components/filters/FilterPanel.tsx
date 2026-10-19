@@ -17,7 +17,7 @@ export interface FilterPanelProps {
   onClear: () => void
   /** show the by-film / by-time switch (the month grid has no such modes) */
   viewSwitch?: boolean
-  /** AMC / Regal: special screenings only, or every showtime (switch hidden when absent) */
+  /** chain multiplexes (AMC, Regal, LOOK): special screenings only, or every showtime (switch hidden when absent) */
   multiplex?: MultiplexMode
   onSetMultiplex?: (m: MultiplexMode) => void
 }
@@ -28,7 +28,7 @@ export function FilterPanel(p: FilterPanelProps) {
   const selected = new Set(p.theaters ?? THEATERS.map(t => t.slug))
   const isDefault = isDefaultSelection(p.theaters)
   const summary = p.theaters === null ? 'all theaters'
-    : isDefault ? 'all but AMC & Regal'
+    : isDefault ? 'all but AMC, Regal & LOOK'
     : `${p.theaters.length} of ${THEATERS.length} theaters`
   const fmtSummary = p.formats.length > 0 ? ` · ${p.formats.map(formatLabel).join(', ')}` : ''
   const eraSummary = p.era !== 'all' ? ` · ${ERA_LABELS[p.era]}` : ''
@@ -87,7 +87,7 @@ export function FilterPanel(p: FilterPanelProps) {
           </div>
           {showMultiplex && (
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-muted mb-1">AMC &amp; Regal, when included</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted mb-1">AMC, Regal &amp; LOOK, when included</div>
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="multiplex showtimes">
                 {(['specials', 'all'] as MultiplexMode[]).map(m => (
                   <button

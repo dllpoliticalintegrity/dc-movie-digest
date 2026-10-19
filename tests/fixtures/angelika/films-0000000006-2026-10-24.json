@@ -1,0 +1,361 @@
+{
+ "statusCode": 200,
+ "data": [
+  {
+   "theater": "0000000006",
+   "slug": "2656",
+   "movieSlug": "wicker",
+   "name": "WICKER",
+   "imageId": "28920",
+   "ratingIcon": "1391",
+   "director": "Alex Huston Fischer & Eleanor Wilson",
+   "gentre": "Comedy / Drama / History",
+   "distributor": "Black Bear Films",
+   "distributorShortName": "Black Bear Films",
+   "language": "English",
+   "featured": "",
+   "length": "105",
+   "amenities": "CLOSED CAPTIONING, DESCRIPTIVE AUDIO, NO PASSES",
+   "excerpt": "",
+   "release_date": "2026-10-23",
+   "release_time": "Invalid date",
+   "scheduledFor": "",
+   "writer": "Alex Huston Fischer & Eleanor Wilson",
+   "status": "Coming soon",
+   "ratingName": "",
+   "ratingDescription": "R",
+   "genre": "Comedy / Drama / History",
+   "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/26850-oj.jpg",
+   "moviePoster": "28530",
+   "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/28920-m.jpg",
+   "showdates": [
+    {
+     "date": "2026-10-24",
+     "showtypes": [
+      {
+       "type": "Standard",
+       "amenities": [
+        "Standard"
+       ],
+       "showtimes": [
+        {
+         "id": "104692",
+         "ScheduledFilmId": "HO00008665",
+         "date_time": "2026-10-24T10:00:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "187",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "189",
+         "searchAttributes": "Standard",
+         "soldout": true
+        },
+        {
+         "id": "104697",
+         "ScheduledFilmId": "HO00008665",
+         "date_time": "2026-10-24T12:25:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "187",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "189",
+         "searchAttributes": "Standard",
+         "soldout": false
+        },
+        {
+         "id": "104696",
+         "ScheduledFilmId": "HO00008665",
+         "date_time": "2026-10-24T14:50:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "179",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "189",
+         "searchAttributes": "Standard",
+         "soldout": false
+        },
+        {
+         "id": "104695",
+         "ScheduledFilmId": "HO00008665",
+         "date_time": "2026-10-24T17:20:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "189",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "189",
+         "searchAttributes": "Standard",
+         "soldout": false
+        },
+        {
+         "id": "104694",
+         "ScheduledFilmId": "HO00008665",
+         "date_time": "2026-10-24T19:45:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "183",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "189",
+         "searchAttributes": "Standard",
+         "soldout": false
+        },
+        {
+         "id": "104693",
+         "ScheduledFilmId": "HO00008665",
+         "date_time": "2026-10-24T22:15:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "189",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "189",
+         "searchAttributes": "Standard",
+         "soldout": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "popularity": 6
+  },
+  {
+   "theater": "0000000006",
+   "slug": "2678",
+   "movieSlug": "possible-love",
+   "name": "POSSIBLE LOVE",
+   "imageId": "29825",
+   "ratingIcon": "1391",
+   "director": "Lee Chang-dong",
+   "gentre": "Drama",
+   "distributor": "Netflix",
+   "distributorShortName": "Netflix",
+   "language": "Korean with English subtitles",
+   "featured": "",
+   "length": "165",
+   "amenities": "NO PASSES",
+   "excerpt": "",
+   "release_date": "2026-10-23",
+   "release_time": "Invalid date",
+   "scheduledFor": "2026-09-16 00:00:00",
+   "writer": "Lee Chang-dong, Jungmi Oh",
+   "status": "Coming soon",
+   "ratingName": "",
+   "ratingDescription": "R",
+   "genre": "Drama",
+   "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/28386-oj.jpg",
+   "moviePoster": "28387",
+   "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29825-m.jpg",
+   "showdates": [
+    {
+     "date": "2026-10-24",
+     "showtypes": [
+      {
+       "type": "English subtitles",
+       "amenities": [
+        "English subtitles"
+       ],
+       "showtimes": [
+        {
+         "id": "105439",
+         "ScheduledFilmId": "HO00008998",
+         "date_time": "2026-10-24T11:00:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "98",
+         "enabled": true,
+         "caption": 1,
+         "type": "English subtitles",
+         "statusCode": "0",
+         "totalNumberOfSeats": "100",
+         "searchAttributes": "English subtitles",
+         "soldout": false
+        },
+        {
+         "id": "105438",
+         "ScheduledFilmId": "HO00008998",
+         "date_time": "2026-10-24T14:30:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "97",
+         "enabled": true,
+         "caption": 1,
+         "type": "English subtitles",
+         "statusCode": "0",
+         "totalNumberOfSeats": "100",
+         "searchAttributes": "English subtitles",
+         "soldout": false
+        },
+        {
+         "id": "105437",
+         "ScheduledFilmId": "HO00008998",
+         "date_time": "2026-10-24T18:00:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "96",
+         "enabled": true,
+         "caption": 1,
+         "type": "English subtitles",
+         "statusCode": "0",
+         "totalNumberOfSeats": "100",
+         "searchAttributes": "English subtitles",
+         "soldout": false
+        },
+        {
+         "id": "105436",
+         "ScheduledFilmId": "HO00008998",
+         "date_time": "2026-10-24T21:30:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "100",
+         "enabled": true,
+         "caption": 1,
+         "type": "English subtitles",
+         "statusCode": "0",
+         "totalNumberOfSeats": "100",
+         "searchAttributes": "English subtitles",
+         "soldout": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "popularity": 4
+  },
+  {
+   "theater": "0000000006",
+   "slug": "662",
+   "movieSlug": "ghostbusters",
+   "name": "GHOSTBUSTERS",
+   "imageId": "4206",
+   "ratingIcon": "1389",
+   "director": "Ivan Reitman",
+   "gentre": "Action / Comedy",
+   "distributor": "Sony Pictures",
+   "distributorShortName": "Sony",
+   "language": "English",
+   "featured": "",
+   "length": "115",
+   "amenities": "NO PASSES",
+   "excerpt": "",
+   "release_date": "2026-10-24",
+   "release_time": "Invalid date",
+   "scheduledFor": "",
+   "writer": "Dan Aykroyd, Harold Ramis",
+   "status": "Coming soon",
+   "ratingName": "",
+   "ratingDescription": "PG",
+   "genre": "Action / Comedy",
+   "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/21752-oj.jpg",
+   "moviePoster": "21751",
+   "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/4206-m.jpg",
+   "showdates": [
+    {
+     "date": "2026-10-24",
+     "showtypes": [
+      {
+       "type": "Standard",
+       "amenities": [
+        "Standard"
+       ],
+       "showtimes": [
+        {
+         "id": "105069",
+         "ScheduledFilmId": "HO00008974",
+         "date_time": "2026-10-24T12:30:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "98",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "100",
+         "searchAttributes": "Standard",
+         "soldout": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "popularity": 1
+  },
+  {
+   "theater": "0000000006",
+   "slug": "2779",
+   "movieSlug": "megalopolis-livestream-qa",
+   "name": "MEGALOPOLIS (LIVESTREAM Q&A)",
+   "imageId": "29148",
+   "ratingIcon": "1391",
+   "director": "Francis Ford Coppola",
+   "gentre": "Drama / Sci-Fi",
+   "distributor": "Lionsgate",
+   "distributorShortName": "Lionsgate",
+   "language": "English",
+   "featured": "",
+   "length": "138",
+   "amenities": "CLOSED CAPTIONING, DESCRIPTIVE AUDIO, NO PASSES",
+   "excerpt": "",
+   "release_date": "2026-10-24",
+   "release_time": "Invalid date",
+   "scheduledFor": "",
+   "writer": "Francis Ford Coppola",
+   "status": "Coming soon",
+   "ratingName": "",
+   "ratingDescription": "R",
+   "genre": "Drama / Sci-Fi",
+   "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/28027-oj.jpg",
+   "moviePoster": "29135",
+   "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29148-m.jpg",
+   "showdates": [
+    {
+     "date": "2026-10-24",
+     "showtypes": [
+      {
+       "type": "Virtual Q&A",
+       "amenities": [
+        "Virtual Q&A"
+       ],
+       "showtimes": [
+        {
+         "id": "105085",
+         "ScheduledFilmId": "HO00009116",
+         "date_time": "2026-10-24T20:00:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "57",
+         "enabled": true,
+         "caption": 1,
+         "type": "Virtual Q&A",
+         "statusCode": "0",
+         "totalNumberOfSeats": "155",
+         "searchAttributes": "Virtual Q&A",
+         "soldout": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "popularity": 1
+  }
+ ]
+}

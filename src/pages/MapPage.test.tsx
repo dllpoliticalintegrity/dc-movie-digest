@@ -31,7 +31,8 @@ describe('MapPage', () => {
     expect(suns.covered).toBe(true)
     expect(suns.clusterName).toBe('Cluster 2')
     expect(theaters.find(t => t.slug === 'afi-silver')!.cluster).toBeNull()
-    expect(theaters.find(t => t.slug === 'angelika-mosaic')!.covered).toBe(false)
+    expect(theaters.find(t => t.slug === 'angelika-mosaic')!.covered).toBe(true)
+    expect(theaters.find(t => t.slug === 'arlington-drafthouse')!.covered).toBe(false)
   })
 
   it('lists theaters in the District and in Maryland and Virginia', () => {

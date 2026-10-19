@@ -55,3 +55,10 @@ def test_smart_title():
     assert smart_title("KEN RUSSELL'S THE DEVILS") == "Ken Russell's The Devils"
     assert smart_title("BLUES IN THE NIGHT") == "Blues in the Night"
     assert smart_title("ALIEN: THE DIRECTOR'S CUT") == "Alien: The Director's Cut"
+    # Angelika lists its titles in capitals
+    assert smart_title("E.T. THE EXTRA-TERRESTRIAL") == "E.T. the Extra-Terrestrial"
+    assert smart_title("WALLACE & GROMIT: THE CURSE OF THE WERE-RABBIT") == "Wallace & Gromit: The Curse of the Were-Rabbit"
+    assert smart_title("DR. SEUSS' THE GRINCH") == "Dr. Seuss' The Grinch"
+    assert smart_title("BTS WORLD TOUR 'ARIRANG' IN SÃO PAULO") == "BTS World Tour 'Arirang' in São Paulo"
+    assert smart_title("MEET ME IN ST. LOUIS") == "Meet Me in St. Louis"
+    assert smart_title("CRUNCHYROLL ANIME NIGHTS: 10TH ANNIVERSARY") == "Crunchyroll Anime Nights: 10th Anniversary"

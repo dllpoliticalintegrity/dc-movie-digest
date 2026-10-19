@@ -18,7 +18,7 @@ export type Theater = {
   area: string
   url: string
   kind: 'indoor' | 'outdoor'
-  /** chain multiplex (AMC, Regal): by default only its special screenings are listed */
+  /** chain multiplex (AMC, Regal, LOOK): by default only its special screenings are listed */
   multiplex?: boolean
   /** Fandango's theater id, for the multiplex scrapers */
   fandango_id?: string

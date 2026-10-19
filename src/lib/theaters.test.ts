@@ -29,11 +29,16 @@ describe('theater registry', () => {
 })
 
 describe('multiplexes', () => {
-  it('flags the AMC and Regal theaters, each with a Fandango id', () => {
+  it('flags the chain theaters; the AMC and Regal ones each carry a Fandango id', () => {
     expect(MULTIPLEX_SLUGS).toContain('amc-georgetown')
     expect(MULTIPLEX_SLUGS).toContain('regal-gallery-place')
+    expect(MULTIPLEX_SLUGS).toContain('look-tysons')
     expect(isMultiplex('afi-silver')).toBe(false)
-    for (const slug of MULTIPLEX_SLUGS) expect(theaterBySlug(slug)?.fandango_id, slug).toMatch(/^[A-Z]{5}$/)
+    expect(isMultiplex('angelika-mosaic')).toBe(false)
+    for (const slug of MULTIPLEX_SLUGS) {
+      const t = theaterBySlug(slug)
+      if (t?.source === 'amc' || t?.source === 'regal') expect(t.fandango_id, slug).toMatch(/^[A-Z]{5}$/)
+    }
   })
 
   it('builds a specials filter scoped to the multiplexes in the query', () => {

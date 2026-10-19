@@ -71,6 +71,20 @@
   module: "scripts.data_import.landmark.run:LandmarkSource"
   enabled: true
 
+- key: angelika
+  name: "Angelika Film Centers (Reading Cinemas API)"
+  url: "https://angelikafilmcenter.com/mosaic"
+  schedule: "55 8 * * *"
+  module: "scripts.data_import.angelika.run:AngelikaSource"
+  enabled: true
+
+- key: look
+  name: "LOOK Dine-In Cinemas (showings GraphQL)"
+  url: "https://www.lookcinemas.com/"
+  schedule: "57 8 * * *"
+  module: "scripts.data_import.look.run:LookSource"
+  enabled: true
+
 # AMC and Regal block scripted requests to their own sites, so both read
 # Fandango's undocumented listings JSON. Fandango's terms restrict automated
 # access; set enabled: false here to drop them.

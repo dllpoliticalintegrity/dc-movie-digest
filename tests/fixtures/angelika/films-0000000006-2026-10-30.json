@@ -1,0 +1,168 @@
+{
+ "statusCode": 200,
+ "data": [
+  {
+   "theater": "0000000006",
+   "slug": "2806",
+   "movieSlug": "la-bola-negra-in-35mm",
+   "name": "LA BOLA NEGRA in 35MM",
+   "imageId": "29492",
+   "ratingIcon": "1391",
+   "director": "Javier Calvo, Javier Ambrossi",
+   "gentre": "Drama / History / War",
+   "distributor": "Netflix",
+   "distributorShortName": "Netflix",
+   "language": "Spanish with English subtitles",
+   "featured": "",
+   "length": "160",
+   "amenities": "NO PASSES",
+   "excerpt": "",
+   "release_date": "2026-10-30",
+   "release_time": "Invalid date",
+   "scheduledFor": "2026-09-24 06:00:00",
+   "writer": "Javier Calvo, Javier Ambrossi, Alberto Conejero",
+   "status": "Coming soon",
+   "ratingName": "",
+   "ratingDescription": "R",
+   "genre": "Drama / History / War",
+   "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/28467-oj.jpg",
+   "moviePoster": "29735",
+   "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29492-m.jpg",
+   "showdates": [
+    {
+     "date": "2026-10-30",
+     "showtypes": [
+      {
+       "type": "Colossal Screen",
+       "amenities": [
+        "Colossal Screen"
+       ],
+       "showtimes": [
+        {
+         "id": "104750",
+         "ScheduledFilmId": "HO00009088",
+         "date_time": "2026-10-30T11:15:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "300",
+         "enabled": true,
+         "caption": 1,
+         "type": "Colossal Screen",
+         "statusCode": "0",
+         "totalNumberOfSeats": "300",
+         "searchAttributes": "Colossal Screen",
+         "soldout": false
+        },
+        {
+         "id": "104749",
+         "ScheduledFilmId": "HO00009088",
+         "date_time": "2026-10-30T14:45:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "300",
+         "enabled": true,
+         "caption": 1,
+         "type": "Colossal Screen",
+         "statusCode": "0",
+         "totalNumberOfSeats": "300",
+         "searchAttributes": "Colossal Screen",
+         "soldout": false
+        },
+        {
+         "id": "104748",
+         "ScheduledFilmId": "HO00009088",
+         "date_time": "2026-10-30T18:15:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "284",
+         "enabled": true,
+         "caption": 1,
+         "type": "Colossal Screen",
+         "statusCode": "0",
+         "totalNumberOfSeats": "300",
+         "searchAttributes": "Colossal Screen",
+         "soldout": false
+        },
+        {
+         "id": "105131",
+         "ScheduledFilmId": "HO00009088",
+         "date_time": "2026-10-30T21:35:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "288",
+         "enabled": true,
+         "caption": 1,
+         "type": "Colossal Screen",
+         "statusCode": "0",
+         "totalNumberOfSeats": "300",
+         "searchAttributes": "Colossal Screen",
+         "soldout": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "popularity": 4
+  },
+  {
+   "theater": "0000000006",
+   "slug": "2895",
+   "movieSlug": "wild-at-heart-new-restoration",
+   "name": "WILD AT HEART (NEW RESTORATION)",
+   "imageId": "29694",
+   "ratingIcon": "1393",
+   "director": "David Lynch",
+   "gentre": "Comedy / Drama",
+   "distributor": "Universal Pictures",
+   "distributorShortName": "Universal Pictures",
+   "language": "English",
+   "featured": "",
+   "length": "128",
+   "amenities": "CLOSED CAPTIONING, DESCRIPTIVE AUDIO, NO PASSES",
+   "excerpt": "",
+   "release_date": "2026-10-30",
+   "release_time": "Invalid date",
+   "scheduledFor": "",
+   "writer": "Barry Gifford, David Lynch",
+   "status": "Coming soon",
+   "ratingName": "",
+   "ratingDescription": "NR",
+   "genre": "Comedy / Drama",
+   "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29704-oj.jpg",
+   "moviePoster": "29703",
+   "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29694-m.jpg",
+   "showdates": [
+    {
+     "date": "2026-10-30",
+     "showtypes": [
+      {
+       "type": "Standard",
+       "amenities": [
+        "Standard"
+       ],
+       "showtimes": [
+        {
+         "id": "105744",
+         "ScheduledFilmId": "HO00009214",
+         "date_time": "2026-10-30T22:00:00-04",
+         "auditorium": "",
+         "reservedSeating": 1,
+         "availableSeats": "100",
+         "enabled": true,
+         "caption": 1,
+         "type": "Standard",
+         "statusCode": "0",
+         "totalNumberOfSeats": "100",
+         "searchAttributes": "Standard",
+         "soldout": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "popularity": 1
+  }
+ ]
+}

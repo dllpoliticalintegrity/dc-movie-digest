@@ -25,7 +25,7 @@ export function AreaPage() {
         : <UpcomingAt theaters={theaters.map(t => t.slug)} showTheater multiplex="specials" />}
       {theaters.some(t => t.multiplex) && (
         <p className="font-mono text-[10px] text-muted mt-4">
-          AMC and Regal theaters show only their special screenings here (re-releases, events, film prints); each theater&apos;s own page lists every showtime.
+          AMC, Regal and LOOK theaters show only their special screenings here (re-releases, events, film prints); each theater&apos;s own page lists every showtime.
         </p>
       )}
     </Page>

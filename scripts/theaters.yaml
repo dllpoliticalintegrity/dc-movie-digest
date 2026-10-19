@@ -265,7 +265,7 @@
 - slug: angelika-mosaic
   name: "Angelika Film Center & Café at Mosaic"
   short_name: "Angelika Mosaic"
-  code: "Angelika"
+  code: "AngMosaic"
   address: "2911 District Ave, Fairfax, VA 22031"
   lat: 38.872049
   lng: -77.229829
@@ -273,9 +273,56 @@
   area: northern-virginia
   url: "https://angelikafilmcenter.com/mosaic"
   kind: indoor
-  source: null
-  enabled: false
-  notes: "Art-house multiplex with classics series; no scraper yet."
+  source: angelika
+  enabled: true
+  notes: "Art-house multiplex with Angelika's classics series (Classics in Black & White, Musical Mondays, Monday Epics) alongside first-run indies."
+
+- slug: angelika-union-market
+  name: "Angelika Pop-Up at Union Market"
+  short_name: "Angelika Union Market"
+  code: "AngUnion"
+  address: "550 Penn St NE, Washington, DC 20002"
+  lat: 38.910196
+  lng: -76.99617
+  neighborhood: "Union Market"
+  area: capitol-hill-and-northeast
+  url: "https://angelikafilmcenter.com/dc"
+  kind: indoor
+  source: angelika
+  enabled: true
+  notes: "Angelika's pop-up beside Union Market; indies, foreign films and the chain's classics series."
+
+- slug: look-reston
+  name: "LOOK Dine-In Cinemas Reston"
+  short_name: "LOOK Reston"
+  code: "LOOK Rstn"
+  address: "11940 Market St, Reston, VA 20190"
+  lat: 38.959141
+  lng: -77.358015
+  neighborhood: "Reston Town Center"
+  area: northern-virginia
+  url: "https://www.lookcinemas.com/reston/home"
+  kind: indoor
+  multiplex: true
+  source: look
+  enabled: true
+  notes: "Dine-in first-run house; the site shows its Flashback Cinema classics, Fright Nights, Met Opera encores and other special bookings."
+
+- slug: look-tysons
+  name: "LOOK Dine-In Cinemas Tysons at the Boro"
+  short_name: "LOOK Tysons"
+  code: "LOOK Tys"
+  address: "1667 Silver Hill Dr, McLean, VA 22102"
+  lat: 38.923662
+  lng: -77.231997
+  neighborhood: "The Boro, Tysons"
+  area: northern-virginia
+  url: "https://www.lookcinemas.com/tysons/home"
+  kind: indoor
+  multiplex: true
+  source: look
+  enabled: true
+  notes: "Dine-in first-run house; the site shows its Flashback Cinema classics, Fright Nights, Met Opera encores and other special bookings."
 
 # --- Multiplexes (AMC and Regal). Showtimes come from Fandango's listings;
 # fandango_id is Fandango's theater id, chain_path the page on the chain's own site.

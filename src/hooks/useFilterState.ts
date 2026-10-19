@@ -27,12 +27,12 @@ export type View = 'films' | 'list'
 
 /**
  * Filter state lives in the query string so every view is linkable:
- *   ?theaters=afi-silver,suns-cinema   only these theaters (absent = every theater but AMC and Regal;
+ *   ?theaters=afi-silver,suns-cinema   only these theaters (absent = every theater but the chain multiplexes;
  *                                      empty = every theater)
  *   ?formats=35mm,70mm                 only these projection formats
  *   ?era=rerelease                     rereleases (older films) or ?era=new for new releases
  *   ?view=list                         flat chronological list instead of grouped by film
- *   ?multiplex=all                     every AMC / Regal showtime, not just their special screenings
+ *   ?multiplex=all                     every AMC / Regal / LOOK showtime, not just their special screenings
  * The theater selection is also remembered in localStorage and applied when a
  * URL carries no `theaters` parameter, like a "my theaters" preference.
  */

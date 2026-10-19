@@ -61,7 +61,7 @@ describe('FilterPanel', () => {
 
   it('describes the default selection without a clear link and offers "no chains"', () => {
     const p = renderPanel({ theaters: DEFAULT_THEATER_SLUGS })
-    expect(screen.getByText('all but AMC & Regal')).toBeInTheDocument()
+    expect(screen.getByText('all but AMC, Regal & LOOK')).toBeInTheDocument()
     expect(screen.queryByText('clear')).toBeNull()
     fireEvent.click(screen.getByText('filters'))
     expect(screen.getByRole('button', { name: 'AMC Georgetown' })).toHaveAttribute('aria-pressed', 'false')

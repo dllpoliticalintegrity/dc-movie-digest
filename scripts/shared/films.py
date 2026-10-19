@@ -102,21 +102,40 @@ _ROMAN_RE = re.compile(r"^(?=[ivx]+$)i{0,3}v?i{0,3}x{0,3}[ivx]*$", re.I)
 
 def smart_title(s: str) -> str:
     """Title-case an all-caps listing title: 'INVASION OF THE BODY SNATCHERS' →
-    'Invasion of the Body Snatchers'; keeps roman numerals ('III') and capitalizes a
-    small word after a possessive ("Ken Russell's The Devils") or a colon."""
+    'Invasion of the Body Snatchers'; keeps roman numerals ('III'), initials
+    ('E.T.') and vowel-less acronyms ('BTS') upper case, capitalizes each part of
+    a hyphenated word ('Were-Rabbit'), and capitalizes a small word after a
+    possessive ("Ken Russell's The Devils", "Dr. Seuss' The Grinch") or a colon."""
     words = s.lower().split(" ")
     out: list[str] = []
     for i, w in enumerate(words):
         bare = w.strip(".,:;!?'\"()[]")
         prev = words[i - 1] if i > 0 else ""
-        after_break = prev.endswith(("'s", "’s", ":", "-", "–")) or i == 0 or i == len(words) - 1
+        after_break = prev.endswith(("'s", "’s", "s'", "s’", ":", "-", "–")) or i == 0 or i == len(words) - 1
         if _ROMAN_RE.match(bare) and bare:
+            out.append(w.upper())
+        elif _INITIALS_RE.match(bare + ".") or (len(bare) > 1 and bare.isalpha() and not _VOWEL_RE.search(bare) and bare not in _ABBREVIATIONS):
             out.append(w.upper())
         elif bare in _SMALL_WORDS and not after_break:
             out.append(w)
         else:
-            out.append(w[:1].upper() + w[1:])
+            out.append("-".join(_cap(part) for part in w.split("-")))
     return " ".join(out)
+
+
+_INITIALS_RE = re.compile(r"^(?:[a-z]\.){2,}$")
+_VOWEL_RE = re.compile(r"[aeiouy]")
+_ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "pt", "nd", "th", "rd"}
+
+
+def _cap(word: str) -> str:
+    """Capitalize the first letter, skipping a leading quote or bracket."""
+    for i, ch in enumerate(word):
+        if ch.isalpha():
+            return word[:i] + ch.upper() + word[i + 1:]
+        if ch.isdigit():
+            return word
+    return word
 
 
 def stable_id(*parts: Any) -> str:

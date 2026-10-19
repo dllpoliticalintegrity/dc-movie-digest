@@ -1,0 +1,170 @@
+{
+ "data": {
+  "showingsForDate": {
+   "data": [
+    {
+     "id": "4101650",
+     "time": "2026-10-19T19:00:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 157,
+     "showingBadgeIds": [
+      "2999",
+      "2210",
+      "2222"
+     ],
+     "movie": {
+      "id": "153233",
+      "name": "Street Fighter",
+      "urlSlug": "street-fighter",
+      "directedBy": "Kitao Sakurai",
+      "duration": 119,
+      "titleClassId": "561"
+     }
+    },
+    {
+     "id": "4101670",
+     "time": "2026-10-19T20:40:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 49,
+     "showingBadgeIds": [
+      "2999",
+      "2210",
+      "2222"
+     ],
+     "movie": {
+      "id": "147657",
+      "name": "Avengers Endgame: Encore",
+      "urlSlug": "avengers-endgame-encore",
+      "directedBy": "Anthony Russo, Joe Russo",
+      "duration": 181,
+      "titleClassId": "561"
+     }
+    },
+    {
+     "id": "3384172",
+     "time": "2026-10-19T23:10:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 126,
+     "showingBadgeIds": [
+      "2999",
+      "2210",
+      "2222"
+     ],
+     "movie": {
+      "id": "136848",
+      "name": "A Nightmare on Elm Street",
+      "urlSlug": "a-nightmare-on-elm-street-2",
+      "directedBy": "Wes Craven",
+      "duration": 91,
+      "titleClassId": "556"
+     }
+    },
+    {
+     "id": "3237854",
+     "time": "2026-10-20T19:10:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 2,
+     "showingBadgeIds": [
+      "2668"
+     ],
+     "movie": {
+      "id": "122632",
+      "name": "Private Movie Party - Pick ANY Movie",
+      "urlSlug": "private-movie-party---pick-any-movie-2",
+      "directedBy": null,
+      "duration": 150,
+      "titleClassId": "664"
+     }
+    },
+    {
+     "id": "4101832",
+     "time": "2026-10-21T21:55:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 40,
+     "showingBadgeIds": [
+      "2311",
+      "2999",
+      "2210",
+      "2222"
+     ],
+     "movie": {
+      "id": "144744",
+      "name": "Practical Magic 2",
+      "urlSlug": "practical-magic-2",
+      "directedBy": "Susanne Bier",
+      "duration": 130,
+      "titleClassId": "561"
+     }
+    },
+    {
+     "id": "3512102",
+     "time": "2026-10-21T22:30:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 220,
+     "showingBadgeIds": [
+      "2309",
+      "2485",
+      "2999",
+      "2210",
+      "2275",
+      "2222"
+     ],
+     "movie": {
+      "id": "140404",
+      "name": "The Metropolitan Opera: Macbeth Encore (2026)",
+      "urlSlug": "the-metropolitan-opera-macbeth-encore-2026",
+      "directedBy": "Gary Halvorson",
+      "duration": 157,
+      "titleClassId": "1082"
+     }
+    },
+    {
+     "id": "3824988",
+     "time": "2026-10-21T23:10:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 126,
+     "showingBadgeIds": [
+      "2999",
+      "2210",
+      "2222"
+     ],
+     "movie": {
+      "id": "149634",
+      "name": "Clue",
+      "urlSlug": "clue",
+      "directedBy": "Jonathan Lynn",
+      "duration": 94,
+      "titleClassId": "557"
+     }
+    },
+    {
+     "id": "4046319",
+     "time": "2026-10-24T18:00:00Z",
+     "published": true,
+     "private": false,
+     "seatsRemaining": 130,
+     "showingBadgeIds": [
+      "2999",
+      "2210",
+      "2222"
+     ],
+     "movie": {
+      "id": "157389",
+      "name": "UFC 333: Volkanovski vs. Evloev",
+      "urlSlug": "ufc-333-volkanovski-vs-evloev",
+      "directedBy": "",
+      "duration": 180,
+      "titleClassId": "582"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,375 @@
+{
+ "nowShowing": {
+  "statusCode": 200,
+  "data": {
+   "movies": [
+    {
+     "theater": "0000000006",
+     "slug": "2359",
+     "movieSlug": "sense-and-sensibility-2026",
+     "name": "SENSE AND SENSIBILITY (2026)",
+     "imageId": "29747",
+     "ratingIcon": "1389",
+     "director": "Georgia Oakley",
+     "gentre": "Romance / Comedy / Drama",
+     "distributor": "Focus Features",
+     "distributorShortName": "Focus Features",
+     "featured": "",
+     "length": "132",
+     "amenities": "CLOSED CAPTIONING, DESCRIPTIVE AUDIO, NO PASSES",
+     "excerpt": "",
+     "release_date": "2026-10-16",
+     "release_time": "Invalid date",
+     "scheduledForPst": "2026-09-29 05:00:00",
+     "scheduledFor": "2026-09-29 08:00:00",
+     "writer": "Diana Reid, Jane Austen",
+     "signaturePrograming": "",
+     "status": "Now showing",
+     "ratingName": "",
+     "ratingDescription": "PG",
+     "genre": "Romance / Comedy / Drama",
+     "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29845-oj.jpg",
+     "moviePoster": "29844",
+     "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29747-m.jpg",
+     "showdates": [
+      {
+       "date": "2026-10-19",
+       "showtypes": [
+        {
+         "type": "Colossal Screen",
+         "subType": "",
+         "amenities": [
+          "Colossal Screen"
+         ],
+         "showtimes": [
+          {
+           "id": "104389",
+           "ScheduledFilmId": "HO00008932",
+           "date_time": "2026-10-19T10:45:00-04",
+           "auditorium": "",
+           "reservedSeating": 1,
+           "availableSeats": "277",
+           "enabled": true,
+           "caption": 1,
+           "type": "Colossal Screen",
+           "statusCode": "0",
+           "totalNumberOfSeats": "300",
+           "searchAttributes": "Colossal Screen",
+           "soldout": false
+          },
+          {
+           "id": "104390",
+           "ScheduledFilmId": "HO00008932",
+           "date_time": "2026-10-19T13:30:00-04",
+           "auditorium": "",
+           "reservedSeating": 1,
+           "availableSeats": "278",
+           "enabled": true,
+           "caption": 1,
+           "type": "Colossal Screen",
+           "statusCode": "0",
+           "totalNumberOfSeats": "300",
+           "searchAttributes": "Colossal Screen",
+           "soldout": false
+          },
+          {
+           "id": "104388",
+           "ScheduledFilmId": "HO00008932",
+           "date_time": "2026-10-19T16:25:00-04",
+           "auditorium": "",
+           "reservedSeating": 1,
+           "availableSeats": "277",
+           "enabled": true,
+           "caption": 1,
+           "type": "Colossal Screen",
+           "statusCode": "0",
+           "totalNumberOfSeats": "300",
+           "searchAttributes": "Colossal Screen",
+           "soldout": false
+          },
+          {
+           "id": "104387",
+           "ScheduledFilmId": "HO00008932",
+           "date_time": "2026-10-19T19:15:00-04",
+           "auditorium": "",
+           "reservedSeating": 1,
+           "availableSeats": "271",
+           "enabled": true,
+           "caption": 1,
+           "type": "Colossal Screen",
+           "statusCode": "0",
+           "totalNumberOfSeats": "300",
+           "searchAttributes": "Colossal Screen",
+           "soldout": false
+          },
+          {
+           "id": "105970",
+           "ScheduledFilmId": "HO00008932",
+           "date_time": "2026-10-19T21:30:00-04",
+           "auditorium": "",
+           "reservedSeating": 1,
+           "availableSeats": "300",
+           "enabled": true,
+           "caption": 1,
+           "type": "Colossal Screen",
+           "statusCode": "0",
+           "totalNumberOfSeats": "300",
+           "searchAttributes": "Colossal Screen",
+           "soldout": false
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "popularity": 5
+    },
+    {
+     "theater": "0000000006",
+     "slug": "1098",
+     "movieSlug": "the-lighthouse-2019",
+     "name": "THE LIGHTHOUSE (2019)",
+     "imageId": "21655",
+     "ratingIcon": "1391",
+     "director": "Robert Eggers",
+     "gentre": "Drama / Horror",
+     "distributor": "A24 Films",
+     "distributorShortName": "A24",
+     "language": "English",
+     "featured": "",
+     "length": "109",
+     "amenities": "CLOSED CAPTIONING, DESCRIPTIVE AUDIO, NO PASSES",
+     "excerpt": "",
+     "release_date": "2026-10-19",
+     "release_time": "Invalid date",
+     "scheduledForPst": "",
+     "scheduledFor": "",
+     "writer": "Robert Eggers, Max Eggers",
+     "signaturePrograming": "Classics in Black & White",
+     "status": "Coming soon",
+     "ratingName": "",
+     "ratingDescription": "R",
+     "genre": "Drama / Horror",
+     "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/7270-oj.jpg",
+     "moviePoster": "7269",
+     "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/21655-m.jpg",
+     "showdates": [
+      {
+       "date": "2026-10-19",
+       "showtypes": [
+        {
+         "type": "Standard",
+         "subType": "",
+         "amenities": [
+          "Standard"
+         ],
+         "showtimes": [
+          {
+           "id": "93631",
+           "ScheduledFilmId": "HO00008054",
+           "date_time": "2026-10-19T16:00:00-04",
+           "auditorium": "",
+           "reservedSeating": 1,
+           "availableSeats": "211",
+           "enabled": true,
+           "caption": 1,
+           "type": "Standard",
+           "statusCode": "0",
+           "totalNumberOfSeats": "217",
+           "searchAttributes": "Standard",
+           "soldout": false
+          },
+          {
+           "id": "93198",
+           "ScheduledFilmId": "HO00008054",
+           "date_time": "2026-10-19T19:00:00-04",
+           "auditorium": "",
+           "reservedSeating": 1,
+           "availableSeats": "187",
+           "enabled": true,
+           "caption": 1,
+           "type": "Standard",
+           "statusCode": "0",
+           "totalNumberOfSeats": "217",
+           "searchAttributes": "Standard",
+           "soldout": false
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "popularity": 2
+    }
+   ]
+  }
+ },
+ "advanceTicket": {
+  "statusCode": 200,
+  "data": {
+   "advSessions": [
+    {
+     "theater": "0000000006",
+     "slug": "1282",
+     "movieSlug": "dr-strangelove-or-how-i-learned-to-stop-worrying-and-love-the-bomb",
+     "name": "DR. STRANGELOVE OR: HOW I LEARNED TO STOP WORRYING AND LOVE THE BOMB",
+     "imageId": "8647",
+     "release_date": "2026-10-26",
+     "release_time": "Invalid date",
+     "scheduledForPst": "",
+     "scheduledFor": "",
+     "signaturePrograming": "Angelika Classics",
+     "status": "Coming soon",
+     "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/8649-oj.jpg",
+     "moviePoster": "8648",
+     "extraInfo": "",
+     "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/8647-m.jpg",
+     "showdates": [],
+     "popularity": 2
+    },
+    {
+     "theater": "0000000006",
+     "slug": "116",
+     "movieSlug": "psycho",
+     "name": "PSYCHO",
+     "imageId": "1169",
+     "release_date": "2026-10-31",
+     "release_time": "Invalid date",
+     "scheduledForPst": "",
+     "scheduledFor": "",
+     "signaturePrograming": "HITCHCOCKTOBER",
+     "status": "Coming soon",
+     "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/1598-oj.jpg",
+     "moviePoster": "1597",
+     "extraInfo": "",
+     "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/1169-m.jpg",
+     "showdates": [],
+     "popularity": 2
+    }
+   ],
+   "cmgSessions": [
+    {
+     "theater": "0000000006",
+     "slug": "1282",
+     "movieSlug": "dr-strangelove-or-how-i-learned-to-stop-worrying-and-love-the-bomb",
+     "name": "DR. STRANGELOVE OR: HOW I LEARNED TO STOP WORRYING AND LOVE THE BOMB",
+     "imageId": "8647",
+     "release_date": "2026-10-26",
+     "release_time": "Invalid date",
+     "scheduledForPst": "",
+     "scheduledFor": "",
+     "signaturePrograming": "Angelika Classics",
+     "status": "Coming soon",
+     "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/8649-oj.jpg",
+     "moviePoster": "8648",
+     "extraInfo": "",
+     "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/8647-m.jpg",
+     "showdates": [],
+     "popularity": 2
+    },
+    {
+     "theater": "0000000006",
+     "slug": "116",
+     "movieSlug": "psycho",
+     "name": "PSYCHO",
+     "imageId": "1169",
+     "release_date": "2026-10-31",
+     "release_time": "Invalid date",
+     "scheduledForPst": "",
+     "scheduledFor": "",
+     "signaturePrograming": "HITCHCOCKTOBER",
+     "status": "Coming soon",
+     "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/1598-oj.jpg",
+     "moviePoster": "1597",
+     "extraInfo": "",
+     "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/1169-m.jpg",
+     "showdates": [],
+     "popularity": 2
+    }
+   ]
+  }
+ },
+ "comingSoon": {
+  "statusCode": 200,
+  "data": [
+   {
+    "slug": "2624",
+    "movieSlug": "suspicion",
+    "name": "SUSPICION",
+    "status": "Coming Soon",
+    "release_date": "2026-10-21",
+    "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/26564-oj.jpg",
+    "moviePoster": "26563",
+    "image": "26562",
+    "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/26562-m.jpg",
+    "signaturePrograming": "HITCHCOCKTOBER",
+    "showdates": []
+   },
+   {
+    "slug": "2656",
+    "movieSlug": "wicker",
+    "name": "WICKER",
+    "status": "Coming Soon",
+    "release_date": "2026-10-23",
+    "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/26850-oj.jpg",
+    "moviePoster": "28530",
+    "image": "28920",
+    "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/28920-m.jpg",
+    "signaturePrograming": "",
+    "showdates": []
+   },
+   {
+    "slug": "1907",
+    "movieSlug": "casper",
+    "name": "CASPER",
+    "status": "Coming Soon",
+    "release_date": "2026-10-24",
+    "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/14755-oj.jpg",
+    "moviePoster": "14756",
+    "image": "28601",
+    "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/28601-m.jpg",
+    "signaturePrograming": "Halloween Series",
+    "showdates": []
+   },
+   {
+    "slug": "662",
+    "movieSlug": "ghostbusters",
+    "name": "GHOSTBUSTERS",
+    "status": "Coming Soon",
+    "release_date": "2026-10-24",
+    "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/21752-oj.jpg",
+    "moviePoster": "21751",
+    "image": "4206",
+    "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/4206-m.jpg",
+    "signaturePrograming": "Halloween Series",
+    "showdates": []
+   },
+   {
+    "slug": "2779",
+    "movieSlug": "megalopolis-livestream-qa",
+    "name": "MEGALOPOLIS (LIVESTREAM Q&A)",
+    "status": "Coming Soon",
+    "release_date": "2026-10-24",
+    "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/28027-oj.jpg",
+    "moviePoster": "29135",
+    "image": "29148",
+    "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29148-m.jpg",
+    "signaturePrograming": "",
+    "showdates": []
+   },
+   {
+    "slug": "2853",
+    "movieSlug": "crunchyroll-anime-nights-dive-in-wonderland",
+    "name": "CRUNCHYROLL ANIME NIGHTS: DIVE IN WONDERLAND",
+    "status": "Coming Soon",
+    "release_date": "2026-11-16",
+    "poster_image": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29100-oj.jpg",
+    "moviePoster": "29096",
+    "image": "29095",
+    "film_image_medium_size": "https://d35zcch9f9it10.cloudfront.net/wpdata/images/29095-m.jpg",
+    "signaturePrograming": "",
+    "showdates": []
+   }
+  ]
+ }
+}
