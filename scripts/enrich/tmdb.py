@@ -125,9 +125,8 @@ def has_poster_column(sb) -> bool:
 
 # Scrapers that send the theater's own TMDB id. Their rows never reach the title
 # search (it only looks at rows without an id), so the year, poster and director
-# come from that id instead, and a year that disagrees with it is corrected: a
-# title search made before the id arrived may have picked an older film of the
-# same name ("The Cat in the Hat", 2003, for the 2026 one).
+# come from that id instead. Like the search, this only fills gaps: a year the
+# theater states ("Carmen Encore (2026)") is kept.
 ID_SOURCES = ("look",)
 
 
@@ -138,7 +137,7 @@ def details_for(tmdb_id: int, api_key: str) -> dict[str, Any] | None:
 
 def known_id_updates(rows: list[dict[str, Any]], details: dict[str, Any], director: str | None = None,
                      with_poster_column: bool = True) -> list[tuple[list[str], dict[str, Any]]]:
-    """(row ids, columns) updates that bring rows in line with their film's TMDB details."""
+    """(row ids, columns) updates that fill rows' missing year, TMDB poster, poster and director."""
     release = details.get("release_date") or ""
     year = int(release[:4]) if release[:4].isdigit() else None
     poster = poster_url(details.get("poster_path"))
@@ -149,9 +148,9 @@ def known_id_updates(rows: list[dict[str, Any]], details: dict[str, Any], direct
             out.append((ids, update))
 
     if year:
-        add([r["id"] for r in rows if r.get("film_year") != year], {"film_year": year})
+        add([r["id"] for r in rows if not r.get("film_year")], {"film_year": year})
     if poster and with_poster_column:
-        add([r["id"] for r in rows if r.get("tmdb_poster") != poster], {"tmdb_poster": poster})
+        add([r["id"] for r in rows if not r.get("tmdb_poster")], {"tmdb_poster": poster})
     if poster:
         add([r["id"] for r in rows if not r.get("poster_url")], {"poster_url": poster})
     if director:

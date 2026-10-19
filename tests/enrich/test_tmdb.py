@@ -46,20 +46,21 @@ def test_poster_backfill_for_an_already_matched_film():
     assert poster_for(1, "k") is None
 
 
-def test_a_theater_supplied_tmdb_id_corrects_the_year_and_poster():
+def test_a_theater_supplied_tmdb_id_fills_gaps_only():
     details = {"id": 1117898, "release_date": "2026-11-06", "poster_path": "/cat26.jpg"}
-    rows = [
-        # mis-dated by an earlier title search that found the 2003 film
-        {"id": "a", "film_year": 2003, "director": "Bo Welch", "poster_url": None, "tmdb_poster": "https://image.tmdb.org/t/p/w342/cat03.jpg"},
-        {"id": "b", "film_year": None, "director": None, "poster_url": "https://theater/p.jpg", "tmdb_poster": None},
-    ]
     poster = "https://image.tmdb.org/t/p/w342/cat26.jpg"
-    assert known_id_updates(rows, details, director="Alessandro Carloni") == [
-        (["a", "b"], {"film_year": 2026}),
-        (["a", "b"], {"tmdb_poster": poster}),
-        (["a"], {"poster_url": poster}),
-        (["b"], {"director": "Alessandro Carloni"}),
+    rows = [
+        {"id": "a", "film_year": None, "director": None, "poster_url": None, "tmdb_poster": None},
+        # a year and poster already there (stated by the theater) are kept
+        {"id": "b", "film_year": 2025, "director": "x", "poster_url": "https://theater/p.jpg", "tmdb_poster": "https://other.jpg"},
     ]
-    in_line = [{"id": "c", "film_year": 2026, "director": "x", "poster_url": "p", "tmdb_poster": poster}]
-    assert known_id_updates(in_line, details) == []
-    assert known_id_updates(in_line, details, with_poster_column=False) == []
+    assert known_id_updates(rows, details, director="Alessandro Carloni") == [
+        (["a"], {"film_year": 2026}),
+        (["a"], {"tmdb_poster": poster}),
+        (["a"], {"poster_url": poster}),
+        (["a"], {"director": "Alessandro Carloni"}),
+    ]
+    assert known_id_updates(rows[1:], details) == []
+    assert known_id_updates(rows[:1], details, with_poster_column=False) == [
+        (["a"], {"film_year": 2026}), (["a"], {"poster_url": poster}),
+    ]
