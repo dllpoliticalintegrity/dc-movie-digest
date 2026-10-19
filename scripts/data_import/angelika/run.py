@@ -48,6 +48,7 @@ SHOWTYPE_NOTES = {
 }
 _PRINT_RE = re.compile(r"\s+(?:in|on)\s+(?:35|70|16)\s?mm\b", re.I)
 _PAREN_NOTE_RE = re.compile(r"\s*\((?P<note>[^()]*[A-Za-z][^()]*)\)\s*$")
+_NO_DIRECTOR = {"tbd", "tba", "n/a", "na", "-", "unknown", "various"}
 
 
 def api_headers(token: str | None = None) -> dict[str, str]:
@@ -183,7 +184,7 @@ class AngelikaSource(SourceBase):
         payload = {
             "title": title,
             "film_year": year,
-            "director": clean_text(raw.get("director")),
+            "director": None if (clean_text(raw.get("director")) or "").lower() in _NO_DIRECTOR else clean_text(raw.get("director")),
             "runtime_min": runtime,
             "format": fmt or detect_format(raw.get("show_type")),
             "series": raw.get("series"),

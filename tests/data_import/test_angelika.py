@@ -92,3 +92,12 @@ def test_fetch_gets_a_token_then_one_initial_and_one_call_per_day(monkeypatch):
     assert len(calls) == 1 + 2 * (1 + 3)                                      # token, then per cinema: initial + 3 days
     assert {r["cinema_id"] for r in rows} == {"0000000006", "0000000007"}
     assert len({c[1]["selectedDate"] for c in calls if c[1].get("status") == "nowShowing"}) == 3
+
+
+def test_placeholder_directors_are_dropped():
+    src = AngelikaSource()
+    row = {"cinema_id": MOSAIC, "showtime_id": "9", "movie_slug": "top-secret", "title": "TOP SECRET CINEMA: OCTOBER 19",
+           "date_time": "2026-10-19T23:00:00-04", "show_type": "Standard", "runtime": "95"}
+    for placeholder in ("TBD", "N/A", " tba "):
+        assert src.extract(dict(row, director=placeholder))[0]["payload"]["director"] is None
+    assert src.extract(dict(row, director="Robert Eggers"))[0]["payload"]["director"] == "Robert Eggers"
