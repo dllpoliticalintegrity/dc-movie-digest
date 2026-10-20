@@ -130,9 +130,67 @@ def has_poster_column(sb) -> bool:
 ID_SOURCES = ("look",)
 
 
-def details_for(tmdb_id: int, api_key: str) -> dict[str, Any] | None:
-    r = requests.get(f"{API}/movie/{tmdb_id}", params={"api_key": api_key}, timeout=30)
+def details_for(tmdb_id: int, api_key: str, append: str | None = None) -> dict[str, Any] | None:
+    params = {"api_key": api_key}
+    if append:
+        params["append_to_response"] = append
+    r = requests.get(f"{API}/movie/{tmdb_id}", params=params, timeout=30)
     return r.json() if r.ok else None
+
+
+# Release-date types in TMDB's /release_dates, in the order a US rating is taken from.
+_RATING_TYPES = (3, 2, 1, 4, 5, 6)   # theatrical, limited, premiere, digital, physical, TV
+
+
+def classification_of(details: dict[str, Any]) -> tuple[list[str], str | None]:
+    """A film's TMDB genre names and its US rating ("PG", "R"; None when TMDB has none)."""
+    genres = [g["name"] for g in details.get("genres") or [] if g.get("name")]
+    us = next((r for r in (details.get("release_dates") or {}).get("results") or [] if r.get("iso_3166_1") == "US"), None)
+    rated = [(d.get("type"), (d.get("certification") or "").strip()) for d in (us or {}).get("release_dates") or []]
+    rated = [(t, c) for t, c in rated if c]
+    for kind in _RATING_TYPES:
+        cert = next((c for t, c in rated if t == kind), None)
+        if cert:
+            return genres, cert
+    return genres, (rated[0][1] if rated else None)
+
+
+def has_classification_columns(sb) -> bool:
+    try:
+        execute(sb.table("screenings").select("tmdb_genres,certification").limit(1))
+        return True
+    except Exception as e:  # PostgREST answers 400 for an unknown column
+        msg = "tmdb: columns screenings.tmdb_genres / certification are missing; apply supabase/migrations/20261020120000_kids.sql"
+        log.warning("%s (%s)", msg, e)
+        print(f"::warning::{msg}", flush=True)
+        return False
+
+
+def fill_classification(sb, api_key: str, now: str, dry_run: bool, limit: int = 400) -> int:
+    """Genres and US rating for matched films that have none yet (the site's kids filter reads them).
+    A film TMDB has no genres for is stored with an empty list so it is not asked about again."""
+    rows = fetch_all(lambda: sb.table("screenings").select("id,tmdb_id")
+                     .gte("start_at", now).gt("tmdb_id", 0).is_("tmdb_genres", "null").order("start_at").order("id"))
+    by_tmdb: dict[int, list[str]] = {}
+    for r in rows:
+        by_tmdb.setdefault(int(r["tmdb_id"]), []).append(r["id"])
+    done = 0
+    for tmdb_id, ids in list(by_tmdb.items())[:limit]:
+        try:
+            details = details_for(tmdb_id, api_key, append="release_dates")
+        except requests.RequestException as e:
+            log.warning("tmdb: classification for %s failed: %s", tmdb_id, e)
+            continue
+        if not details:
+            continue
+        genres, cert = classification_of(details)
+        log.info("tmdb: id %s → genres %s, rated %s  [%d rows]", tmdb_id, genres, cert, len(ids))
+        if not dry_run:
+            update_ids(sb, ids, {"tmdb_genres": genres, "certification": cert})
+        done += len(ids)
+    if len(by_tmdb) > limit:
+        log.info("tmdb: %d more films to classify next run", len(by_tmdb) - limit)
+    return done
 
 
 def known_id_updates(rows: list[dict[str, Any]], details: dict[str, Any], director: str | None = None,
@@ -211,7 +269,7 @@ def run(limit: int = 150, dry_run: bool = False) -> dict[str, int]:
     api_key = os.environ.get("TMDB_API_KEY")
     if not api_key:
         log.info("TMDB_API_KEY not set; skipping enrichment")
-        return {"films": 0, "updated": 0, "backfilled": 0, "from_ids": 0}
+        return {"films": 0, "updated": 0, "backfilled": 0, "from_ids": 0, "classified": 0}
     sb = get_supabase_client()
     now = datetime.now(timezone.utc).isoformat()
     poster_col = has_poster_column(sb)
@@ -246,7 +304,9 @@ def run(limit: int = 150, dry_run: bool = False) -> dict[str, int]:
         updated += len(group)
     if len(by_film) > limit:
         log.info("tmdb: %d more films left for the next run", len(by_film) - limit)
-    return {"films": films, "updated": updated, "backfilled": backfilled, "from_ids": from_ids}
+    # after the search, so films it just matched are classified in the same run
+    classified = fill_classification(sb, api_key, now, dry_run) if has_classification_columns(sb) else 0
+    return {"films": films, "updated": updated, "backfilled": backfilled, "from_ids": from_ids, "classified": classified}
 
 
 if __name__ == "__main__":

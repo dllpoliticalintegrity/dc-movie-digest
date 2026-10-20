@@ -1,5 +1,5 @@
 import responses
-from scripts.enrich.tmdb import API, enrichment_for, known_id_updates, poster_for, title_matches
+from scripts.enrich.tmdb import API, classification_of, enrichment_for, known_id_updates, poster_for, title_matches
 
 
 def test_title_matching_is_strict_but_tolerant_of_punctuation():
@@ -64,3 +64,17 @@ def test_a_theater_supplied_tmdb_id_fills_gaps_only():
     assert known_id_updates(rows[:1], details, with_poster_column=False) == [
         (["a"], {"film_year": 2026}), (["a"], {"poster_url": poster}),
     ]
+
+
+def test_classification_takes_genres_and_the_us_theatrical_rating():
+    details = {
+        "genres": [{"id": 16, "name": "Animation"}, {"id": 10751, "name": "Family"}],
+        "release_dates": {"results": [
+            {"iso_3166_1": "GB", "release_dates": [{"type": 3, "certification": "U"}]},
+            {"iso_3166_1": "US", "release_dates": [{"type": 4, "certification": "PG-13"}, {"type": 3, "certification": "PG"}, {"type": 1, "certification": ""}]},
+        ]},
+    }
+    assert classification_of(details) == (["Animation", "Family"], "PG")
+    assert classification_of({"genres": [{"name": "Horror"}]}) == (["Horror"], None)
+    only_digital = {"genres": [], "release_dates": {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 4, "certification": "R"}]}]}}
+    assert classification_of(only_digital) == ([], "R")
