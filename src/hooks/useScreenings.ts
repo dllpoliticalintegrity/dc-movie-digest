@@ -20,7 +20,7 @@ export type ScreeningQuery = {
   era?: Era
   /** at the first-run chains (AMC, Regal, LOOK, Angelika), list only special screenings (default) or every showtime */
   multiplex?: MultiplexMode
-  /** only films for kids (the database's computed `kids` column) */
+  /** only films for kids (the database's computed `kids` column), first-run releases at the chains included */
   kids?: boolean
 }
 
@@ -32,7 +32,8 @@ const MAX_ROWS = 20000
 
 async function fetchAllScreenings(q: ScreeningQuery, era: Era): Promise<ScreeningRow[]> {
   const { minYear, maxYear } = eraYearBounds(era)
-  const specials = q.multiplex === 'all' ? null : multiplexSpecialsFilter(q.theaters)
+  // Kids films include new releases, so the chains list every kids showtime, not just their reruns.
+  const specials = q.multiplex === 'all' || q.kids ? null : multiplexSpecialsFilter(q.theaters)
   const out: ScreeningRow[] = []
   for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
     let query = supabase.from('screenings').select('*')

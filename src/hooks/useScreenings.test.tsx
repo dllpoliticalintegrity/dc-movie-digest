@@ -40,9 +40,12 @@ describe('useScreenings era filter', () => {
     const off = renderHook(() => useScreenings(base))
     await waitFor(() => expect(off.result.current.loading).toBe(false))
     expect(calls.eq ?? []).toHaveLength(0)
+    expect(calls.or ?? []).not.toHaveLength(0)                       // the chains' specials-only filter
+    for (const k in calls) delete calls[k]
     const on = renderHook(() => useScreenings({ ...base, kids: true }))
     await waitFor(() => expect(on.result.current.loading).toBe(false))
     expect(calls.eq).toContainEqual(['kids', true])
+    expect(calls.or ?? []).toHaveLength(0)                           // first-run kids films at the chains too
   })
 
   it('pages past the 1,000-row cap until a short page comes back', async () => {

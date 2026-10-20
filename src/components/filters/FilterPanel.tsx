@@ -36,7 +36,8 @@ export function FilterPanel(p: FilterPanelProps) {
   const eraSummary = p.era !== 'all' ? ` · ${ERA_LABELS[p.era]}` : ''
   const multiplexSummary = p.multiplex === 'all' ? ' · every multiplex showtime' : ''
   const kidsSummary = p.kids ? ' · kids' : ''
-  const showMultiplex = p.onSetMultiplex !== undefined && MULTIPLEX_SLUGS.length > 0
+  // the kids filter lists every kids showtime at the chains, so the switch has nothing to do then
+  const showMultiplex = p.onSetMultiplex !== undefined && MULTIPLEX_SLUGS.length > 0 && !p.kids
 
   return (
     <div className="font-mono text-xs">
@@ -68,7 +69,7 @@ export function FilterPanel(p: FilterPanelProps) {
           <button
             onClick={() => p.onSetKids?.(!p.kids)}
             aria-pressed={p.kids === true}
-            title="Family films, G and PG animation, and kids' series"
+            title="Family films, G and PG animation, and kids' series, new releases at the chains included"
             className={`px-2 py-1 border ${p.kids ? 'border-marquee text-marquee' : 'border-line text-muted hover:text-cream'}`}
           >
             kids

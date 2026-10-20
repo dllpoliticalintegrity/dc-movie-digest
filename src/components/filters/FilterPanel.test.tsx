@@ -89,4 +89,10 @@ describe('FilterPanel', () => {
     expect(onSetKids).toHaveBeenCalledWith(false)
     expect(screen.getByText('clear')).toBeInTheDocument()
   })
+
+  it('hides the multiplex switch while kids is on', () => {
+    renderPanel({ kids: true, onSetKids: vi.fn(), multiplex: 'specials', onSetMultiplex: vi.fn() })
+    fireEvent.click(screen.getByText('filters'))
+    expect(screen.queryByRole('group', { name: 'multiplex showtimes' })).toBeNull()
+  })
 })
