@@ -9,9 +9,11 @@ let probe: Promise<boolean> | null = null
  * lazily so that any failure, including a missing configuration, reads as "no".
  */
 export function kidsFilterAvailable(): Promise<boolean> {
+  // One whole row, checked for the column: asking for `kids` by name would answer
+  // 400 until the migration lands, and every visitor's console would show it.
   probe ??= import('@/lib/supabase')
-    .then(({ supabase }) => supabase.from('screenings').select('kids').limit(1))
-    .then(({ error }) => !error, () => false)
+    .then(({ supabase }) => supabase.from('screenings').select('*').limit(1))
+    .then(({ data, error }) => !error && Array.isArray(data) && data.length > 0 && 'kids' in data[0], () => false)
   return probe
 }
 
