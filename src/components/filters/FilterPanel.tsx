@@ -15,6 +15,9 @@ export interface FilterPanelProps {
   onSetEra: (e: Era) => void
   onSetView: (v: View) => void
   onClear: () => void
+  /** only films for kids; the toggle is hidden when onSetKids is absent */
+  kids?: boolean
+  onSetKids?: (on: boolean) => void
   /** show the by-film / by-time switch (the month grid has no such modes) */
   viewSwitch?: boolean
   /** first-run chains (AMC, Regal, LOOK, Angelika): special screenings only, or every showtime (switch hidden when absent) */
@@ -32,6 +35,7 @@ export function FilterPanel(p: FilterPanelProps) {
   const fmtSummary = p.formats.length > 0 ? ` · ${p.formats.map(formatLabel).join(', ')}` : ''
   const eraSummary = p.era !== 'all' ? ` · ${ERA_LABELS[p.era]}` : ''
   const multiplexSummary = p.multiplex === 'all' ? ' · every multiplex showtime' : ''
+  const kidsSummary = p.kids ? ' · kids' : ''
   const showMultiplex = p.onSetMultiplex !== undefined && MULTIPLEX_SLUGS.length > 0
 
   return (
@@ -44,8 +48,8 @@ export function FilterPanel(p: FilterPanelProps) {
         >
           {open ? 'hide filters' : 'filters'}
         </button>
-        <span className="text-muted">{summary}{fmtSummary}{eraSummary}{multiplexSummary}</span>
-        {(p.theaters !== null || p.formats.length > 0 || p.era !== 'all' || p.multiplex === 'all') && (
+        <span className="text-muted">{summary}{fmtSummary}{eraSummary}{kidsSummary}{multiplexSummary}</span>
+        {(p.theaters !== null || p.formats.length > 0 || p.era !== 'all' || p.multiplex === 'all' || p.kids) && (
           <button onClick={p.onClear} className="underline text-muted hover:text-marquee">clear</button>
         )}
         <span className="ml-auto flex gap-1" role="group" aria-label="era">
@@ -60,6 +64,16 @@ export function FilterPanel(p: FilterPanelProps) {
             </button>
           ))}
         </span>
+        {p.onSetKids && (
+          <button
+            onClick={() => p.onSetKids?.(!p.kids)}
+            aria-pressed={p.kids === true}
+            title="Family films, G and PG animation, and kids' series"
+            className={`px-2 py-1 border ${p.kids ? 'border-marquee text-marquee' : 'border-line text-muted hover:text-cream'}`}
+          >
+            kids
+          </button>
+        )}
         {p.viewSwitch !== false && <span className="flex gap-1" role="group" aria-label="view">
           {(['films', 'list'] as View[]).map(v => (
             <button

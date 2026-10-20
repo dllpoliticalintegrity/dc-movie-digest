@@ -20,6 +20,8 @@ export type ScreeningQuery = {
   era?: Era
   /** at the first-run chains (AMC, Regal, LOOK, Angelika), list only special screenings (default) or every showtime */
   multiplex?: MultiplexMode
+  /** only films for kids (the database's computed `kids` column) */
+  kids?: boolean
 }
 
 type Result = { key: string; screenings: ScreeningRow[]; error: string | null }
@@ -44,6 +46,7 @@ async function fetchAllScreenings(q: ScreeningQuery, era: Era): Promise<Screenin
     if (minYear !== undefined) query = query.gte('film_year', minYear)   // null years drop out of both buckets
     if (maxYear !== undefined) query = query.lte('film_year', maxYear)
     if (specials) query = query.or(specials)
+    if (q.kids) query = query.eq('kids', true)
     const { data, error } = await query
     if (error) throw new Error(error.message)
     const rows = (data ?? []) as ScreeningRow[]
@@ -58,7 +61,7 @@ export function useScreenings(q: ScreeningQuery) {
   const formatsKey = q.formats?.join(',') ?? ''
   const era = q.era ?? 'all'
   const multiplex = q.multiplex ?? 'specials'
-  const key = `${q.from}|${q.to}|${theatersKey}|${formatsKey}|${era}|${multiplex}`
+  const key = `${q.from}|${q.to}|${theatersKey}|${formatsKey}|${era}|${multiplex}|${q.kids ? 'kids' : ''}`
   // The result remembers which query it answers; a different key means "loading".
   const [result, setResult] = useState<Result>({ key: '', screenings: [], error: null })
 
@@ -81,7 +84,7 @@ export function useScreenings(q: ScreeningQuery) {
  * (a UTC-midnight day stamp). The range is converted to local midnight so
  * late shows land on the evening they happen for the viewer.
  */
-export function useScreeningsForWeek(monday: Date, theaters?: string[], formats?: string[], era?: Era, multiplex?: MultiplexMode) {
+export function useScreeningsForWeek(monday: Date, theaters?: string[], formats?: string[], era?: Era, multiplex?: MultiplexMode, kids?: boolean) {
   return useScreenings({
     from: localMidnightIso(monday),
     to: localMidnightIso(addDays(monday, 7)),
@@ -89,5 +92,6 @@ export function useScreeningsForWeek(monday: Date, theaters?: string[], formats?
     formats,
     era,
     multiplex,
+    kids,
   })
 }

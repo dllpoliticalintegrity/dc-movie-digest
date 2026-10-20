@@ -43,7 +43,7 @@ export function MonthPage() {
   const last = rows[rows.length - 1][6]
 
   const f = useFilterState()
-  const { screenings, loading, error } = useScreeningsForRange(first, last, f.theaters ?? undefined, f.formats, f.era, f.multiplex)
+  const { screenings, loading, error } = useScreeningsForRange(first, last, f.theaters ?? undefined, f.formats, f.era, f.multiplex, f.kids)
   const [open, setOpen] = useState<ScreeningRow | null>(null)
   const [expanded, setExpanded] = useState<Date | null>(null)
   const [filmOpen, setFilmOpen] = useState<FilmDay | null>(null)
@@ -97,6 +97,8 @@ export function MonthPage() {
         onClear={f.clear}
         multiplex={f.multiplex}
         onSetMultiplex={f.setMultiplex}
+        kids={f.kids}
+        onSetKids={f.kidsAvailable ? f.setKids : undefined}
         viewSwitch={false}
       />
 

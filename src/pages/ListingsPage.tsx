@@ -37,6 +37,8 @@ export function ListingsPage() {
         onClear={f.clear}
         multiplex={f.multiplex}
         onSetMultiplex={f.setMultiplex}
+        kids={f.kids}
+        onSetKids={f.kidsAvailable ? f.setKids : undefined}
       />
 
       <div className="mt-6">
@@ -55,6 +57,7 @@ export function ListingsPage() {
           formats={f.formats}
           era={f.era}
           multiplex={f.multiplex}
+          kids={f.kids}
           view={f.view}
           hasFilters={f.hasFilters}
           onClearFilters={f.clear}

@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { useCallback, useMemo } from 'react'
 import { THEATERS, isMultiplexMode, type MultiplexMode } from '@/lib/theaters'
+import { useKidsFilterAvailable } from '@/lib/kidsFilter'
 import { isFormat } from '@/lib/formats'
 import { isEra, type Era } from '@/lib/era'
 
@@ -32,6 +33,7 @@ export type View = 'films' | 'list'
  *   ?formats=35mm,70mm                 only these projection formats
  *   ?era=rerelease                     rereleases (older films) or ?era=new for new releases
  *   ?view=list                         flat chronological list instead of grouped by film
+ *   ?kids=1                            only films for kids (once the database has the kids column)
  *   ?multiplex=all                     every showtime at the first-run chains, not just their special screenings
  * The theater selection is also remembered in localStorage and applied when a
  * URL carries no `theaters` parameter, like a "my theaters" preference.
@@ -55,6 +57,8 @@ export function useFilterState() {
   const view: View = params.get('view') === 'list' ? 'list' : 'films'
   const eraParam = params.get('era')
   const era: Era = isEra(eraParam) ? eraParam : 'all'
+  const kidsAvailable = useKidsFilterAvailable()
+  const kids = kidsAvailable && params.get('kids') === '1'
   const multiplexParam = params.get('multiplex')
   const multiplex: MultiplexMode = isMultiplexMode(multiplexParam) ? multiplexParam : 'specials'
 
@@ -103,6 +107,14 @@ export function useFilterState() {
     })
   }, [setParams])
 
+  const setKids = useCallback((on: boolean) => {
+    setParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (on) next.set('kids', '1'); else next.delete('kids')
+      return next
+    })
+  }, [setParams])
+
   const setView = useCallback((v: View) => {
     setParams(prev => {
       const next = new URLSearchParams(prev)
@@ -115,12 +127,12 @@ export function useFilterState() {
     save(null)
     setParams(prev => {
       const next = new URLSearchParams(prev)
-      next.delete('theaters'); next.delete('formats'); next.delete('era'); next.delete('multiplex')
+      next.delete('theaters'); next.delete('formats'); next.delete('era'); next.delete('multiplex'); next.delete('kids')
       return next
     })
   }, [setParams])
 
   const theatersFiltered = theaters !== null
-  const hasFilters = theatersFiltered || formats.length > 0 || era !== 'all' || multiplex !== 'specials'
-  return { theaters, formats, era, view, multiplex, hasFilters, setTheaters, toggleTheater, toggleFormat, setEra, setMultiplex, setView, clear }
+  const hasFilters = theatersFiltered || formats.length > 0 || era !== 'all' || multiplex !== 'specials' || kids
+  return { theaters, formats, era, view, multiplex, kids, kidsAvailable, hasFilters, setTheaters, toggleTheater, toggleFormat, setEra, setMultiplex, setKids, setView, clear }
 }

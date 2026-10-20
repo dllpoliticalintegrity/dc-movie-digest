@@ -73,4 +73,20 @@ describe('FilterPanel', () => {
     expect(screen.getByText('all but the first-run chains')).toBeInTheDocument()
     expect(screen.getByText('clear')).toBeInTheDocument()
   })
+
+  it('hides the kids toggle while the filter is unavailable', () => {
+    renderPanel()
+    expect(screen.queryByRole('button', { name: 'kids' })).toBeNull()
+  })
+
+  it('toggles kids films', () => {
+    const onSetKids = vi.fn()
+    renderPanel({ kids: true, onSetKids })
+    const kids = screen.getByRole('button', { name: 'kids' })
+    expect(kids).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('all theaters · kids')).toBeInTheDocument()
+    fireEvent.click(kids)
+    expect(onSetKids).toHaveBeenCalledWith(false)
+    expect(screen.getByText('clear')).toBeInTheDocument()
+  })
 })

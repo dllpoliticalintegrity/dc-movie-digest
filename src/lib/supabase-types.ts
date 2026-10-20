@@ -22,6 +22,11 @@ export type ScreeningRow = {
   /** TMDB poster (w342), filled by scripts/enrich/tmdb.py */
   tmdb_poster: string | null
   tmdb_id: number | null
+  /** TMDB genre names and US rating, filled by scripts/enrich/tmdb.py (20261020120000_kids.sql) */
+  tmdb_genres?: string[] | null
+  certification?: string | null
+  /** computed by the database from genres, rating and series */
+  kids?: boolean
   start_at: string
   end_at: string | null
   theater: string

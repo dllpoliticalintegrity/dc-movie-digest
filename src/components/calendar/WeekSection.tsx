@@ -14,6 +14,7 @@ export interface WeekSectionProps {
   formats: string[]
   era: Era
   multiplex?: MultiplexMode
+  kids?: boolean
   view: View
   hasFilters: boolean
   onClearFilters: () => void
@@ -26,8 +27,8 @@ export interface WeekSectionProps {
  * In the current week the days already gone are left out, so the feed starts
  * with today; past and future weeks show all seven days.
  */
-export function WeekSection({ weekStart, theaters, formats, era, multiplex, view, hasFilters, onClearFilters, onSelect }: WeekSectionProps) {
-  const { screenings, loading, error } = useScreeningsForWeek(weekStart, theaters ?? undefined, formats, era, multiplex)
+export function WeekSection({ weekStart, theaters, formats, era, multiplex, kids, view, hasFilters, onClearFilters, onSelect }: WeekSectionProps) {
+  const { screenings, loading, error } = useScreeningsForWeek(weekStart, theaters ?? undefined, formats, era, multiplex, kids)
   const days = useMemo(() => sevenDays(weekStart), [weekStart])
   const today = isoDateString(todayStamp())
   const isCurrentWeek = days.some(d => isoDateString(d) === today)

@@ -5,7 +5,7 @@ import { useScreenings } from './useScreenings'
 const calls: Record<string, unknown[][]> = {}
 vi.mock('@/lib/supabase', () => {
   const chain: Record<string, unknown> = {}
-  for (const m of ['select', 'gte', 'lt', 'lte', 'in', 'or', 'order', 'limit', 'range']) {
+  for (const m of ['select', 'gte', 'lt', 'lte', 'in', 'or', 'eq', 'order', 'limit', 'range']) {
     chain[m] = (...args: unknown[]) => { (calls[m] ??= []).push(args); return chain }
   }
   chain.then = (resolve: (v: unknown) => void) => {
@@ -34,6 +34,15 @@ describe('useScreenings era filter', () => {
     const { result } = renderHook(() => useScreenings({ ...base, era: 'rerelease' }))
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(calls.lte).toContainEqual(['film_year', year - 2])
+  })
+
+  it('asks for kids films only when the kids filter is on', async () => {
+    const off = renderHook(() => useScreenings(base))
+    await waitFor(() => expect(off.result.current.loading).toBe(false))
+    expect(calls.eq ?? []).toHaveLength(0)
+    const on = renderHook(() => useScreenings({ ...base, kids: true }))
+    await waitFor(() => expect(on.result.current.loading).toBe(false))
+    expect(calls.eq).toContainEqual(['kids', true])
   })
 
   it('pages past the 1,000-row cap until a short page comes back', async () => {
