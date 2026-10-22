@@ -29,7 +29,8 @@ ET = pytz.timezone("America/New_York")
 FILM_GAUGES = {"35mm", "70mm", "16mm", "imax70"}
 GAUGE_LABELS = {"35mm": "35mm", "70mm": "70mm", "16mm": "16mm", "imax70": "IMAX 70mm"}
 DAYS = 10                 # Friday through the Sunday after next
-PER_DAY = 6               # longest daily list
+PER_DAY = 8               # longest daily list
+PER_THEATER = 2           # most films one theater gets in a day's list
 SPECIAL_DAYS = 4          # a run this long is a Weekly Special rather than a daily entry
 SPECIAL_THEATERS = 3      # …as is a film playing at this many theaters
 MAX_SPECIALS = 6          # the rest of the candidates go back into the daily lists
@@ -167,6 +168,28 @@ def group_films(rows: Iterable[dict[str, Any]]) -> list[Film]:
     return out
 
 
+def pick_for_day(ranked: list[Film], day: date) -> list[Film]:
+    """The day's list from films ranked best first: at most PER_DAY films and
+    PER_THEATER per theater, so one busy house cannot fill the day. A film
+    playing at several theaters that day counts against the first with room,
+    and is passed over only when all of them are full."""
+    picked: list[Film] = []
+    used: dict[str, int] = defaultdict(int)
+    for f in ranked:
+        if len(picked) == PER_DAY:
+            break
+        here: list[str] = []
+        for s in f.showtimes:
+            if local_dt(s["start_at"]).date() == day and s["theater"] not in here:
+                here.append(s["theater"])
+        room = next((t for t in here if used[t] < PER_THEATER), None)
+        if room is None:
+            continue
+        used[room] += 1
+        picked.append(f)
+    return picked
+
+
 def build_issue(rows: Iterable[dict[str, Any]], start: date, days: int = DAYS) -> Issue:
     theaters = load_theaters()
     end = start + timedelta(days=days - 1)
@@ -197,7 +220,7 @@ def build_issue(rows: Iterable[dict[str, Any]], start: date, days: int = DAYS) -
             by_day[d].append(f)
     for d, fs in by_day.items():
         fs.sort(key=lambda f: (-f.score(year_now), next(s["start_at"] for s in f.showtimes if local_dt(s["start_at"]).date() == d)))
-        del fs[PER_DAY:]
+        fs[:] = pick_for_day(fs, d)
 
     first_monday = next((start + timedelta(days=i) for i in range(7) if (start + timedelta(days=i)).weekday() == 0), None)
     weekend = {d: by_day[d] for d in sorted(by_day) if first_monday is None or d < first_monday}

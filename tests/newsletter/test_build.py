@@ -130,7 +130,9 @@ def test_specials_are_capped_and_the_rest_go_daily():
     assert issue.specials[0].title == "The Devils"                           # the print leads
     listed_daily = {f.title for fs in list(issue.weekend.values()) + list(issue.next_week.values()) for f in fs}
     overflow = {f"Run {n}" for n in range(8)} - {f.title for f in issue.specials}
-    assert overflow and overflow <= listed_daily
+    assert overflow & listed_daily                                          # the rest go into the daily lists…
+    for fs in list(issue.weekend.values()) + list(issue.next_week.values()):
+        assert sum(1 for f in fs if f.theaters == ["afi-silver"]) <= 2       # …two AFI films a day at most
 
 
 def test_titles_are_unescaped():
@@ -172,3 +174,18 @@ def test_preview_document_wraps_the_email_in_header_and_footer():
     assert '<h1 class="subject">Movies in DC: October 16–25</h1>' in html
     assert 'color:#c1121f;">Weekly Specials</p>' in html
     assert "Unsubscribe" in html and "{{" not in html
+
+
+def test_a_day_lists_at_most_eight_films_and_two_per_theater():
+    from scripts.newsletter.build import PER_DAY, PER_THEATER, pick_for_day, Film
+    day = START
+    def film(title, *theaters):
+        f = Film(title=title, year=1970)
+        f.showtimes = [{"start_at": at(0, 19), "theater": t} for t in theaters]
+        return f
+    ranked = [film(f"AFI {i}", "afi-silver") for i in range(5)] + [film(f"Suns {i}", "suns-cinema") for i in range(3)]
+    ranked += [film("Shared", "afi-silver", "bethesda-row"), film("Greenbelt", "old-greenbelt")]
+    ranked += [film(f"Alamo {i}", "alamo-dc") for i in range(3)] + [film("Avalon", "avalon")]
+    picked = [f.title for f in pick_for_day(ranked, day)]
+    assert (PER_DAY, PER_THEATER) == (8, 2)
+    assert picked == ["AFI 0", "AFI 1", "Suns 0", "Suns 1", "Shared", "Greenbelt", "Alamo 0", "Alamo 1"]
