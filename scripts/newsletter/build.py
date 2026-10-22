@@ -329,11 +329,11 @@ def render_email_html(issue: Issue, site: str = "https://damovies.org", contact:
     mode passes block HTML through untouched.
     """
     FILM = f'style="margin:0 0 6px 0;font-family:{SERIF};font-size:16px;line-height:1.4;color:{INK};"'
-    DAY = f'style="margin:16px 0 6px 0;font-family:{MONO};font-size:12px;line-height:1.4;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:{MUTED};"'
+    DAY = f'style="margin:16px 0 6px 0;font-family:{MONO};font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:{MUTED};"'
     SMALL = f'style="margin:0 0 4px 0;font-family:{MONO};font-size:11px;line-height:1.5;color:{MUTED};"'
 
     def section(title: str) -> str:
-        return (f'<p style="margin:26px 0 0 0;font-family:{MONO};font-size:11px;line-height:1.4;letter-spacing:.2em;text-transform:uppercase;color:{CRIMSON};">{title}</p>\n'
+        return (f'<p style="margin:26px 0 0 0;font-family:{MONO};font-size:11px;line-height:1.4;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:{CRIMSON};">{title}</p>\n'
                 f'<div style="height:2px;background:{AMBER};margin:4px 0 12px 0;font-size:0;line-height:0;">&nbsp;</div>')
 
     out: list[str] = []

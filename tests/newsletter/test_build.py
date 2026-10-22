@@ -148,6 +148,9 @@ def test_email_html_is_compact_with_one_film_per_line():
     assert html.rstrip().endswith("</div>") and "\n\n" not in html
     # a mono crimson kicker and an amber rule per section
     assert 'color:#c1121f;">Weekly Specials</p>' in html and 'color:#c1121f;">This Weekend</p>' in html
+    # section titles and day headings in bold (700: mail clients fall back to normal weight for 600)
+    assert html.count("font-size:11px;line-height:1.4;font-weight:700;letter-spacing:.2em;") == 3
+    assert "font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.12em;" in html and "font-weight:600" not in html
     assert html.count('background:#f2b134;margin:4px 0 12px 0') == 3   # specials, this weekend, next week
     # one serif line per film: linked title, badges, the theater in small mono
     assert '<h3 style="margin:16px 0 6px 0;font-family:\'JetBrains Mono\'' in html and ">Friday, 10/16</h3>" in html
