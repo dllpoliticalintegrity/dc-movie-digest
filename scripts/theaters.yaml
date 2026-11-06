@@ -248,6 +248,22 @@
   enabled: true
   notes: "Landmark's Bethesda art house."
 
+- slug: 4eye-film-center
+  name: "4EYE Film Center"
+  short_name: "4EYE"
+  code: "4EYE"
+  address: "340 Maple Dr SW, Washington, DC 20024"
+  # the Revada Arts Center at 4th and I Streets SW; the new street address is not geocoded yet
+  lat: 38.87915
+  lng: -77.01800
+  neighborhood: "Southwest Waterfront"
+  area: downtown-and-national-mall
+  url: "https://4eyefilmcenter.org/"
+  kind: indoor
+  source: 4eye
+  enabled: true
+  notes: "Nonprofit 58-seat art house in the Revada Arts Center, opened October 2026; repertory and new independent films."
+
 - slug: arlington-drafthouse
   name: "Arlington Cinema & Drafthouse"
   short_name: "Arlington Drafthouse"

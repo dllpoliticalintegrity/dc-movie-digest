@@ -71,6 +71,13 @@
   module: "scripts.data_import.landmark.run:LandmarkSource"
   enabled: true
 
+- key: 4eye
+  name: "4EYE Film Center (EvolvArts ticketing catalog)"
+  url: "https://patron.4eyefilmcenter.org/ticketing/4eye/catalog/events"
+  schedule: "58 8 * * *"
+  module: "scripts.data_import.foureye.run:FourEyeSource"
+  enabled: true
+
 - key: angelika
   name: "Angelika Film Centers (Reading Cinemas API)"
   url: "https://angelikafilmcenter.com/mosaic"

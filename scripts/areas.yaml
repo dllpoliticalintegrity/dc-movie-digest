@@ -1,8 +1,8 @@
 # Areas of metropolitan Washington, DC used to group theaters (see theaters.yaml).
 # `slug` is the URL segment (/areas/<slug>); keep it stable.
 - slug: downtown-and-national-mall
-  name: "Downtown / Penn Quarter / National Mall"
-  blurb: "The museum auditoriums on the Mall, the Library of Congress and Landmark's E Street Cinema."
+  name: "Downtown / National Mall / Southwest"
+  blurb: "The museum auditoriums on the Mall, the Library of Congress, Landmark's E Street Cinema and 4EYE Film Center in Southwest."
 - slug: northwest-dc
   name: "Northwest DC"
   blurb: "Chevy Chase, Mount Pleasant, Logan Circle and Georgetown: the Avalon, Suns Cinema and the cultural institutes."

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "Source key (afisilver | suns | avalon | miracle | greenbelt | alamo | loc | smithsonian | nga | landmark | angelika | look | amc | regal | imax | all)"
+        description: "Source key (afisilver | suns | avalon | miracle | greenbelt | alamo | loc | smithsonian | nga | landmark | 4eye | angelika | look | amc | regal | imax | all)"
         required: true
         default: "all"
       dry_run:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [afisilver, suns, avalon, miracle, greenbelt, alamo, loc, smithsonian, nga, landmark, angelika, look, amc, regal, imax]
+        source: [afisilver, suns, avalon, miracle, greenbelt, alamo, loc, smithsonian, nga, landmark, 4eye, angelika, look, amc, regal, imax]
     env:
       SUPABASE_URL:               ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY:  ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
