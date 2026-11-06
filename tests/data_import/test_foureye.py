@@ -41,6 +41,8 @@ def test_sold_out_tags_and_presenter():
 def test_an_empty_catalog_does_not_prune(monkeypatch):
     class Resp:
         text = "<html><body>no events</body></html>"
+        status_code = 200
+        headers = {}
     monkeypatch.setattr(foureye.http, "get", lambda url, **kw: Resp())
     src = FourEyeSource()
     assert src.fetch() == [] and src.lists_full_schedule is False

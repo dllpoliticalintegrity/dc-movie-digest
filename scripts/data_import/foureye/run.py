@@ -48,13 +48,17 @@ class FourEyeSource(SourceBase):
     lists_full_schedule = True
 
     def fetch(self) -> list[RawCandidate]:
-        page = http.get(CATALOG_URL).text
+        resp = http.get(CATALOG_URL)
+        page = resp.text
         items = parse_catalog(page)
         if not items:
             # An empty page and a page whose format changed look the same here:
             # keep what is already listed rather than prune it.
             self.lists_full_schedule = False
-            log.warning("4eye: no screenings found in the ticketing catalog")
+            title = re.search(r"<title>([^<]*)", page)
+            log.warning("4eye: no screenings found in the ticketing catalog (HTTP %s, %d bytes, %d data chunks, title %r, server %r)",
+                        resp.status_code, len(page), len(_FLIGHT_RE.findall(page)), title.group(1) if title else None,
+                        resp.headers.get("server"))
         log.info("4eye: %d screenings", len(items))
         return items
 
