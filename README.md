@@ -27,7 +27,7 @@ See [`docs/2026-10-08-dc-movie-digest-design.md`](docs/2026-10-08-dc-movie-diges
 | Freer Gallery (National Museum of Asian Art) | National Mall | Smithsonian Trumba calendar feed |
 | National Gallery of Art | National Mall | calendar HTML (films filter) |
 | Landmark Atlantic Plumbing, Bethesda Row | Shaw, Bethesda | Landmark showtimes API + static movie/series queries |
-| 4EYE Film Center | Southwest Waterfront | EvolvArts ticketing catalog (`patron.4eyefilmcenter.org`), whose page embeds every upcoming screening as data |
+| 4EYE Film Center | Southwest Waterfront | the site's "What's On" page (`4eyefilmcenter.org/now-playing/`), each showing linked to its EvolvArts ticket page |
 | Angelika Mosaic, Angelika Pop-Up at Union Market | Fairfax, Union Market | Reading Cinemas API (`production-api.readingcinemas.com`; a bearer token from its public settings call, then one request per cinema-day for 42 days) |
 | LOOK Dine-In Cinemas Reston, Tysons at the Boro | Reston, Tysons | `lookcinemas.com/graphql` `showingsForDate`, one request per site-day for 35 days |
 | 13 AMC theaters (Georgetown, Courthouse Plaza, Shirlington, Hoffman Center, Tysons, Worldgate, Wheaton, Montgomery, Rio, Rivertowne, Academy, Capital Center, Center Park) | DC, Northern Virginia, Montgomery, Prince George's | Fandango listings JSON (see below) |

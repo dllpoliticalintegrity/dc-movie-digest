@@ -72,8 +72,8 @@
   enabled: true
 
 - key: 4eye
-  name: "4EYE Film Center (EvolvArts ticketing catalog)"
-  url: "https://patron.4eyefilmcenter.org/ticketing/4eye/catalog/events"
+  name: "4EYE Film Center (What's On page)"
+  url: "https://4eyefilmcenter.org/now-playing/"
   schedule: "58 8 * * *"
   module: "scripts.data_import.foureye.run:FourEyeSource"
   enabled: true
