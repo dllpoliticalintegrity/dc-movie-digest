@@ -1,0 +1,120 @@
+"""Make today's Instagram images and caption from the site's showtimes.
+
+    python -m scripts.instagram.generate                       # today (Eastern) → out/instagram/<date>/
+    python -m scripts.instagram.generate --date 2026-11-27
+    python -m scripts.instagram.generate --pick "The Third Man" --pick-theater afi-silver
+    python -m scripts.instagram.generate --no-posters          # the typographic layout
+    python -m scripts.instagram.generate --save-rows rows.json # keep the rows; replay with --rows rows.json
+
+Writes 01-pick.jpg, 02-today.jpg … (a carousel of at most ten), caption.txt
+and post.json. Nothing is written when the day has no showtimes or the data
+was not refreshed today: the run logs why and exits cleanly.
+"""
+from __future__ import annotations
+import argparse
+import json
+import logging
+import shutil
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+from scripts.instagram import data, posters, render
+from scripts.instagram.caption import build_caption
+from scripts.instagram.lineup import DayPost, build_day, load_config, load_overrides
+from scripts.newsletter.build import ET
+
+log = logging.getLogger(__name__)
+
+
+def skip(reason: str) -> int:
+    log.warning("instagram: no post generated: %s", reason)
+    print(f"::warning::instagram: no post generated: {reason}", flush=True)
+    return 0
+
+
+def manifest(post: DayPost, images: list[Path], caption: str) -> dict[str, Any]:
+    pick, stop = post.pick, post.pick_stop
+    return {
+        "date": post.day.isoformat(),
+        "images": [p.name for p in images],
+        "caption": caption,
+        "pick": None if not pick or not stop else {
+            "title": pick.title, "year": pick.year, "director": pick.director, "theater": stop.slug,
+            "times": [t.isoformat() for t in stop.times], "reason": post.pick_reason,
+            "screening_ids": [r.get("id") for r in stop.rows],
+        },
+        "films": [{"title": e.title, "year": e.year, "theaters": [s.slug for s in e.stops],
+                   "first": e.first.isoformat(), "tag": e.tag, "score": e.score} for e in post.entries],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--date", type=date.fromisoformat, help="day to post about (default: today, Eastern time)")
+    p.add_argument("--out", type=Path, default=Path("out/instagram"), help="output folder; a folder per date is made inside it")
+    p.add_argument("--pick", help="title to feature as Pick of the Day (must be in the day's lineup)")
+    p.add_argument("--pick-theater", help="theater slug for --pick, when the film plays at several")
+    p.add_argument("--no-posters", action="store_true", help="skip TMDB and use the typographic layout")
+    p.add_argument("--poster-cache", type=Path, default=posters.DEFAULT_CACHE)
+    p.add_argument("--config", type=Path, help="another config.yaml")
+    p.add_argument("--rows", type=Path, help="read screenings from a JSON file instead of Supabase")
+    p.add_argument("--save-rows", type=Path, help="also write the fetched screenings to this JSON file")
+    p.add_argument("--allow-stale", action="store_true", help="generate even if today's data was not refreshed recently")
+    p.add_argument("--html-only", action="store_true", help="write the HTML and caption but render no images")
+    a = p.parse_args(argv)
+
+    data.load_dotenv()
+    config = load_config(a.config)
+    today = datetime.now(ET).date()
+    day = a.date or today
+    window = (config.get("pick") or {}).get("one_night_window") or {}
+    first = day - timedelta(days=int(window.get("days_before", 7)))
+    last = day + timedelta(days=int(window.get("days_after", 14)))
+
+    rows = data.read_rows(a.rows) if a.rows else data.fetch_rows(first, last)
+    if a.save_rows:
+        a.save_rows.parent.mkdir(parents=True, exist_ok=True)
+        a.save_rows.write_text(json.dumps(rows))
+    log.info("instagram: %d screenings from %s through %s", len(rows), first, last)
+
+    if day == today and not a.rows and not a.allow_stale:
+        stale = data.stale_reason(rows, day, float(config.get("max_data_age_hours") or 20))
+        if stale:
+            return skip(stale + " (--allow-stale generates anyway)")
+
+    override = {"title": a.pick, "theater": a.pick_theater} if a.pick else load_overrides().get(day.isoformat())
+    post = build_day(rows, day, config, override)
+    for note in post.notes:
+        log.warning("instagram: %s", note)
+    if post.skipped or not post.pick or not post.pick_stop:
+        return skip(post.skipped or "no film to feature")
+    log.info("instagram: pick %r at %s (%s)", post.pick.title, post.pick_stop.name, post.pick_reason)
+
+    out_dir = a.out / day.isoformat()
+    if out_dir.exists():
+        shutil.rmtree(out_dir)   # a second run for the same day replaces the first
+    out_dir.mkdir(parents=True)
+
+    poster = None if a.no_posters else posters.poster_file(post.pick, a.poster_cache)
+    pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster))]
+    groups = render.slides(post.entries, int((config.get("lineup") or {}).get("per_slide") or 6))
+    for i, group in enumerate(groups, start=1):
+        pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(groups))))
+    html_files = []
+    for name, html in pages:
+        f = out_dir / f"{name}.html"
+        f.write_text(html)
+        html_files.append(f)
+
+    caption = build_caption(post, config)
+    (out_dir / "caption.txt").write_text(caption + "\n")
+    images = [] if a.html_only else render.to_jpegs(html_files)
+    (out_dir / "post.json").write_text(json.dumps(manifest(post, images, caption), indent=2, ensure_ascii=False) + "\n")
+    log.info("instagram: %d films, %d image(s), poster %s → %s", len(post.entries), len(images), "yes" if poster else "no", out_dir)
+    print(f"::notice::instagram: {len(images)} image(s) for {day.isoformat()}, pick: {post.pick.title} at {post.pick_stop.name}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

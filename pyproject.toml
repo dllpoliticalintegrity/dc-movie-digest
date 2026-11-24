@@ -18,6 +18,10 @@ dev = [
   "pytest-mock>=3.12",
   "responses>=0.25",
 ]
+# The daily Instagram images (scripts/instagram); then: python -m playwright install chromium
+instagram = [
+  "playwright>=1.45",
+]
 
 [build-system]
 requires = ["setuptools>=68"]

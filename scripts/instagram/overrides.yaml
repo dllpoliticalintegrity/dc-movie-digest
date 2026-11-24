@@ -1,0 +1,10 @@
+# Manual Pick of the Day, by date. The title must match a film in that day's
+# lineup (case and punctuation are ignored); add `theater` (a slug from
+# scripts/theaters.yaml) to choose among several theaters. An entry that
+# matches nothing is ignored with a warning and the usual rule picks.
+#
+# picks:
+#   "2026-11-27":
+#     title: "The Third Man"
+#     theater: afi-silver
+picks: {}

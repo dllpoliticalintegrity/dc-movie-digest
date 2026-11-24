@@ -1,0 +1,146 @@
+from datetime import date, datetime, timedelta, timezone
+from scripts.instagram import data
+from scripts.instagram.caption import LIMIT, build_caption
+from scripts.instagram.lineup import build_day, clean_director, load_config, restoration_label
+from scripts.instagram.render import clocks, header_date, pick_badges, pick_html, row_where, slides, today_html
+from scripts.newsletter.build import ET
+
+DAY = date(2026, 11, 24)   # a Tuesday
+CONFIG = load_config()
+
+
+def at(day_offset: int, hour: int, minute: int = 0) -> str:
+    return ET.localize(datetime.combine(DAY + timedelta(days=day_offset), datetime.min.time())).replace(hour=hour, minute=minute).isoformat()
+
+
+def row(id_, title, start, theater="afi-silver", **extra):
+    base = {"id": id_, "title": title, "film_year": None, "director": None, "runtime_min": None, "format": None,
+            "series": None, "description": None, "tmdb_poster": None, "tmdb_id": None, "cost_text": None,
+            "start_at": start, "theater": theater, "url": None, "updated_at": "2026-11-24T09:10:00+00:00"}
+    base.update(extra)
+    return base
+
+
+ROWS = [
+    # one day only, at a repertory house, with a poster
+    row("t1", "Touch of Evil", at(0, 15, 30), theater="bethesda-row", film_year=1958, director="Orson Welles",
+        series="Retro Replay: Noir-Vember", tmdb_poster="https://image.tmdb.org/t/p/w342/abc.jpg"),
+    row("t2", "Touch of Evil", at(0, 19), theater="bethesda-row", film_year=1958, director="Orson Welles", series="Retro Replay: Noir-Vember"),
+    # a restoration that also plays other days
+    row("n1", "Network", at(0, 13, 30), film_year=1976, director="Sidney Lumet", description="50th Anniversary | 4K Restoration"),
+    row("n2", "Network", at(2, 13, 30), film_year=1976, description="50th Anniversary | 4K Restoration"),
+    # a new release: on 35mm at one theater (listed for the print), digital at another (not listed)
+    *[row(f"r{i}", "I Play Rocky", at(i, 19, 15), theater="angelika-mosaic", film_year=2026, format="35mm") for i in range(3)],
+    *[row(f"a{i}", "I Play Rocky", at(i, 18, 30), theater="alamo-dc", film_year=2026, format="digital") for i in range(3)],
+    # a re-release at three multiplexes, all week
+    *[row(f"b{t}{i}", "Blade II", at(i, 12), theater=t, film_year=2002, series="Repertory")
+      for t in ("regal-laurel", "regal-majestic", "regal-kingstowne") for i in range(3)],
+    # a new release with nothing special, a first-run multiplex showtime, a short, a sold-out show: none listed
+    *[row(f"w{i}", "Wild Horse Nine", at(i, 20), theater="avalon", film_year=2026) for i in range(3)],
+    row("h1", "The Hunger Games: Sunrise on the Reaping", at(0, 19), theater="amc-georgetown", film_year=2026),
+    *[row(f"f{i}", "To Fly!", at(i, 10, 30), theater="lockheed-martin-imax", film_year=1976, runtime_min=27) for i in range(3)],
+    row("s1", "The Garden", at(0, 21, 15), theater="suns-cinema", film_year=1990, cost_text="Sold out"),
+    # a free museum screening of a film with no year or director on record
+    row("g1", "Late Autumn", at(0, 14), theater="freer", cost_text="Free. Register in advance"),
+]
+
+
+def test_lineup_lists_repertory_films_in_time_order():
+    post = build_day(ROWS, DAY, CONFIG)
+    assert [e.title for e in post.entries] == ["Blade II", "Network", "Late Autumn", "Touch of Evil", "I Play Rocky"]
+    rocky = post.entries[-1]
+    assert [s.slug for s in rocky.stops] == ["angelika-mosaic"] and rocky.tag == "35mm"
+    assert post.entries[0].where == "Regal · 3 theaters"
+    assert post.entries[1].tag == "4K Restoration"
+    assert post.entries[2].tag == "Free" and post.entries[2].year is None and post.entries[2].director is None
+
+
+def test_pick_prefers_one_night_only_and_names_its_reason():
+    post = build_day(ROWS, DAY, CONFIG)
+    assert post.pick.title == "Touch of Evil" and post.pick_stop.slug == "bethesda-row"
+    assert post.pick.score == 9 and "one_night_only +5" in post.pick_reason
+    assert pick_badges(post.pick, post.pick_stop) == ["Today only"]
+
+
+def test_pick_weights_are_configurable():
+    cfg = load_config()
+    cfg["pick"]["weights"]["film_print"] = 20
+    assert build_day(ROWS, DAY, cfg).pick.title == "I Play Rocky"
+
+
+def test_override_picks_a_listed_film_and_ignores_an_unknown_one():
+    post = build_day(ROWS, DAY, CONFIG, {"title": "network"})
+    assert post.pick.title == "Network" and post.pick_reason == "manual override"
+    post = build_day(ROWS, DAY, CONFIG, {"title": "Casablanca"})
+    assert post.pick.title == "Touch of Evil"
+    assert any("Casablanca" in n for n in post.notes)
+
+
+def test_no_post_without_data_for_the_day():
+    assert "no screenings" in build_day([], DAY, CONFIG).skipped
+    assert "no screenings" in build_day(ROWS, DAY + timedelta(days=40), CONFIG).skipped
+    only_new = [r for r in ROWS if r["title"] == "Wild Horse Nine"]
+    post = build_day(only_new + [row("x", "Wild Horse Nine", at(-1, 20), theater="avalon", film_year=2026)], DAY, CONFIG)
+    assert post.pick is None and "lineup rule" in post.skipped
+
+
+def test_stale_data_is_reported():
+    now = datetime(2026, 11, 24, 13, 0, tzinfo=timezone.utc)
+    assert data.stale_reason(ROWS, DAY, 20, now) is None
+    old = [dict(r, updated_at="2026-11-22T09:10:00+00:00") for r in ROWS]
+    assert "last refreshed 52 hours ago" in data.stale_reason(old, DAY, 20, now)
+
+
+def test_restoration_only_from_the_theaters_wording():
+    assert restoration_label({"description": "New 4K Restoration | 35th Anniversary"}) == "4K Restoration"
+    assert restoration_label({"description": "Now restored in spectacular 4K, this visual feast"}) == "4K Restoration"
+    assert restoration_label({"title": "WILD AT HEART (NEW RESTORATION)"}) == "New Restoration"
+    assert restoration_label({"description": "A drama set during the restoration of the monarchy."}) is None
+    assert restoration_label({"description": "recently restored by Undercrank Productions"}) is None
+
+
+def test_director_cleanup():
+    assert clean_director("David Lynch, from the novel by Barry Gifford") == "David Lynch"
+    assert clean_director("Clyde Geronimi, Wilfred Jackson, Hamilton Luske") == "Clyde Geronimi, Wilfred Jackson + 1"
+    assert clean_director("  ") is None
+
+
+def test_templates_show_only_what_the_rows_hold():
+    post = build_day(ROWS, DAY, CONFIG)
+    html = pick_html(post.pick, post.pick_stop, DAY, CONFIG)
+    assert header_date(DAY) == "TUE · NOV 24" and "TUE · NOV 24" in html
+    assert "Touch of Evil" in html and "1958 · Dir. Orson Welles" in html
+    assert "3:30 PM" in html and "7:00 PM" in html and "Bethesda Row" in html
+    assert 'class="feature plain"' in html and "<img" not in html       # no poster file → typographic layout
+    assert CONFIG["colors"]["accent"] in html
+
+    free = next(e for e in post.entries if e.title == "Late Autumn")
+    html = pick_html(free, free.best_stop, DAY, CONFIG)
+    assert '<div class="meta"></div>' in html and "Dir." not in html      # no year, no director: none shown
+
+    html = today_html(post.entries, DAY, CONFIG, page=1, pages=2)
+    assert "1 / 2" in html and html.count('class="row"') == 5
+    assert row_where(post.entries[3]) == "Bethesda Row · also 7:00 PM"
+
+
+def test_slides_and_clocks():
+    assert [len(s) for s in slides(list(range(14)), 6)] == [5, 5, 4]
+    assert [len(s) for s in slides(list(range(6)), 6)] == [6]
+    assert slides([], 6) == []
+    t = [ET.localize(datetime(2026, 11, 24, h, m)) for h, m in ((10, 45), (13, 35), (16, 25))]
+    assert clocks(t) == "10:45 AM, 1:35, 4:25 PM"
+
+
+def test_caption_has_films_theaters_link_tags_and_credit():
+    post = build_day(ROWS, DAY, CONFIG)
+    text = build_caption(post, CONFIG)
+    assert text.startswith("Today in DC · Tuesday, November 24")
+    assert "Pick of the day: Touch of Evil (1958, dir. Orson Welles)" in text
+    assert "7:15 PM · I Play Rocky (2026) @ Angelika Mosaic · 35mm" in text
+    assert "damovies.org" in text and "Posters: TMDB" in text and "#dcmovies" in text
+    assert "Wild Horse Nine" not in text and "The Garden" not in text
+    assert len(text) <= LIMIT
+
+    cfg = load_config()
+    cfg["caption"]["max_films"] = 2
+    assert "…and 3 more" in build_caption(post, cfg)

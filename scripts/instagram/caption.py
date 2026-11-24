@@ -1,0 +1,51 @@
+"""The Instagram caption: the pick, the film list with theaters, the link, hashtags and the poster credit."""
+from __future__ import annotations
+from datetime import date
+from typing import Any
+from scripts.instagram.lineup import DayPost, Entry, clock
+from scripts.instagram.render import pick_badges
+
+LIMIT = 2200   # Instagram's caption limit, in characters
+
+
+def _times(times: list[Any]) -> str:
+    return ", ".join(clock(t) for t in times)
+
+
+def _film_line(e: Entry) -> str:
+    title = f"{e.title} ({e.year})" if e.year else e.title
+    line = f"{clock(e.first)} · {title} @ {e.where}"
+    return f"{line} · {e.tag}" if e.tag else line
+
+
+def build_caption(post: DayPost, config: dict[str, Any]) -> str:
+    cfg = config.get("caption") or {}
+    link = cfg.get("link", "damovies.org")
+    day: date = post.day
+    head = f"Today in DC · {day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+    out: list[str] = [head, ""]
+
+    if post.pick and post.pick_stop:
+        p, stop = post.pick, post.pick_stop
+        credits = ", ".join(x for x in (str(p.year) if p.year else "", f"dir. {p.director}" if p.director else "") if x)
+        out.append(f"Pick of the day: {p.title}" + (f" ({credits})" if credits else ""))
+        detail = f"{stop.name}, {_times(stop.times)}"
+        notes = pick_badges(p, stop)
+        out.append(detail + (" · " + " · ".join(notes) if notes else ""))
+        out.append("")
+
+    tail = ["", f"Every showtime and ticket link: {link}", "", cfg.get("credit", "Posters: TMDB")]
+    tags = " ".join(cfg.get("hashtags") or [])
+    if tags:
+        tail += ["", tags]
+
+    films = post.entries[: int(cfg.get("max_films") or 12)]
+    while True:
+        lines = [_film_line(e) for e in films]
+        rest = len(post.entries) - len(films)
+        if rest:
+            lines.append(f"…and {rest} more")
+        text = "\n".join(out + ["Playing today:"] + lines + tail)
+        if len(text) <= LIMIT or not films:
+            return text
+        films = films[:-1]

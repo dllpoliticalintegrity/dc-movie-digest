@@ -1,0 +1,55 @@
+name: instagram
+# Builds the day's Instagram images and caption once the morning's showtimes
+# are in, and keeps them as a workflow artifact. It does not post anything.
+on:
+  workflow_run:
+    workflows: [ingest]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Day to build (YYYY-MM-DD; default today, Eastern time)"
+        required: false
+        default: ""
+      pick:
+        description: "Title to feature as Pick of the Day (default: the rule in scripts/instagram/config.yaml)"
+        required: false
+        default: ""
+
+jobs:
+  generate:
+    # After the scheduled ingest only, not after a one-source run started by hand.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL:      ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      TMDB_API_KEY:      ${{ secrets.TMDB_API_KEY }}
+      POST_DATE:         ${{ github.event.inputs.date }}
+      POST_PICK:         ${{ github.event.inputs.pick }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[instagram]"
+      - run: python -m playwright install --with-deps chromium
+      - name: Poster cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/instagram
+          key: instagram-posters-${{ github.run_id }}
+          restore-keys: instagram-posters-
+      - name: Build the images and caption
+        run: |
+          ARGS=()
+          if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
+          if [ -n "$POST_PICK" ]; then ARGS+=(--pick "$POST_PICK"); fi
+          python -m scripts.instagram.generate --out out/instagram "${ARGS[@]}"
+      - name: Keep the post
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram
+          path: out/instagram/
+          if-no-files-found: ignore
+          retention-days: 30
