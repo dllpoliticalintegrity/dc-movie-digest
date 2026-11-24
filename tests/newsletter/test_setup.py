@@ -9,7 +9,9 @@ def test_setting_groups_read_the_design_files():
     assert groups["identity"]["subscription_redirect_url"] == "https://damovies.org/newsletter/thanks"
     assert groups["templates"] == {"template": "classic", "archive_theme": "classic"}
     assert "{{ unsubscribe_url }}" in groups["header_footer"]["footer"]
-    assert groups["header_footer"]["footer"].count("font-size:11px") == 3   # every footer paragraph, not just the wrapper
+    assert groups["header_footer"]["footer"].count("font-size:11px") == 4   # every footer paragraph, not just the wrapper
+    assert 'href="https://www.instagram.com/damovies202/"' in groups["header_footer"]["footer"]
+    assert 'href="https://www.tiktok.com/@damovies.org"' in groups["header_footer"]["footer"]
     assert 'src="https://damovies.org/newsletter/wordmark.png"' in groups["header_footer"]["header"]
     hosted = setup.setting_groups({"name": "Da MoVies", "url": "https://damovies.org"}, {"wordmark": "https://cdn.bd/w.png", "icon": "https://cdn.bd/i.png"})
     assert hosted["identity"]["image"] == "https://cdn.bd/w.png" and hosted["identity"]["icon"] == "https://cdn.bd/i.png"
