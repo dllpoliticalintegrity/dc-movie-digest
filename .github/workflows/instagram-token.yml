@@ -1,0 +1,37 @@
+name: instagram-token
+# The Instagram access token lasts 60 days. This renews it every week and
+# stores the renewed token back in the INSTAGRAM_ACCESS_TOKEN secret, which
+# takes a token of GitHub's own that may write this repository's secrets:
+# a fine-grained personal access token for this repository with
+# "Secrets: Read and write", saved as the secret GH_SECRETS_TOKEN.
+# Without it the run only warns, and the token has to be renewed by hand
+# (README → Instagram → Posting).
+on:
+  schedule:
+    - cron: "41 6 * * 1"   # Mondays 06:41 UTC
+  workflow_dispatch:
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+      GH_TOKEN:               ${{ secrets.GH_SECRETS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e .
+      - name: Renew the token and store it
+        run: |
+          if [ -z "$INSTAGRAM_ACCESS_TOKEN" ]; then echo "::notice::INSTAGRAM_ACCESS_TOKEN is not set; nothing to renew"; exit 0; fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::GH_SECRETS_TOKEN is not set, so a renewed token could not be stored. Renew INSTAGRAM_ACCESS_TOKEN by hand before it is 60 days old (README → Instagram → Posting)."
+            exit 0
+          fi
+          NEW=$(python -m scripts.instagram.token --print | tail -n 1)
+          if [ -z "$NEW" ]; then echo "::error::the token was not renewed"; exit 1; fi
+          echo "::add-mask::$NEW"
+          gh secret set INSTAGRAM_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" --body "$NEW"
+          echo "::notice::INSTAGRAM_ACCESS_TOKEN renewed for another 60 days"

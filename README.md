@@ -68,7 +68,7 @@ python -m scripts.instagram.generate --pick "The Third Man" --pick-theater afi-s
 python -m scripts.instagram.generate --no-posters       # the layout without a poster
 ```
 
-It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` (in `.env` or the environment); it only reads. The output folder holds `01-pick.jpg`, `02-today.jpg` …, `caption.txt`, `post.json` (what was chosen and why) and the HTML each image was rendered from. `.github/workflows/instagram.yml` runs the same command after each scheduled ingest and keeps the folder as the `instagram` artifact. Nothing is posted yet.
+It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` (in `.env` or the environment); it only reads. The output folder holds `01-pick.jpg`, `02-today.jpg` …, `caption.txt`, `post.json` (what was chosen and why) and the HTML each image was rendered from. `.github/workflows/instagram.yml` runs the same command every morning and keeps the folder as the `instagram` artifact.
 
 - **No invented showtimes.** Every title, year, director, theater, time and badge comes from a row or from `theaters.yaml`; a missing year or director is left off. If the day has no screenings, or today's rows were last refreshed more than `max_data_age_hours` ago, nothing is generated and the log says why.
 - **Accent color.** `colors.accent` in `scripts/instagram/config.yaml` (the other four colors are beside it).
@@ -76,6 +76,29 @@ It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` (in `.env` or the environment); 
 - **Pick rule.** `pick.weights`: the listed film with the highest total wins (one-night-only 5, film print 4, restoration 3, older film 2, series 1, repertory house 1, free 1). Sold-out shows are skipped. "One night only" means no other day from a week back to two weeks ahead, and shows as a "Today only" badge.
 - **Manual pick.** `--pick "Title"` for one run, or a dated entry in `scripts/instagram/overrides.yaml` for the scheduled one. A title that is not in the day's lineup is ignored with a warning.
 - **Posters.** The TMDB poster the site already matched, fetched at 780 px and cached in `.cache/instagram/posters/`; a film without one is searched by title and year when `TMDB_API_KEY` is set. No match gives the typographic layout. The caption carries "Posters: TMDB".
+
+### Posting
+
+`python -m scripts.instagram.post` publishes the generated folder as one carousel through the Instagram API with Instagram Login (`graph.instagram.com`). Instagram fetches images from public URLs, so the JPEGs are first uploaded to a public Supabase Storage bucket named `instagram` (created on the first run). A `posted.json` marker in that bucket stops a day from being posted twice.
+
+```bash
+python -m scripts.instagram.post --dry-run   # what would be uploaded and posted; changes nothing
+python -m scripts.instagram.post             # post today's folder
+python -m scripts.instagram.post --date 2026-11-27 --force
+```
+
+Why this API and not Buffer: it posts directly with no third-party account, it is free, and a carousel is a documented call. Buffer's API is simpler to authenticate (one API key) and can schedule, but its docs do not say Instagram carousels work through the API, its free plan holds ten scheduled posts, and it also needs public image URLs, so it removes no step.
+
+Setup, once:
+
+1. The Instagram account must be a professional account (Business or Creator; free to switch in the app). No Facebook Page is needed.
+2. At developers.facebook.com create an app, add the Instagram product, choose "API setup with Instagram login", and add the account under it. For your own account the app needs no App Review.
+3. Generate an access token for the account there with the `instagram_business_basic` and `instagram_business_content_publish` permissions. The dashboard's token is long-lived (60 days).
+4. Add repository secrets: `INSTAGRAM_ACCESS_TOKEN`, and optionally `INSTAGRAM_USER_ID` (looked up from the token when unset). `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are already there for ingest. Locally the same names go in `.env`, which is not committed.
+5. Run the `instagram` workflow by hand with `mode=dry-run`: the log shows the caption, the image URLs and which account the token belongs to. Then run it once with `mode=publish`.
+6. To post every morning, set the repository variable `INSTAGRAM_AUTOPOST` to `true`. Until then the scheduled run (12:23 UTC, about three hours after ingest starts) is a dry run.
+
+**Token renewal.** The token expires 60 days after it was last renewed. The `instagram-token` workflow renews it weekly and writes it back to the secret, which needs a fine-grained GitHub token for this repository with "Secrets: Read and write" saved as the secret `GH_SECRETS_TOKEN`. Without that, renew by hand before the 60 days are up: `python -m scripts.instagram.token --print`, then update the secret.
 
 ## Local development
 
