@@ -37,6 +37,8 @@ def _fill(template: str, values: dict[str, str]) -> str:
 def week_range(start: date, end: date) -> str:
     """NOV 24 – 30, or NOV 28 – DEC 4"""
     a = f"{start.strftime('%b').upper()} {start.day}"
+    if start == end:
+        return a
     return f"{a} – {end.day}" if start.month == end.month else f"{a} – {end.strftime('%b').upper()} {end.day}"
 
 
@@ -154,12 +156,12 @@ def week_where(h: Highlight) -> str:
 
 
 def week_html(highlights: list[Highlight], start: date, end: date, config: dict[str, Any], page: int = 1, pages: int = 1,
-              thumbs: dict[str, Path] | None = None) -> str:
+              thumbs: dict[str, Path] | None = None, label: str = "This week") -> str:
     rows = []
     for h in highlights:
         when = f'{esc(header_date(h.day).replace(" · ", " "))}<span class="clock">{esc(clock(h.entry.first))}</span>'
         rows.append(_row(when, h.entry, week_where(h), h.tag, thumbs))
-    return _list_page("week", "This week in <em>DC</em>", f"This week in DC, {week_range(start, end)}", rows,
+    return _list_page("week", f"{esc(label)} in <em>DC</em>", f"{label} in DC, {week_range(start, end)}", rows,
                       week_range(start, end), config, page, pages)
 
 

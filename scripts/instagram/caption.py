@@ -54,8 +54,11 @@ def build_caption(post: DayPost, config: dict[str, Any]) -> str:
 def build_week_caption(week: WeekPost, config: dict[str, Any]) -> str:
     cfg = config.get("caption") or {}
     a, b = week.start, week.end
-    span = f"{a.strftime('%B')} {a.day}–{b.day}" if a.month == b.month else f"{a.strftime('%B')} {a.day} – {b.strftime('%B')} {b.day}"
-    head = [f"This week in DC · {span}", ""]
+    if a == b:
+        span = f"{a.strftime('%B')} {a.day}"
+    else:
+        span = f"{a.strftime('%B')} {a.day}–{b.day}" if a.month == b.month else f"{a.strftime('%B')} {a.day} – {b.strftime('%B')} {b.day}"
+    head = [f"{week.label} in DC · {span}", ""]
     tail = ["", f"Every showtime and ticket link: {cfg.get('link', 'damovies.org')}", "", cfg.get("credit", "Posters: TMDB")]
     tags = " ".join(cfg.get("hashtags") or [])
     if tags:

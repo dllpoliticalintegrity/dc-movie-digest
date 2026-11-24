@@ -1,9 +1,9 @@
-/** One set of images with its caption: the day's post, the next day's, or the week's highlights. */
+/** One set of images with its caption: the day's post, the next day's, or the weekend's or week's highlights. */
 export type PostSet = {
-  key: 'today' | 'tomorrow' | 'week'
+  key: 'today' | 'tomorrow' | 'weekend' | 'week'
   /** the day the set is for (the first day, for the week), YYYY-MM-DD in Eastern time */
   date: string
-  /** last day of the week set */
+  /** last day of the weekend or week set */
   end?: string
   /** image paths inside the bucket, in carousel order */
   images: string[]
@@ -69,6 +69,7 @@ export function longDay(iso: string): string {
 export function dayRange(start: string, end: string): string {
   const month = (iso: string) => at(iso).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' })
   const day = (iso: string) => at(iso).getUTCDate()
+  if (start === end) return `${month(start)} ${day(start)}`
   return month(start) === month(end) ? `${month(start)} ${day(start)} – ${day(end)}` : `${month(start)} ${day(start)} – ${month(end)} ${day(end)}`
 }
 

@@ -7,7 +7,7 @@ import {
 
 type State = { status: 'loading' } | { status: 'none' } | { status: 'ready'; post: InstagramPost }
 
-const HEADINGS: Record<PostSet['key'], string> = { today: 'Today', tomorrow: 'Tomorrow', week: 'This week in DC' }
+const HEADINGS: Record<PostSet['key'], string> = { today: 'Today', tomorrow: 'Tomorrow', weekend: 'This weekend in DC', week: 'This week in DC' }
 const FAILED = 'That did not work here. Press and hold the image and choose Save to Photos.'
 
 /** One set: its images with a way to save each, and its caption with a copy button. */
@@ -59,7 +59,7 @@ function SetSection({ set, shareable, ios }: { set: PostSet; shareable: boolean;
   }
 
   const n = set.images.length
-  const when = set.key === 'week' && set.end ? dayRange(set.date, set.end) : longDay(set.date)
+  const when = set.end ? dayRange(set.date, set.end) : longDay(set.date)
   const solid = 'bg-marquee text-screen hover:bg-cream'
   const outline = 'border border-marquee text-marquee hover:bg-marquee hover:text-screen'
   return (
@@ -128,7 +128,7 @@ function SetSection({ set, shareable, ios }: { set: PostSet; shareable: boolean;
   )
 }
 
-/** The Instagram images and captions (today, tomorrow, this week), to save and post by hand. */
+/** The Instagram images and captions (today, tomorrow, this weekend, this week), to save and post by hand. */
 export function InstagramPage() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [shareable] = useState(canShareFiles)

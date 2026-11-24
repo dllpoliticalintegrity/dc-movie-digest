@@ -356,22 +356,23 @@ class WeekPost:
     end: date
     highlights: list[Highlight]
     skipped: str | None = None
+    kind: str = "week"      # "week" or "weekend"; also the prefix of its files
+
+    @property
+    def label(self) -> str:
+        return "This weekend" if self.kind == "weekend" else "This week"
 
 
-def build_week(rows: Iterable[dict[str, Any]], start: date, config: dict[str, Any] | None = None) -> WeekPost:
-    """The best-scoring films of the week from `start`, each on its best day, in date order.
+def _span(rows: Iterable[dict[str, Any]], start: date, end: date, cfg: dict[str, Any], kind: str) -> WeekPost:
+    """The best-scoring films from `start` through `end`, each on its best day, in date order.
 
     Every day is chosen with the same lineup rule as the daily post; a film
     listed on several days appears once, on the day it scores highest (the
     earliest of those), with a note of how many other days it plays.
     """
-    cfg = config if config is not None else load_config()
-    week_cfg = cfg.get("week") or {}
-    days = int(week_cfg.get("days") or 7)
     rows = list(rows)
-    end = start + timedelta(days=days - 1)
     best: dict[str, Highlight] = {}
-    for offset in range(days):
+    for offset in range((end - start).days + 1):
         day = start + timedelta(days=offset)
         for e in build_day(rows, day, cfg).entries:
             h = best.get(e.key)
@@ -382,8 +383,33 @@ def build_week(rows: Iterable[dict[str, Any]], start: date, config: dict[str, An
                 if e.score > h.entry.score:
                     h.entry, h.day = e, day
     if not best:
-        return WeekPost(start=start, end=end, highlights=[],
+        return WeekPost(start=start, end=end, highlights=[], kind=kind,
                         skipped=f"no film from {start.isoformat()} through {end.isoformat()} meets the lineup rule")
-    top = sorted(best.values(), key=lambda h: (-h.entry.score, h.entry.first, h.entry.title))[: int(week_cfg.get("max_films") or 12)]
+    limit = int((cfg.get(kind) or {}).get("max_films") or 12)
+    top = sorted(best.values(), key=lambda h: (-h.entry.score, h.entry.first, h.entry.title))[:limit]
     top.sort(key=lambda h: (h.entry.first, h.entry.title))
-    return WeekPost(start=start, end=end, highlights=top)
+    return WeekPost(start=start, end=end, highlights=top, kind=kind)
+
+
+def build_week(rows: Iterable[dict[str, Any]], start: date, config: dict[str, Any] | None = None) -> WeekPost:
+    """Highlights of the week from `start` (week.days days, `start` included)."""
+    cfg = config if config is not None else load_config()
+    days = int((cfg.get("week") or {}).get("days") or 7)
+    return _span(rows, start, start + timedelta(days=days - 1), cfg, "week")
+
+
+def weekend_of(day: date) -> tuple[date, date]:
+    """Friday through Sunday: the weekend under way on a Friday, Saturday or Sunday
+    (from `day` on, since earlier days are over), otherwise the coming one."""
+    weekday = day.weekday()          # Monday 0 … Friday 4 … Sunday 6
+    if weekday >= 4:
+        return day, day + timedelta(days=6 - weekday)
+    friday = day + timedelta(days=4 - weekday)
+    return friday, friday + timedelta(days=2)
+
+
+def build_weekend(rows: Iterable[dict[str, Any]], day: date, config: dict[str, Any] | None = None) -> WeekPost:
+    """Highlights of the weekend (Friday, Saturday, Sunday) on or after `day`."""
+    cfg = config if config is not None else load_config()
+    start, end = weekend_of(day)
+    return _span(rows, start, end, cfg, "weekend")

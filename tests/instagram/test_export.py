@@ -26,6 +26,8 @@ def add_week_and_tomorrow(tmp_path):
     (d / "week-01.jpg").write_bytes(b"\xff\xd8\xff" + b"0" * 100)
     post = json.loads((d / "post.json").read_text())
     post["week"] = {"start": "2026-11-24", "end": "2026-11-30", "images": ["week-01.jpg"], "caption": "This week in DC"}
+    (d / "weekend-01.jpg").write_bytes(b"\xff\xd8\xff" + b"0" * 100)
+    post["weekend"] = {"start": "2026-11-27", "end": "2026-11-29", "images": ["weekend-01.jpg"], "caption": "This weekend in DC"}
     (d / "post.json").write_text(json.dumps(post))
     n = tmp_path / "2026-11-25"
     n.mkdir()
@@ -78,7 +80,7 @@ def test_prune_removes_only_old_dated_folders():
 
 
 @responses.activate
-def test_export_publishes_today_tomorrow_and_the_week(tmp_path, monkeypatch):
+def test_export_publishes_today_tomorrow_the_weekend_and_the_week(tmp_path, monkeypatch):
     make_folder(tmp_path, monkeypatch)
     add_week_and_tomorrow(tmp_path)
     responses.add(responses.GET, f"{SB}/storage/v1/bucket/instagram", json={"id": "instagram", "public": True})
@@ -88,11 +90,12 @@ def test_export_publishes_today_tomorrow_and_the_week(tmp_path, monkeypatch):
     assert export.main(["--date", "2026-11-24", "--dir", str(tmp_path)]) == 0
     uploads = [c.request for c in responses.calls if c.request.url.startswith(f"{OBJ}/instagram/")]
     assert [u.url.split("/instagram/", 1)[1] for u in uploads] == [
-        "2026-11-24/01-pick.jpg", "2026-11-24/02-today.jpg", "2026-11-25/01-pick.jpg", "2026-11-24/week-01.jpg", "latest.json"]
+        "2026-11-24/01-pick.jpg", "2026-11-24/02-today.jpg", "2026-11-25/01-pick.jpg", "2026-11-24/weekend-01.jpg", "2026-11-24/week-01.jpg", "latest.json"]
     latest = json.loads(uploads[-1].body)
     assert [(st["key"], st["date"], st["images"]) for st in latest["sets"]] == [
         ("today", "2026-11-24", ["2026-11-24/01-pick.jpg", "2026-11-24/02-today.jpg"]),
         ("tomorrow", "2026-11-25", ["2026-11-25/01-pick.jpg"]),
+        ("weekend", "2026-11-27", ["2026-11-24/weekend-01.jpg"]),
         ("week", "2026-11-24", ["2026-11-24/week-01.jpg"])]
-    assert latest["sets"][1]["pick"] == "Yi Yi" and latest["sets"][2]["end"] == "2026-11-30"
-    assert latest["sets"][2]["caption"] == "This week in DC" and "files" not in latest["sets"][0]
+    assert latest["sets"][1]["pick"] == "Yi Yi" and latest["sets"][2]["end"] == "2026-11-29" and latest["sets"][3]["end"] == "2026-11-30"
+    assert latest["sets"][3]["caption"] == "This week in DC" and "files" not in latest["sets"][0]

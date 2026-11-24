@@ -47,6 +47,12 @@ week:
   max_films: 12
   per_slide: 6
 
+# "This Weekend in DC": the same for Friday through Sunday. From Monday to
+# Thursday that is the coming weekend; on the weekend itself, what is left of it.
+weekend:
+  max_films: 12
+  per_slide: 6
+
 caption:
   link: "damovies.org"
   max_films: 12            # the rest become "…and N more"

@@ -15,6 +15,7 @@ const full = (date: string) => ({
   sets: [
     { key: 'today', ...legacy(date) },
     { key: 'tomorrow', date: '2030-01-02', images: ['2030-01-02/01-pick.jpg'], caption: 'Tomorrow caption', pick: 'Yi Yi' },
+    { key: 'weekend', date: '2030-01-04', end: '2030-01-06', images: [`${date}/weekend-01.jpg`], caption: 'This weekend in DC', pick: null },
     { key: 'week', date: '2030-01-01', end: '2030-01-07', images: [`${date}/week-01.jpg`, `${date}/week-02.jpg`], caption: 'This week in DC', pick: null },
   ],
 })
@@ -43,14 +44,16 @@ describe('InstagramPage', () => {
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     show()
     const sections = await screen.findAllByRole('region')
-    expect(sections.map(s => within(s).getByRole('heading', { level: 2 }).textContent)).toEqual(['Today', 'Tomorrow', 'This week in DC'])
-    const [todaySet, tomorrowSet, weekSet] = sections
+    expect(sections.map(s => within(s).getByRole('heading', { level: 2 }).textContent)).toEqual(['Today', 'Tomorrow', 'This weekend in DC', 'This week in DC'])
+    const [todaySet, tomorrowSet, weekendSet, weekSet] = sections
     expect(within(todaySet).getAllByRole('img')).toHaveLength(2)
     expect(within(todaySet).getByRole('link', { name: 'Download 1' }).getAttribute('href'))
       .toContain(`/storage/v1/object/public/instagram/${today}/01-pick.jpg?download=damovies-${today}-01-pick.jpg`)
     expect(within(todaySet).getByText(/Pick: Touch of Evil/)).toBeInTheDocument()
     expect(within(tomorrowSet).getByText(/Wednesday, January 2 · Pick: Yi Yi/)).toBeInTheDocument()
     expect(within(tomorrowSet).getByText(/rebuilt tomorrow morning/)).toBeInTheDocument()
+    expect(within(weekendSet).getByText('January 4 – 6')).toBeInTheDocument()
+    expect(within(weekendSet).getAllByRole('img')).toHaveLength(1)
     expect(within(weekSet).getByText(dayRange('2030-01-01', '2030-01-07'))).toBeInTheDocument()
     expect(within(weekSet).getAllByRole('img')).toHaveLength(2)
     expect(screen.queryByRole('alert')).toBeNull()

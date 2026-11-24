@@ -3,9 +3,10 @@
     python -m scripts.instagram.export                 # today's folder under out/instagram
     python -m scripts.instagram.export --date 2026-11-27
 
-Uploads three sets of JPEGs to the public Supabase Storage bucket `instagram`
+Uploads up to four sets of JPEGs to the public Supabase Storage bucket `instagram`
 (created on the first run): the day's post, the next day's when its folder
-exists, and This Week in DC when the day was generated with --week. It then
+exists, and This Weekend and This Week in DC when the day was generated
+with --weekend and --week. It then
 writes `latest.json` beside them, which the /instagram page reads. Folders older than KEEP_DAYS are removed. Needs
 SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. This posts nothing to Instagram.
 """
@@ -54,7 +55,7 @@ def _check(folder: Path, names: list[str]) -> list[Path]:
 
 
 def collect_sets(base: Path, day: date) -> list[dict]:
-    """What the page shows, in order: today, tomorrow, this week. Each set lists local files and its caption."""
+    """What the page shows, in order: today, tomorrow, this weekend, this week. Each set lists local files and its caption."""
     sets: list[dict] = []
     folder = base / day.isoformat()
     manifest, images = load_post(folder)
@@ -65,10 +66,11 @@ def collect_sets(base: Path, day: date) -> list[dict]:
         m, files = load_post(base / nxt.isoformat())
         sets.append({"key": "tomorrow", "date": m["date"], "files": files, "caption": m["caption"],
                      "pick": (m.get("pick") or {}).get("title")})
-    week = manifest.get("week") or {}
-    if week.get("images") and (week.get("caption") or "").strip():
-        sets.append({"key": "week", "date": week["start"], "end": week["end"], "files": _check(folder, week["images"]),
-                     "caption": week["caption"], "pick": None})
+    for key in ("weekend", "week"):
+        span = manifest.get(key) or {}
+        if span.get("images") and (span.get("caption") or "").strip():
+            sets.append({"key": key, "date": span["start"], "end": span["end"], "files": _check(folder, span["images"]),
+                         "caption": span["caption"], "pick": None})
     return sets
 
 

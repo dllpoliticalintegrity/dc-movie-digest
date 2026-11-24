@@ -1,6 +1,6 @@
 name: instagram
-# Builds three sets of Instagram images and captions from the morning's
-# showtimes (the day's post, the next day's, and This Week in DC)
+# Builds four sets of Instagram images and captions from the morning's
+# showtimes (the day's post, the next day's, This Weekend and This Week in DC)
 # and puts them on the site's /instagram page (a public Supabase Storage
 # bucket), where anyone can download them. It posts nothing to Instagram.
 # The same files are kept as the run's "instagram" artifact.
@@ -48,7 +48,7 @@ jobs:
           ARGS=()
           if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
           if [ -n "$POST_PICK" ]; then ARGS+=(--pick "$POST_PICK"); fi
-          python -m scripts.instagram.generate --out out/instagram --week "${ARGS[@]}"
+          python -m scripts.instagram.generate --out out/instagram --week --weekend "${ARGS[@]}"
       - name: Build the next day's images and caption
         # for getting a post ready the evening before; a pick chosen by hand applies to the day itself only
         run: |

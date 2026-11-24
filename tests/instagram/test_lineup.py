@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta, timezone
 from scripts.instagram import data
 from pathlib import Path
 from scripts.instagram.caption import LIMIT, build_caption, build_week_caption
-from scripts.instagram.lineup import build_day, build_week, clean_director, load_config, restoration_label
+from scripts.instagram.lineup import build_day, build_week, build_weekend, clean_director, load_config, restoration_label, weekend_of
 from scripts.instagram.render import clocks, header_date, pick_badges, pick_html, row_where, slides, today_html, week_html, week_range, week_where
 from scripts.newsletter.build import ET
 
@@ -185,3 +185,32 @@ def test_week_image_and_caption():
     assert text.startswith("This week in DC · November 24–30")
     assert "Tue 11/24, 3:30 PM · Touch of Evil (1958) @ Bethesda Row · One day only" in text
     assert "damovies.org" in text and "Posters: TMDB" in text and len(text) <= LIMIT
+
+
+def test_weekend_is_friday_through_sunday():
+    fri, sun = date(2026, 11, 27), date(2026, 11, 29)
+    for d in (23, 24, 25, 26):                                        # Monday to Thursday: the coming weekend
+        assert weekend_of(date(2026, 11, d)) == (fri, sun)
+    assert weekend_of(fri) == (fri, sun)
+    assert weekend_of(date(2026, 11, 28)) == (date(2026, 11, 28), sun)   # Saturday: Friday is over
+    assert weekend_of(sun) == (sun, sun)
+    assert week_range(sun, sun) == "NOV 29"
+
+
+def test_weekend_highlights_only_hold_friday_to_sunday():
+    rows = ROWS + [
+        row("y1", "Yi Yi", at(3, 21), theater="suns-cinema", film_year=2000),                       # Friday
+        row("k1", "Killer of Sheep", at(4, 19), film_year=1978, format="35mm"),                     # Saturday
+        row("k2", "Killer of Sheep", at(5, 14), film_year=1978, format="35mm"),                     # Sunday
+        row("m1", "Metropolis", at(6, 19), film_year=1927),                                         # Monday: after the weekend
+    ]
+    weekend = build_weekend(rows, DAY, CONFIG)                         # DAY is a Tuesday
+    assert weekend.kind == "weekend" and weekend.label == "This weekend"
+    assert (weekend.start, weekend.end) == (date(2026, 11, 27), date(2026, 11, 29))
+    assert [(h.entry.title, h.day.day, h.more_days) for h in weekend.highlights] == [("Yi Yi", 27, 0), ("Killer of Sheep", 28, 1)]
+    html = week_html(weekend.highlights, weekend.start, weekend.end, CONFIG, label=weekend.label)
+    assert "This weekend in <em>DC</em>" in html and "NOV 27 – 29" in html and "FRI NOV 27" in html
+    text = build_week_caption(weekend, CONFIG)
+    assert text.startswith("This weekend in DC · November 27–29")
+    assert "Sat 11/28, 7:00 PM · Killer of Sheep (1978) @ AFI Silver · 35mm" in text and "Metropolis" not in text
+    assert build_weekend(ROWS, DAY, CONFIG).skipped                    # nothing listed that Friday to Sunday
