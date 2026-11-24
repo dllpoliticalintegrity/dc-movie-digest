@@ -1,21 +1,15 @@
 name: instagram
 # Builds the day's Instagram images and caption from the morning's showtimes
-# and, once posting is switched on, publishes them. The ingest workflow starts
-# at 09:00 UTC and is done well before this runs; if today's showtimes were
-# not refreshed, the build step skips the day and nothing is posted.
+# and keeps them as a downloadable artifact. It posts nothing: download the
+# "instagram" artifact from the run and upload the images by hand.
 #
-# Posting on the schedule is off until the repository variable
-# INSTAGRAM_AUTOPOST is set to "true" (Settings → Secrets and variables →
-# Actions → Variables). Until then the scheduled run is a dry run.
+# The ingest workflow starts at 09:00 UTC and is done well before this runs.
+# If today's showtimes were not refreshed, the day is skipped and the log says why.
 on:
   schedule:
     - cron: "23 12 * * *"   # 12:23 UTC = 7:23am EST / 8:23am EDT
   workflow_dispatch:
     inputs:
-      mode:
-        description: "dry-run (default: build, show what would be posted) | publish"
-        required: false
-        default: "dry-run"
       date:
         description: "Day to build (YYYY-MM-DD; default today, Eastern time)"
         required: false
@@ -25,22 +19,16 @@ on:
         required: false
         default: ""
 
-concurrency:
-  group: instagram
-  cancel-in-progress: false
-
 jobs:
-  post:
+  export:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
-      SUPABASE_URL:              ${{ secrets.SUPABASE_URL }}
-      SUPABASE_ANON_KEY:         ${{ secrets.SUPABASE_ANON_KEY }}
-      TMDB_API_KEY:              ${{ secrets.TMDB_API_KEY }}
-      POST_DATE:                 ${{ github.event.inputs.date }}
-      POST_PICK:                 ${{ github.event.inputs.pick }}
-      POST_MODE:                 ${{ github.event.inputs.mode }}
-      AUTOPOST:                  ${{ vars.INSTAGRAM_AUTOPOST }}
+      SUPABASE_URL:      ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      TMDB_API_KEY:      ${{ secrets.TMDB_API_KEY }}
+      POST_DATE:         ${{ github.event.inputs.date }}
+      POST_PICK:         ${{ github.event.inputs.pick }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,22 +47,12 @@ jobs:
           if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
           if [ -n "$POST_PICK" ]; then ARGS+=(--pick "$POST_PICK"); fi
           python -m scripts.instagram.generate --out out/instagram "${ARGS[@]}"
-      - name: Keep the post
+      - name: Keep the images and caption
         uses: actions/upload-artifact@v4
         with:
           name: instagram
-          path: out/instagram/
+          path: |
+            out/instagram/**/*.jpg
+            out/instagram/**/caption.txt
           if-no-files-found: ignore
           retention-days: 30
-      - name: Post to Instagram (or say what would be posted)
-        env:
-          # only this step sees the credentials that can write
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          INSTAGRAM_ACCESS_TOKEN:    ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          INSTAGRAM_USER_ID:         ${{ secrets.INSTAGRAM_USER_ID }}
-        run: |
-          ARGS=(--dir out/instagram)
-          if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$AUTOPOST" = "true" ]; then MODE=publish; else MODE="${POST_MODE:-dry-run}"; fi
-          if [ "$MODE" != "publish" ]; then ARGS+=(--dry-run); fi
-          python -m scripts.instagram.post "${ARGS[@]}"
