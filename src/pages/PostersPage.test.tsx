@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { PostersPage } from './PostersPage'
@@ -18,6 +18,10 @@ const rows: ScreeningRow[] = [
 ]
 vi.mock('@/hooks/useScreenings', () => ({ useScreeningsForWeek: () => ({ screenings: rows, loading: false, error: null }) }))
 vi.mock('@/hooks/useStats', () => ({ useStats: () => null }))
+
+// Pin the clock (Date only, so async queries keep working): after "Gone Already" (Oct 6), before every other fixture showtime.
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 9, 12, 0)) })
+afterEach(() => { vi.useRealTimers() })
 
 function LocationProbe() {
   const loc = useLocation()
