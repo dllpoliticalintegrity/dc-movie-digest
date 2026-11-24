@@ -37,13 +37,20 @@ html, body { margin: 0; width: 1080px; height: 1350px; background: var(--bg); co
 
 /* Today in DC */
 .headline-row { margin-top: 44px; display: flex; justify-content: space-between; align-items: flex-end; }
-.headline { margin: 0; font-weight: 900; font-stretch: 70%; font-size: 170px; line-height: .8; }
+.headline { margin: 0; flex: 1; min-width: 0; white-space: nowrap; font-weight: 900; font-stretch: 70%; font-size: 170px; line-height: .8; }
 .headline em { font-style: normal; color: var(--accent); }
-.pager { font-size: 22px; letter-spacing: .14em; color: var(--muted); padding-bottom: 6px; }
+.pager { flex: none; margin-left: 16px; font-size: 22px; letter-spacing: .14em; color: var(--muted); padding-bottom: 6px; }
 .rows { margin-top: 40px; border-top: 2px solid var(--rule); }
-.row { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 28px; align-items: center; height: 132px; border-bottom: 2px solid var(--rule); }
+.row { display: grid; grid-template-columns: 156px 78px minmax(0, 1fr); column-gap: 24px; align-items: center; height: 132px; border-bottom: 2px solid var(--rule); }
 .time { font-weight: 600; font-size: 30px; color: var(--accent); white-space: nowrap; }
 .film-line { display: flex; align-items: center; gap: 20px; }
 .film { flex: 1; min-width: 0; font-size: 48px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 2px; }
 .where { margin-top: 10px; font-size: 19px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tag { flex: none; border: 2px solid var(--muted); color: var(--text); font-weight: 600; font-size: 17px; line-height: 1; letter-spacing: .12em; padding: 8px 10px 7px; text-transform: uppercase; white-space: nowrap; }
+.thumb { width: 78px; height: 117px; object-fit: cover; display: block; background: #1c1a18; border: 1px solid var(--rule); }
+
+/* This Week in DC: the day over the time */
+.week .time { font-size: 23px; line-height: 1.25; letter-spacing: .02em; }
+.week .time .clock { display: block; font-weight: 400; font-size: 20px; color: var(--muted); }
+.thumb.blank { display: flex; align-items: center; justify-content: center; font-size: 56px; line-height: 1; color: var(--rule); }
+.film.wrap { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.02; }

@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import date
 from typing import Any
-from scripts.instagram.lineup import DayPost, Entry, clock
+from scripts.instagram.lineup import DayPost, Entry, WeekPost, clock
 from scripts.instagram.render import pick_badges
 
 LIMIT = 2200   # Instagram's caption limit, in characters
@@ -49,3 +49,32 @@ def build_caption(post: DayPost, config: dict[str, Any]) -> str:
         if len(text) <= LIMIT or not films:
             return text
         films = films[:-1]
+
+
+def build_week_caption(week: WeekPost, config: dict[str, Any]) -> str:
+    cfg = config.get("caption") or {}
+    a, b = week.start, week.end
+    if a == b:
+        span = f"{a.strftime('%B')} {a.day}"
+    else:
+        span = f"{a.strftime('%B')} {a.day}–{b.day}" if a.month == b.month else f"{a.strftime('%B')} {a.day} – {b.strftime('%B')} {b.day}"
+    head = [f"{week.label} in DC · {span}", ""]
+    tail = ["", f"Every showtime and ticket link: {cfg.get('link', 'damovies.org')}", "", cfg.get("credit", "Posters: TMDB")]
+    tags = " ".join(cfg.get("hashtags") or [])
+    if tags:
+        tail += ["", tags]
+    items = list(week.highlights)
+    while True:
+        lines = []
+        for h in items:
+            e = h.entry
+            title = f"{e.title} ({e.year})" if e.year else e.title
+            line = f"{h.day.strftime('%a')} {h.day.month}/{h.day.day}, {clock(e.first)} · {title} @ {e.where}"
+            lines.append(f"{line} · {h.tag}" if h.tag else line)
+        rest = len(week.highlights) - len(items)
+        if rest:
+            lines.append(f"…and {rest} more")
+        text = "\n".join(head + lines + tail)
+        if len(text) <= LIMIT or not items:
+            return text
+        items = items[:-1]

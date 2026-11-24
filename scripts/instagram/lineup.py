@@ -153,6 +153,10 @@ class Entry:
     scored: set[str] = field(default_factory=set)   # what the score counts
 
     @property
+    def key(self) -> str:
+        return f"{norm(self.title)}|{self.year or ''}"
+
+    @property
     def rows(self) -> list[dict[str, Any]]:
         return sorted((r for s in self.stops for r in s.rows), key=lambda r: r["start_at"])
 
@@ -332,3 +336,80 @@ def build_day(rows: Iterable[dict[str, Any]], day: date, config: dict[str, Any] 
         why = sorted(pick.scored, key=lambda f: (-int(weights.get(f, 0)), f))
         reason = f"score {pick.score}: " + ", ".join(f"{f} +{weights.get(f, 0)}" for f in why if weights.get(f))
     return DayPost(day=day, entries=entries, pick=pick, pick_stop=stop or pick.best_stop, pick_reason=reason, notes=notes)
+
+
+@dataclass
+class Highlight:
+    """A film in the week's highlights, on the day it is most worth seeing."""
+    entry: Entry
+    day: date
+    more_days: int = 0      # other days this week the film is also listed
+
+    @property
+    def tag(self) -> str | None:
+        return self.entry.tag or ("One day only" if "one_night_only" in self.entry.film_flags else None)
+
+
+@dataclass
+class WeekPost:
+    start: date
+    end: date
+    highlights: list[Highlight]
+    skipped: str | None = None
+    kind: str = "week"      # "week" or "weekend"; also the prefix of its files
+
+    @property
+    def label(self) -> str:
+        return "This weekend" if self.kind == "weekend" else "This week"
+
+
+def _span(rows: Iterable[dict[str, Any]], start: date, end: date, cfg: dict[str, Any], kind: str) -> WeekPost:
+    """The best-scoring films from `start` through `end`, each on its best day, in date order.
+
+    Every day is chosen with the same lineup rule as the daily post; a film
+    listed on several days appears once, on the day it scores highest (the
+    earliest of those), with a note of how many other days it plays.
+    """
+    rows = list(rows)
+    best: dict[str, Highlight] = {}
+    for offset in range((end - start).days + 1):
+        day = start + timedelta(days=offset)
+        for e in build_day(rows, day, cfg).entries:
+            h = best.get(e.key)
+            if h is None:
+                best[e.key] = Highlight(entry=e, day=day)
+            else:
+                h.more_days += 1
+                if e.score > h.entry.score:
+                    h.entry, h.day = e, day
+    if not best:
+        return WeekPost(start=start, end=end, highlights=[], kind=kind,
+                        skipped=f"no film from {start.isoformat()} through {end.isoformat()} meets the lineup rule")
+    limit = int((cfg.get(kind) or {}).get("max_films") or 12)
+    top = sorted(best.values(), key=lambda h: (-h.entry.score, h.entry.first, h.entry.title))[:limit]
+    top.sort(key=lambda h: (h.entry.first, h.entry.title))
+    return WeekPost(start=start, end=end, highlights=top, kind=kind)
+
+
+def build_week(rows: Iterable[dict[str, Any]], start: date, config: dict[str, Any] | None = None) -> WeekPost:
+    """Highlights of the week from `start` (week.days days, `start` included)."""
+    cfg = config if config is not None else load_config()
+    days = int((cfg.get("week") or {}).get("days") or 7)
+    return _span(rows, start, start + timedelta(days=days - 1), cfg, "week")
+
+
+def weekend_of(day: date) -> tuple[date, date]:
+    """Friday through Sunday: the weekend under way on a Friday, Saturday or Sunday
+    (from `day` on, since earlier days are over), otherwise the coming one."""
+    weekday = day.weekday()          # Monday 0 … Friday 4 … Sunday 6
+    if weekday >= 4:
+        return day, day + timedelta(days=6 - weekday)
+    friday = day + timedelta(days=4 - weekday)
+    return friday, friday + timedelta(days=2)
+
+
+def build_weekend(rows: Iterable[dict[str, Any]], day: date, config: dict[str, Any] | None = None) -> WeekPost:
+    """Highlights of the weekend (Friday, Saturday, Sunday) on or after `day`."""
+    cfg = config if config is not None else load_config()
+    start, end = weekend_of(day)
+    return _span(rows, start, end, cfg, "weekend")

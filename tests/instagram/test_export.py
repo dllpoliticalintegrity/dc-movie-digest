@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date
 import responses
 from scripts.instagram import export
@@ -20,6 +21,20 @@ def make_folder(tmp_path, monkeypatch):
                                              "caption": "Today in DC", "pick": {"title": "Touch of Evil"}}))
 
 
+def add_week_and_tomorrow(tmp_path):
+    d = tmp_path / "2026-11-24"
+    (d / "week-01.jpg").write_bytes(b"\xff\xd8\xff" + b"0" * 100)
+    post = json.loads((d / "post.json").read_text())
+    post["week"] = {"start": "2026-11-24", "end": "2026-11-30", "images": ["week-01.jpg"], "caption": "This week in DC"}
+    (d / "weekend-01.jpg").write_bytes(b"\xff\xd8\xff" + b"0" * 100)
+    post["weekend"] = {"start": "2026-11-27", "end": "2026-11-29", "images": ["weekend-01.jpg"], "caption": "This weekend in DC"}
+    (d / "post.json").write_text(json.dumps(post))
+    n = tmp_path / "2026-11-25"
+    n.mkdir()
+    (n / "01-pick.jpg").write_bytes(b"\xff\xd8\xff" + b"0" * 100)
+    (n / "post.json").write_text(json.dumps({"date": "2026-11-25", "images": ["01-pick.jpg"], "caption": "Wednesday", "pick": {"title": "Yi Yi"}}))
+
+
 @responses.activate
 def test_export_uploads_images_then_latest_json(tmp_path, monkeypatch, capsys):
     make_folder(tmp_path, monkeypatch)
@@ -39,6 +54,7 @@ def test_export_uploads_images_then_latest_json(tmp_path, monkeypatch, capsys):
     latest = json.loads(uploads[2].body)
     assert latest["date"] == "2026-11-24" and latest["caption"] == "Today in DC" and latest["pick"] == "Touch of Evil"
     assert latest["images"] == ["2026-11-24/01-pick.jpg", "2026-11-24/02-today.jpg"]
+    assert [st["key"] for st in latest["sets"]] == ["today"] and latest["sets"][0]["images"] == latest["images"]
     assert not any(c.request.method == "DELETE" for c in responses.calls)
 
 
@@ -61,3 +77,25 @@ def test_prune_removes_only_old_dated_folders():
     assert export.prune(Storage(SB, "svc"), date(2026, 11, 24)) == 2
     assert json.loads(responses.calls[1].request.body)["prefix"] == "2026-10-01/"
     assert json.loads(responses.calls[2].request.body) == {"prefixes": ["2026-10-01/01-pick.jpg", "2026-10-01/02-today.jpg"]}
+
+
+@responses.activate
+def test_export_publishes_today_tomorrow_the_weekend_and_the_week(tmp_path, monkeypatch):
+    make_folder(tmp_path, monkeypatch)
+    add_week_and_tomorrow(tmp_path)
+    responses.add(responses.GET, f"{SB}/storage/v1/bucket/instagram", json={"id": "instagram", "public": True})
+    responses.add_callback(responses.POST, re.compile(rf"{re.escape(OBJ)}/instagram/.+"), callback=lambda req: (200, {}, "{}"))
+    responses.add(responses.POST, f"{OBJ}/list/instagram", json=[])
+
+    assert export.main(["--date", "2026-11-24", "--dir", str(tmp_path)]) == 0
+    uploads = [c.request for c in responses.calls if c.request.url.startswith(f"{OBJ}/instagram/")]
+    assert [u.url.split("/instagram/", 1)[1] for u in uploads] == [
+        "2026-11-24/01-pick.jpg", "2026-11-24/02-today.jpg", "2026-11-25/01-pick.jpg", "2026-11-24/weekend-01.jpg", "2026-11-24/week-01.jpg", "latest.json"]
+    latest = json.loads(uploads[-1].body)
+    assert [(st["key"], st["date"], st["images"]) for st in latest["sets"]] == [
+        ("today", "2026-11-24", ["2026-11-24/01-pick.jpg", "2026-11-24/02-today.jpg"]),
+        ("tomorrow", "2026-11-25", ["2026-11-25/01-pick.jpg"]),
+        ("weekend", "2026-11-27", ["2026-11-24/weekend-01.jpg"]),
+        ("week", "2026-11-24", ["2026-11-24/week-01.jpg"])]
+    assert latest["sets"][1]["pick"] == "Yi Yi" and latest["sets"][2]["end"] == "2026-11-29" and latest["sets"][3]["end"] == "2026-11-30"
+    assert latest["sets"][3]["caption"] == "This week in DC" and "files" not in latest["sets"][0]

@@ -10,7 +10,7 @@ import os
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
-from scripts.instagram.lineup import Entry, Stop, clock, stop_tags
+from scripts.instagram.lineup import Entry, Highlight, Stop, clock, stop_tags
 
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
@@ -34,7 +34,15 @@ def _fill(template: str, values: dict[str, str]) -> str:
     return template
 
 
-def _page(kind: str, title: str, body: str, day: date, config: dict[str, Any]) -> str:
+def week_range(start: date, end: date) -> str:
+    """NOV 24 – 30, or NOV 28 – DEC 4"""
+    a = f"{start.strftime('%b').upper()} {start.day}"
+    if start == end:
+        return a
+    return f"{a} – {end.day}" if start.month == end.month else f"{a} – {end.strftime('%b').upper()} {end.day}"
+
+
+def _page(kind: str, title: str, body: str, day: date | str, config: dict[str, Any]) -> str:
     colors = config.get("colors") or {}
     return _fill((TEMPLATES / "base.html").read_text(), {
         "TITLE": esc(title),
@@ -46,7 +54,7 @@ def _page(kind: str, title: str, body: str, day: date, config: dict[str, Any]) -
         "ACCENT": esc(colors.get("accent", "#F2B33D")),
         "CSS": (TEMPLATES / "post.css").read_text(),
         "KIND": kind,
-        "DATE": esc(header_date(day)),
+        "DATE": esc(day if isinstance(day, str) else header_date(day)),
         "LINK": esc((config.get("caption") or {}).get("link", "damovies.org")),
         "BODY": body,
     })
@@ -106,24 +114,58 @@ def row_where(entry: Entry) -> str:
     return f"{entry.where} · also {clocks(later[:MAX_ALSO])}{more}"
 
 
-def today_html(entries: list[Entry], day: date, config: dict[str, Any], page: int = 1, pages: int = 1) -> str:
-    rows = []
-    for e in entries:
-        tag = f'<div class="tag">{esc(e.tag)}</div>' if e.tag else ""
-        rows.append(
-            '    <div class="row">\n'
-            f'      <div class="time">{esc(clock(e.first))}</div>\n'
-            f'      <div><div class="film-line"><div class="film display" data-fit data-min="34">{esc(e.title)}</div>{tag}</div>'
-            f'<div class="where">{esc(row_where(e))}</div></div>\n'
+def _thumb(entry: Entry, thumbs: dict[str, Path] | None) -> str:
+    f = (thumbs or {}).get(entry.key)
+    if f:
+        return f'<img class="thumb" src="{esc(f.resolve().as_uri())}" alt="">'
+    # no poster on record: the title's first letter in the poster's place
+    initial = next((c for c in entry.title if c.isalnum()), "")
+    return f'<div class="thumb blank display">{esc(initial)}</div>'
+
+
+def _row(when: str, entry: Entry, where: str, tag: str | None, thumbs: dict[str, Path] | None) -> str:
+    badge = f'<div class="tag">{esc(tag)}</div>' if tag else ""
+    return ('    <div class="row">\n'
+            f'      <div class="time">{when}</div>\n'
+            f'      {_thumb(entry, thumbs)}\n'
+            f'      <div><div class="film-line"><div class="film display" data-fit data-wrap data-min="32">{esc(entry.title)}</div>{badge}</div>'
+            f'<div class="where">{esc(where)}</div></div>\n'
             '    </div>')
+
+
+def _list_page(kind: str, headline: str, title: str, rows: list[str], day: date | str, config: dict[str, Any], page: int, pages: int) -> str:
     body = _fill((TEMPLATES / "today.html").read_text(), {
+        "HEADLINE": headline,
         "PAGER": f"{page} / {pages}" if pages > 1 else "",
         "ROWS": "\n".join(rows),
     })
-    return _page("today", f"Today in DC, {header_date(day)}", body, day, config)
+    return _page(kind, title, body, day, config)
 
 
-def slides(entries: list[Entry], per_slide: int) -> list[list[Entry]]:
+def today_html(entries: list[Entry], day: date, config: dict[str, Any], page: int = 1, pages: int = 1,
+               thumbs: dict[str, Path] | None = None) -> str:
+    rows = [_row(esc(clock(e.first)), e, row_where(e), e.tag, thumbs) for e in entries]
+    return _list_page("today", "Today in <em>DC</em>", f"Today in DC, {header_date(day)}", rows, day, config, page, pages)
+
+
+def week_where(h: Highlight) -> str:
+    """Theater line of a highlight: where, and how many other days this week it plays."""
+    if not h.more_days:
+        return h.entry.where
+    return f"{h.entry.where} · {h.more_days} more day{'s' if h.more_days > 1 else ''}"
+
+
+def week_html(highlights: list[Highlight], start: date, end: date, config: dict[str, Any], page: int = 1, pages: int = 1,
+              thumbs: dict[str, Path] | None = None, label: str = "This week") -> str:
+    rows = []
+    for h in highlights:
+        when = f'{esc(header_date(h.day).replace(" · ", " "))}<span class="clock">{esc(clock(h.entry.first))}</span>'
+        rows.append(_row(when, h.entry, week_where(h), h.tag, thumbs))
+    return _list_page("week", f"{esc(label)} in <em>DC</em>", f"{label} in DC, {week_range(start, end)}", rows,
+                      week_range(start, end), config, page, pages)
+
+
+def slides(entries: list, per_slide: int) -> list[list]:
     """Split the lineup over as few slides as it needs, evenly (14 films → 5, 5, 4)."""
     if not entries:
         return []

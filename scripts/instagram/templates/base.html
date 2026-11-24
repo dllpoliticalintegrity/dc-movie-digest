@@ -37,8 +37,10 @@ document.fonts.ready.then(() => {
     const box = el.closest('[data-fit-box]') || el
     const min = Number(el.dataset.min) || 32
     let size = parseFloat(getComputedStyle(el).fontSize)
-    const over = () => el.scrollWidth > el.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1
+    const widthOnly = el.dataset.fit === 'width'   // a one-line headline: only its width can overflow
+    const over = () => el.scrollWidth > el.clientWidth + 1 || (!widthOnly && box.scrollHeight > box.clientHeight + 1)
     while (over() && size > min) { size -= 2; el.style.fontSize = size + 'px' }
+    if (over() && 'wrap' in el.dataset) el.classList.add('wrap')   // still too long for one line: use two
   }
   document.documentElement.dataset.ready = '1'
 })

@@ -3,9 +3,11 @@
     python -m scripts.instagram.export                 # today's folder under out/instagram
     python -m scripts.instagram.export --date 2026-11-27
 
-Uploads the day's JPEGs to the public Supabase Storage bucket `instagram`
-(created on the first run) and writes `latest.json` beside them, which the
-/instagram page reads. Folders older than KEEP_DAYS are removed. Needs
+Uploads up to four sets of JPEGs to the public Supabase Storage bucket `instagram`
+(created on the first run): the day's post, the next day's when its folder
+exists, and This Weekend and This Week in DC when the day was generated
+with --weekend and --week. It then
+writes `latest.json` beside them, which the /instagram page reads. Folders older than KEEP_DAYS are removed. Needs
 SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. This posts nothing to Instagram.
 """
 from __future__ import annotations
@@ -44,6 +46,34 @@ def prune(storage: Storage, today: date, keep_days: int = KEEP_DAYS) -> int:
     return removed
 
 
+def _check(folder: Path, names: list[str]) -> list[Path]:
+    files = [folder / n for n in names]
+    for f in files:
+        if not f.exists() or f.read_bytes()[:3] != b"\xff\xd8\xff":
+            raise PostError(f"{f} is missing or not a JPEG")
+    return files
+
+
+def collect_sets(base: Path, day: date) -> list[dict]:
+    """What the page shows, in order: today, tomorrow, this weekend, this week. Each set lists local files and its caption."""
+    sets: list[dict] = []
+    folder = base / day.isoformat()
+    manifest, images = load_post(folder)
+    sets.append({"key": "today", "date": manifest["date"], "files": images, "caption": manifest["caption"],
+                 "pick": (manifest.get("pick") or {}).get("title")})
+    nxt = day + timedelta(days=1)
+    if (base / nxt.isoformat() / "post.json").exists():
+        m, files = load_post(base / nxt.isoformat())
+        sets.append({"key": "tomorrow", "date": m["date"], "files": files, "caption": m["caption"],
+                     "pick": (m.get("pick") or {}).get("title")})
+    for key in ("weekend", "week"):
+        span = manifest.get(key) or {}
+        if span.get("images") and (span.get("caption") or "").strip():
+            sets.append({"key": key, "date": span["start"], "end": span["end"], "files": _check(folder, span["images"]),
+                         "caption": span["caption"], "pick": None})
+    return sets
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -63,14 +93,21 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not url or not key:
             raise PostError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set")
-        manifest, images = load_post(folder)
+        sets = collect_sets(a.dir, day)
         storage = Storage(url, key)
         storage.ensure_bucket()
-        for f in images:
-            storage.upload(f"{manifest['date']}/{f.name}", f.read_bytes(), "image/jpeg")
-        latest = {"date": manifest["date"], "images": [f"{manifest['date']}/{f.name}" for f in images],
-                  "caption": manifest["caption"], "pick": (manifest.get("pick") or {}).get("title"),
-                  "generated_at": datetime.now(ET).isoformat(timespec="seconds")}
+        published = []
+        for st in sets:
+            paths = []
+            for f in st["files"]:
+                path = f"{f.parent.name}/{f.name}"
+                storage.upload(path, f.read_bytes(), "image/jpeg")
+                paths.append(path)
+            published.append({k: v for k, v in st.items() if k != "files"} | {"images": paths})
+        first = published[0]
+        # date / images / caption / pick repeat the first set for pages loaded before the sets existed
+        latest = {"date": first["date"], "images": first["images"], "caption": first["caption"], "pick": first["pick"],
+                  "sets": published, "generated_at": datetime.now(ET).isoformat(timespec="seconds")}
         # written last, so the page never points at images that are not there yet
         storage.upload(LATEST, json.dumps(latest, ensure_ascii=False).encode(), "application/json")
     except (PostError, requests.RequestException) as e:
@@ -82,7 +119,8 @@ def main(argv: list[str] | None = None) -> int:
             log.info("instagram: removed %d file(s) older than %d days", removed, KEEP_DAYS)
     except (requests.RequestException, ValueError, KeyError, TypeError) as e:
         log.warning("instagram: old folders were not cleaned up: %s", e)
-    print(f"::notice::instagram: {len(images)} image(s) for {manifest['date']} are on the site's /instagram page", flush=True)
+    summary = ", ".join(f"{st['key']} {len(st['images'])}" for st in published)
+    print(f"::notice::instagram: images for {day.isoformat()} are on the site's /instagram page ({summary})", flush=True)
     return 0
 
 
