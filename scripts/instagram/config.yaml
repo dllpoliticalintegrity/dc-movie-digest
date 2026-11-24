@@ -1,0 +1,52 @@
+# Settings for the daily Instagram post (python -m scripts.instagram.generate).
+
+# The look. Change `accent` to recolor the kicker, times, badges and the link.
+colors:
+  background: "#121110"
+  text: "#F4EFE6"
+  muted: "#A39B8F"
+  rule: "#3A3631"
+  accent: "#F2B33D"
+
+# Which films make the "Today in DC" lineup. A film is listed when at least
+# one of these is true for it today:
+#   older_film      released at least `older_film_years` years ago
+#   film_print      35mm, 70mm, 16mm or IMAX 70mm
+#   restoration     the theater's own text says "4K restoration" or the like
+#   one_night_only  no other day in the window around today (repertory houses only)
+#   free            the theater lists it as free (repertory houses only)
+lineup:
+  include: [older_film, film_print, restoration, one_night_only, free]
+  older_film_years: 2
+  min_runtime_min: 60      # shorter films (the museum IMAX documentaries) are left out
+  per_slide: 6
+  max_images: 10           # Instagram's carousel limit; the pick is the first image
+
+# Pick of the Day: the listed film with the highest total. Ties go to the film
+# with a poster, then a repertory house, then an evening show, then the title.
+pick:
+  weights:
+    one_night_only: 5
+    film_print: 4
+    restoration: 3
+    older_film: 2
+    series: 1              # part of a named programme ("Noir City DC")
+    repertory_house: 1     # not a first-run multiplex
+    free: 1
+  # "One night only" = showing on no other day from `days_before` days ago
+  # through `days_after` days ahead.
+  one_night_window:
+    days_before: 7
+    days_after: 14
+  evening_from_hour: 17
+
+caption:
+  link: "damovies.org"
+  max_films: 12            # the rest become "…and N more"
+  # Instagram shows at most five hashtags per post.
+  hashtags: ["#dcmovies", "#washingtondc", "#repertorycinema", "#arthousecinema", "#35mm"]
+  credit: "Posters: TMDB"
+
+# The site's data refreshes every morning. A post for today is skipped when
+# today's showtimes were last refreshed longer ago than this.
+max_data_age_hours: 20

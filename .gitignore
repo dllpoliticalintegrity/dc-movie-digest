@@ -13,6 +13,10 @@ logs/
 dist/
 build/
 
+# generated newsletter issues and Instagram posts, and the poster cache
+out/
+.cache/
+
 # brainstorm working dir
 .superpowers/
 

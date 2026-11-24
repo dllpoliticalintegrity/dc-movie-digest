@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("{{FONTS}}/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "IBM Plex Mono"; src: url("{{FONTS}}/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "IBM Plex Mono"; src: url("{{FONTS}}/IBMPlexMono-SemiBold.ttf") format("truetype"); font-weight: 600; }
+:root {
+  --bg: {{BACKGROUND}};
+  --text: {{TEXT}};
+  --muted: {{MUTED}};
+  --rule: {{RULE}};
+  --accent: {{ACCENT}};
+}
+{{CSS}}
+</style>
+</head>
+<body>
+<main class="post {{KIND}}">
+  <header class="header">
+    <div class="wordmark">DA MOVIES</div>
+    <div class="date">{{DATE}}</div>
+  </header>
+{{BODY}}
+  <footer class="footer">
+    <div>Repertory · art house · museum</div>
+    <div class="link">{{LINK}}</div>
+  </footer>
+</main>
+<script>
+// Shrink each [data-fit] text until it fits: no word wider than its line,
+// and its [data-fit-box] ancestor (or itself) not overflowing.
+document.fonts.ready.then(() => {
+  for (const el of document.querySelectorAll('[data-fit]')) {
+    const box = el.closest('[data-fit-box]') || el
+    const min = Number(el.dataset.min) || 32
+    let size = parseFloat(getComputedStyle(el).fontSize)
+    const over = () => el.scrollWidth > el.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1
+    while (over() && size > min) { size -= 2; el.style.fontSize = size + 'px' }
+  }
+  document.documentElement.dataset.ready = '1'
+})
+</script>
+</body>
+</html>

@@ -56,6 +56,31 @@ Setup:
 
 The signup popup appears 30 seconds into a visit (counted from the first page, so navigating neither resets nor skips it), or at once from the header's Sign Up button. "No thanks" hides the timed popup for 60 days, a successful signup for good (`localStorage` key `dcmd.newsletter`); the button always works.
 
+## Instagram
+
+`python -m scripts.instagram.generate` builds the day's Instagram post from `public.screenings`: a **Pick of the Day** image, one or more **Today in DC** lineup images (six films each, a carousel of at most ten), and a caption. Images are 1080x1350 JPEGs rendered from the HTML templates in `scripts/instagram/templates/` with the bundled fonts (Archivo, IBM Plex Mono; SIL Open Font License, texts in `scripts/instagram/fonts/`).
+
+```bash
+pip install -e ".[instagram]" && python -m playwright install chromium   # once
+python -m scripts.instagram.generate                    # today → out/instagram/<date>/
+python -m scripts.instagram.generate --date 2026-11-27  # another day
+python -m scripts.instagram.generate --pick "The Third Man" --pick-theater afi-silver
+python -m scripts.instagram.generate --no-posters       # the layout without a poster
+```
+
+It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` (in `.env` or the environment); it only reads. The output folder holds `01-pick.jpg`, `02-today.jpg` …, `caption.txt`, `post.json` (what was chosen and why) and the HTML each image was rendered from. `.github/workflows/instagram.yml` runs the same command every morning (12:23 UTC) and then `python -m scripts.instagram.export` puts the images and caption on **damovies.org/instagram**, where anyone can download the images and copy the caption (the page is not linked from the site's menu and is marked noindex). The files live in a public Supabase Storage bucket named `instagram`, created on the first run; folders older than 30 days are removed. The same files are kept as the run's `instagram` artifact. Nothing is posted to Instagram; that is done by hand. If a day is skipped, the page keeps the previous post and says it is out of date.
+
+- **No invented showtimes.** Every title, year, director, theater, time and badge comes from a row or from `theaters.yaml`; a missing year or director is left off. If the day has no screenings, or today's rows were last refreshed more than `max_data_age_hours` ago, nothing is generated and the log says why.
+- **Accent color.** `colors.accent` in `scripts/instagram/config.yaml` (the other four colors are beside it).
+- **Lineup rule.** `lineup.include` in the same file: a film is listed when it is an older film, a film print, a restoration (only when the theater's own text says so), one-night-only, or free. Films under an hour are left out, and first-run showtimes at the chains never qualify.
+- **Pick rule.** `pick.weights`: the listed film with the highest total wins (one-night-only 5, film print 4, restoration 3, older film 2, series 1, repertory house 1, free 1). Sold-out shows are skipped. "One night only" means no other day from a week back to two weeks ahead, and shows as a "Today only" badge.
+- **Manual pick.** `--pick "Title"` for one run, or a dated entry in `scripts/instagram/overrides.yaml` for the scheduled one. A title that is not in the day's lineup is ignored with a warning.
+- **Posters.** The TMDB poster the site already matched, fetched at 780 px and cached in `.cache/instagram/posters/`; a film without one is searched by title and year when `TMDB_API_KEY` is set. No match gives the typographic layout. The caption carries "Posters: TMDB".
+
+### Posting (not switched on)
+
+No workflow posts. `python -m scripts.instagram.post` is in the repo for later: it uploads the day's JPEGs to a public Supabase Storage bucket named `instagram` and publishes them as one carousel through the Instagram API with Instagram Login (`graph.instagram.com`), and `--dry-run` prints what it would do and changes nothing. It needs `INSTAGRAM_ACCESS_TOKEN` (a 60-day token with `instagram_business_content_publish`, from a Meta developer app with the account added; `python -m scripts.instagram.token --print` renews it) plus `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, in the environment or `.env`. To automate it, add a step running it to `instagram.yml`.
+
 ## Local development
 
 ### Frontend
