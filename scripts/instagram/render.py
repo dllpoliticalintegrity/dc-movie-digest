@@ -60,11 +60,11 @@ def _page(kind: str, title: str, body: str, day: date | str, config: dict[str, A
     })
 
 
-def pick_badges(entry: Entry, stop: Stop) -> list[str]:
+def pick_badges(entry: Entry, stop: Stop, ahead: bool = False) -> list[str]:
     """What sets the featured screening apart, e.g. ["35mm print", "One night only"]."""
     out = [f"{t} print" if t in ("35mm", "70mm", "16mm", "IMAX 70mm") else t for t in stop_tags([stop])]
     if "one_night_only" in entry.film_flags:
-        out.append("Today only")
+        out.append("One day only" if ahead else "Today only")
     return out
 
 
@@ -76,8 +76,8 @@ def pick_meta(entry: Entry) -> str:
     return " · ".join(parts)
 
 
-def pick_html(entry: Entry, stop: Stop, day: date, config: dict[str, Any], poster: Path | None = None) -> str:
-    badges = "".join(f'<span class="badge">{esc(b)}</span>' for b in pick_badges(entry, stop))
+def pick_html(entry: Entry, stop: Stop, day: date, config: dict[str, Any], poster: Path | None = None, ahead: bool = False) -> str:
+    badges = "".join(f'<span class="badge">{esc(b)}</span>' for b in pick_badges(entry, stop, ahead))
     chips = "".join(f'<span class="chip">{esc(clock(t))}</span>' for t in stop.times)
     place = stop.neighborhood
     body = _fill((TEMPLATES / "pick.html").read_text(), {
@@ -142,9 +142,18 @@ def _list_page(kind: str, headline: str, title: str, rows: list[str], day: date 
     return _page(kind, title, body, day, config)
 
 
+def short_date(day: date) -> str:
+    """Nov 25"""
+    return f"{day.strftime('%b')} {day.day}"
+
+
 def today_html(entries: list[Entry], day: date, config: dict[str, Any], page: int = 1, pages: int = 1,
-               thumbs: dict[str, Path] | None = None) -> str:
+               thumbs: dict[str, Path] | None = None, ahead: bool = False) -> str:
+    """The day's lineup. `ahead` is for a set made before its day: it names the date instead of saying "today"."""
     rows = [_row(esc(clock(e.first)), e, row_where(e), e.tag, thumbs) for e in entries]
+    if ahead:
+        return _list_page("today", f"Now playing on <em>{esc(short_date(day))}</em>", f"Now playing on {short_date(day)}",
+                          rows, day, config, page, pages)
     return _list_page("today", "Today in <em>DC</em>", f"Today in DC, {header_date(day)}", rows, day, config, page, pages)
 
 

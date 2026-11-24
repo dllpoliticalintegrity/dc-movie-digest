@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--date", type=date.fromisoformat, help="day to post about (default: today, Eastern time)")
-    p.add_argument("--days-ahead", type=int, default=0, help="post about the day this many days after --date (1 = tomorrow)")
+    p.add_argument("--days-ahead", type=int, default=0, help="post about the day this many days after --date (1 = tomorrow); its list is headed 'Now playing on <date>'")
     p.add_argument("--week", action="store_true", help="also make the This Week in DC images (week-01.jpg …) for the week from that day")
     p.add_argument("--weekend", action="store_true", help="also make the This Weekend in DC images (weekend-01.jpg …) for Friday through Sunday")
     p.add_argument("--out", type=Path, default=Path("out/instagram"), help="output folder; a folder per date is made inside it")
@@ -98,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         return skip(post.skipped or "no film to feature")
     log.info("instagram: pick %r at %s (%s)", post.pick.title, post.pick_stop.name, post.pick_reason)
 
+    ahead = a.days_ahead > 0   # made before its day: the list says "Now playing on <date>", not "Today in DC"
     out_dir = a.out / day.isoformat()
     if out_dir.exists():
         shutil.rmtree(out_dir)   # a second run for the same day replaces the first
@@ -123,10 +124,10 @@ def main(argv: list[str] | None = None) -> int:
             files.append(f)
         return files
 
-    pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster))]
+    pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster, ahead=ahead))]
     groups = render.slides(post.entries, int((config.get("lineup") or {}).get("per_slide") or 6))
     for i, group in enumerate(groups, start=1):
-        pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(groups), thumbs=thumbs)))
+        pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(groups), thumbs=thumbs, ahead=ahead)))
     batches = [write(pages)]
     for span in spans:
         groups = render.slides(span.highlights, int((config.get(span.kind) or {}).get("per_slide") or 6))
@@ -134,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
                                                                         thumbs=thumbs, label=span.label))
                               for i, group in enumerate(groups, start=1)]))
 
-    caption = build_caption(post, config)
+    caption = build_caption(post, config, ahead=ahead)
     (out_dir / "caption.txt").write_text(caption + "\n")
     rendered = [] if a.html_only else render.to_jpegs([f for batch in batches for f in batch])
     taken = iter(rendered)

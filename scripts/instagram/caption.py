@@ -18,11 +18,13 @@ def _film_line(e: Entry) -> str:
     return f"{line} · {e.tag}" if e.tag else line
 
 
-def build_caption(post: DayPost, config: dict[str, Any]) -> str:
+def build_caption(post: DayPost, config: dict[str, Any], ahead: bool = False) -> str:
+    """`ahead` is for a set made before its day: it names the date instead of saying "today"."""
     cfg = config.get("caption") or {}
     link = cfg.get("link", "damovies.org")
     day: date = post.day
-    head = f"Today in DC · {day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+    long_day = f"{day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+    head = f"Now playing on {long_day}" if ahead else f"Today in DC · {long_day}"
     out: list[str] = [head, ""]
 
     if post.pick and post.pick_stop:
@@ -30,7 +32,7 @@ def build_caption(post: DayPost, config: dict[str, Any]) -> str:
         credits = ", ".join(x for x in (str(p.year) if p.year else "", f"dir. {p.director}" if p.director else "") if x)
         out.append(f"Pick of the day: {p.title}" + (f" ({credits})" if credits else ""))
         detail = f"{stop.name}, {_times(stop.times)}"
-        notes = pick_badges(p, stop)
+        notes = pick_badges(p, stop, ahead)
         out.append(detail + (" · " + " · ".join(notes) if notes else ""))
         out.append("")
 
@@ -45,7 +47,7 @@ def build_caption(post: DayPost, config: dict[str, Any]) -> str:
         rest = len(post.entries) - len(films)
         if rest:
             lines.append(f"…and {rest} more")
-        text = "\n".join(out + ["Playing today:"] + lines + tail)
+        text = "\n".join(out + [f"Playing {day.strftime('%A')}:" if ahead else "Playing today:"] + lines + tail)
         if len(text) <= LIMIT or not films:
             return text
         films = films[:-1]

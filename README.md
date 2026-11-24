@@ -63,7 +63,7 @@ The signup popup appears 30 seconds into a visit (counted from the first page, s
 ```bash
 pip install -e ".[instagram]" && python -m playwright install chromium   # once
 python -m scripts.instagram.generate --week --weekend   # today, plus the week and the weekend → out/instagram/<date>/
-python -m scripts.instagram.generate --days-ahead 1     # tomorrow → out/instagram/<tomorrow>/
+python -m scripts.instagram.generate --days-ahead 1     # tomorrow, headed "Now playing on <date>" → out/instagram/<tomorrow>/
 python -m scripts.instagram.generate --date 2026-11-27  # another day
 python -m scripts.instagram.generate --pick "The Third Man" --pick-theater afi-silver
 python -m scripts.instagram.generate --no-posters       # the layouts without posters
