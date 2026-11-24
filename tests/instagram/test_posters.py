@@ -40,3 +40,12 @@ def test_search_by_title_and_year_when_the_site_has_no_poster(tmp_path):
     responses.add(responses.GET, "https://image.tmdb.org/t/p/w780/net.jpg", body=b"x" * 9000, content_type="image/jpeg")
     assert posters.poster_file(entry(), tmp_path, api_key="k") == tmp_path / "net.jpg"
     assert "year=1976" in responses.calls[0].request.url
+
+
+@responses.activate
+def test_thumbnails_are_small_cached_apart_and_only_for_films_with_a_poster(tmp_path):
+    responses.add(responses.GET, "https://image.tmdb.org/t/p/w342/abc.jpg", body=b"x" * 9000, content_type="image/jpeg")
+    with_poster, without = entry(tmdb_poster="https://image.tmdb.org/t/p/w342/abc.jpg"), entry(title="Late Autumn")
+    thumbs = posters.thumbnails([with_poster, with_poster, without], tmp_path, api_key="")
+    assert thumbs == {with_poster.key: tmp_path / "w342" / "abc.jpg"}
+    assert len(responses.calls) == 1

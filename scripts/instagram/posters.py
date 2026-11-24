@@ -19,7 +19,9 @@ from scripts.enrich import tmdb
 from scripts.instagram.lineup import Entry
 
 log = logging.getLogger(__name__)
-IMG = "https://image.tmdb.org/t/p/w780"
+IMG = "https://image.tmdb.org/t/p"
+LARGE = "w780"   # the Pick of the Day poster, shown at 480x720
+THUMB = "w342"   # the small posters in the list images
 DEFAULT_CACHE = Path(__file__).resolve().parents[2] / ".cache" / "instagram" / "posters"
 _PATH_RE = re.compile(r"image\.tmdb\.org/t/p/[^/]+(/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png))$")
 MIN_BYTES = 5_000   # anything smaller is an error page, not a poster
@@ -40,7 +42,7 @@ def _search_path(entry: Entry, api_key: str) -> str | None:
     return (hit or {}).get("poster_path") or None
 
 
-def poster_file(entry: Entry, cache_dir: Path = DEFAULT_CACHE, api_key: str | None = None) -> Path | None:
+def poster_file(entry: Entry, cache_dir: Path = DEFAULT_CACHE, api_key: str | None = None, size: str = LARGE) -> Path | None:
     """A local poster file for the film, downloading it once; None when TMDB has none."""
     api_key = api_key if api_key is not None else os.environ.get("TMDB_API_KEY", "").strip()
     path = tmdb_path(entry.tmdb_poster)
@@ -49,17 +51,28 @@ def poster_file(entry: Entry, cache_dir: Path = DEFAULT_CACHE, api_key: str | No
     if not path:
         log.info("posters: no TMDB poster for %r (%s)", entry.title, entry.year or "no year")
         return None
-    target = cache_dir / path.lstrip("/")
+    target = cache_dir / (path.lstrip("/") if size == LARGE else f"{size}/{path.lstrip('/')}")
     if target.exists() and target.stat().st_size >= MIN_BYTES:
         return target
     try:
-        r = requests.get(IMG + path, timeout=30)
+        r = requests.get(f"{IMG}/{size}{path}", timeout=30)
     except requests.RequestException as e:
         log.warning("posters: could not download %s: %s", path, e)
         return None
     if not r.ok or not r.headers.get("content-type", "").startswith("image/") or len(r.content) < MIN_BYTES:
         log.warning("posters: TMDB answered HTTP %s for %s; using the layout without a poster", r.status_code, path)
         return None
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(r.content)
     return target
+
+
+def thumbnails(entries: list[Entry], cache_dir: Path = DEFAULT_CACHE, api_key: str | None = None) -> dict[str, Path]:
+    """Small poster files for the list images, by Entry.key; films without a poster are absent."""
+    out: dict[str, Path] = {}
+    for e in entries:
+        if e.key not in out:
+            f = poster_file(e, cache_dir, api_key, size=THUMB)
+            if f:
+                out[e.key] = f
+    return out

@@ -1,8 +1,9 @@
 from datetime import date, datetime, timedelta, timezone
 from scripts.instagram import data
-from scripts.instagram.caption import LIMIT, build_caption
-from scripts.instagram.lineup import build_day, clean_director, load_config, restoration_label
-from scripts.instagram.render import clocks, header_date, pick_badges, pick_html, row_where, slides, today_html
+from pathlib import Path
+from scripts.instagram.caption import LIMIT, build_caption, build_week_caption
+from scripts.instagram.lineup import build_day, build_week, clean_director, load_config, restoration_label
+from scripts.instagram.render import clocks, header_date, pick_badges, pick_html, row_where, slides, today_html, week_html, week_range, week_where
 from scripts.newsletter.build import ET
 
 DAY = date(2026, 11, 24)   # a Tuesday
@@ -144,3 +145,43 @@ def test_caption_has_films_theaters_link_tags_and_credit():
     cfg = load_config()
     cfg["caption"]["max_films"] = 2
     assert "…and 3 more" in build_caption(post, cfg)
+
+
+def test_list_rows_carry_a_poster_or_the_titles_initial():
+    post = build_day(ROWS, DAY, CONFIG)
+    network = next(e for e in post.entries if e.title == "Network")
+    html = today_html(post.entries, DAY, CONFIG, thumbs={network.key: Path("/cache/w342/net.jpg")})
+    assert html.count('<img class="thumb" src="file:///cache/w342/net.jpg"') == 1
+    assert html.count('class="thumb blank display"') == 4          # the other four films: a letter, never another film's poster
+    assert '<div class="thumb blank display">T</div>' in html      # Touch of Evil
+
+
+def test_week_highlights_take_each_film_once_on_its_best_day():
+    week = build_week(ROWS, DAY, CONFIG)
+    assert (week.start, week.end) == (DAY, DAY + timedelta(days=6))
+    titles = [h.entry.title for h in week.highlights]
+    assert sorted(titles) == sorted(set(titles))                    # no film twice
+    assert titles == ["Blade II", "Network", "Late Autumn", "Touch of Evil", "I Play Rocky"]   # in date order
+    by = {h.entry.title: h for h in week.highlights}
+    assert by["Touch of Evil"].day == DAY and by["Touch of Evil"].more_days == 0 and by["Touch of Evil"].tag == "One day only"
+    assert by["Network"].more_days == 1 and by["Network"].tag == "4K Restoration"
+    assert by["Blade II"].more_days == 2 and week_where(by["Blade II"]) == "Regal · 3 theaters · 2 more days"
+    assert "Wild Horse Nine" not in titles and "To Fly!" not in titles
+
+    cfg = load_config()
+    cfg["week"]["max_films"] = 2
+    assert [h.entry.title for h in build_week(ROWS, DAY, cfg).highlights] == ["Late Autumn", "Touch of Evil"]   # the two best scores
+    assert build_week([], DAY, CONFIG).skipped
+
+
+def test_week_image_and_caption():
+    week = build_week(ROWS, DAY, CONFIG)
+    assert week_range(DAY, DAY + timedelta(days=6)) == "NOV 24 – 30"
+    assert week_range(date(2026, 11, 28), date(2026, 12, 4)) == "NOV 28 – DEC 4"
+    html = week_html(week.highlights, week.start, week.end, CONFIG, page=1, pages=1)
+    assert "This week in <em>DC</em>" in html and "NOV 24 – 30" in html
+    assert 'TUE NOV 24<span class="clock">3:30 PM</span>' in html and html.count('class="row"') == 5
+    text = build_week_caption(week, CONFIG)
+    assert text.startswith("This week in DC · November 24–30")
+    assert "Tue 11/24, 3:30 PM · Touch of Evil (1958) @ Bethesda Row · One day only" in text
+    assert "damovies.org" in text and "Posters: TMDB" in text and len(text) <= LIMIT

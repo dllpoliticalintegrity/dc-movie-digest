@@ -40,6 +40,13 @@ pick:
     days_after: 14
   evening_from_hour: 17
 
+# "This Week in DC": the best-scoring films of the next `days` days (today
+# included), each on its best day. Scores are the pick weights above.
+week:
+  days: 7
+  max_films: 12
+  per_slide: 6
+
 caption:
   link: "damovies.org"
   max_films: 12            # the rest become "…and N more"

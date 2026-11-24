@@ -19,8 +19,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from scripts.instagram import data, posters, render
-from scripts.instagram.caption import build_caption
-from scripts.instagram.lineup import DayPost, build_day, load_config, load_overrides
+from scripts.instagram.caption import build_caption, build_week_caption
+from scripts.instagram.lineup import DayPost, build_day, build_week, load_config, load_overrides
 from scripts.newsletter.build import ET
 
 log = logging.getLogger(__name__)
@@ -52,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--date", type=date.fromisoformat, help="day to post about (default: today, Eastern time)")
+    p.add_argument("--days-ahead", type=int, default=0, help="post about the day this many days after --date (1 = tomorrow)")
+    p.add_argument("--week", action="store_true", help="also make the This Week in DC images (week-01.jpg …) for the week from that day")
     p.add_argument("--out", type=Path, default=Path("out/instagram"), help="output folder; a folder per date is made inside it")
     p.add_argument("--pick", help="title to feature as Pick of the Day (must be in the day's lineup)")
     p.add_argument("--pick-theater", help="theater slug for --pick, when the film plays at several")
@@ -67,10 +69,11 @@ def main(argv: list[str] | None = None) -> int:
     data.load_dotenv()
     config = load_config(a.config)
     today = datetime.now(ET).date()
-    day = a.date or today
+    day = (a.date or today) + timedelta(days=a.days_ahead)
+    week_days = int((config.get("week") or {}).get("days") or 7) if a.week else 1
     window = (config.get("pick") or {}).get("one_night_window") or {}
     first = day - timedelta(days=int(window.get("days_before", 7)))
-    last = day + timedelta(days=int(window.get("days_after", 14)))
+    last = day + timedelta(days=int(window.get("days_after", 14)) + week_days - 1)
 
     rows = data.read_rows(a.rows) if a.rows else data.fetch_rows(first, last)
     if a.save_rows:
@@ -78,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         a.save_rows.write_text(json.dumps(rows))
     log.info("instagram: %d screenings from %s through %s", len(rows), first, last)
 
-    if day == today and not a.rows and not a.allow_stale:
+    if day >= today and not a.rows and not a.allow_stale:
         stale = data.stale_reason(rows, day, float(config.get("max_data_age_hours") or 20))
         if stale:
             return skip(stale + " (--allow-stale generates anyway)")
@@ -97,21 +100,50 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True)
 
     poster = None if a.no_posters else posters.poster_file(post.pick, a.poster_cache)
+    week = build_week(rows, day, config) if a.week else None
+    if week and week.skipped:
+        log.warning("instagram: no week images: %s", week.skipped)
+        week = None
+    listed = post.entries + ([h.entry for h in week.highlights] if week else [])
+    thumbs = {} if a.no_posters else posters.thumbnails(listed, a.poster_cache)
+
     pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster))]
     groups = render.slides(post.entries, int((config.get("lineup") or {}).get("per_slide") or 6))
     for i, group in enumerate(groups, start=1):
-        pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(groups))))
-    html_files = []
-    for name, html in pages:
-        f = out_dir / f"{name}.html"
-        f.write_text(html)
-        html_files.append(f)
+        pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(groups), thumbs=thumbs)))
+    week_pages = []
+    if week:
+        groups = render.slides(week.highlights, int((config.get("week") or {}).get("per_slide") or 6))
+        for i, group in enumerate(groups, start=1):
+            week_pages.append((f"week-{i:02d}", render.week_html(group, week.start, week.end, config, page=i, pages=len(groups), thumbs=thumbs)))
 
+    def write(named: list[tuple[str, str]]) -> list[Path]:
+        files = []
+        for name, html in named:
+            f = out_dir / f"{name}.html"
+            f.write_text(html)
+            files.append(f)
+        return files
+
+    html_files, week_files = write(pages), write(week_pages)
     caption = build_caption(post, config)
     (out_dir / "caption.txt").write_text(caption + "\n")
-    images = [] if a.html_only else render.to_jpegs(html_files)
-    (out_dir / "post.json").write_text(json.dumps(manifest(post, images, caption), indent=2, ensure_ascii=False) + "\n")
-    log.info("instagram: %d films, %d image(s), poster %s → %s", len(post.entries), len(images), "yes" if poster else "no", out_dir)
+    rendered = [] if a.html_only else render.to_jpegs(html_files + week_files)
+    images, week_images = rendered[:len(html_files)], rendered[len(html_files):]
+    record = manifest(post, images, caption)
+    if week:
+        week_caption = build_week_caption(week, config)
+        (out_dir / "week-caption.txt").write_text(week_caption + "\n")
+        record["week"] = {
+            "start": week.start.isoformat(), "end": week.end.isoformat(),
+            "images": [f.name for f in week_images], "caption": week_caption,
+            "films": [{"title": h.entry.title, "year": h.entry.year, "day": h.day.isoformat(), "first": h.entry.first.isoformat(),
+                       "theaters": [s.slug for s in h.entry.stops], "tag": h.tag, "score": h.entry.score, "more_days": h.more_days}
+                      for h in week.highlights],
+        }
+    (out_dir / "post.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+    log.info("instagram: %d films, %d image(s), %d week image(s), poster %s, %d of %d list posters → %s", len(post.entries), len(images),
+             len(week_images), "yes" if poster else "no", len(thumbs), len({e.key for e in listed}), out_dir)
     print(f"::notice::instagram: {len(images)} image(s) for {day.isoformat()}, pick: {post.pick.title} at {post.pick_stop.name}", flush=True)
     return 0
 

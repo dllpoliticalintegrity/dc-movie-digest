@@ -1,11 +1,20 @@
-/** The day's Instagram post, as scripts/instagram/export.py publishes it to Supabase Storage. */
-export type InstagramPost = {
-  /** the day the post is for, YYYY-MM-DD (Eastern time) */
+/** One set of images with its caption: the day's post, the next day's, or the week's highlights. */
+export type PostSet = {
+  key: 'today' | 'tomorrow' | 'week'
+  /** the day the set is for (the first day, for the week), YYYY-MM-DD in Eastern time */
   date: string
+  /** last day of the week set */
+  end?: string
   /** image paths inside the bucket, in carousel order */
   images: string[]
   caption: string
   pick?: string | null
+}
+
+/** What scripts/instagram/export.py publishes to Supabase Storage as latest.json. */
+export type InstagramPost = {
+  date: string
+  sets: PostSet[]
   generated_at?: string
 }
 
@@ -19,17 +28,29 @@ export function imageUrl(path: string): string {
   return `${storageBase()}/${path}`
 }
 
+export function fileName(path: string): string {
+  return `damovies-${path.replace('/', '-')}`
+}
+
 /** A link that saves the image under a readable name instead of opening it. */
 export function downloadUrl(path: string): string {
-  return `${imageUrl(path)}?download=${encodeURIComponent(`damovies-${path.replace('/', '-')}`)}`
+  return `${imageUrl(path)}?download=${encodeURIComponent(fileName(path))}`
+}
+
+const isSet = (s: unknown): s is PostSet => {
+  const x = s as PostSet
+  return !!x && typeof x.date === 'string' && typeof x.caption === 'string' && Array.isArray(x.images) && x.images.length > 0
 }
 
 /** The latest post, or null when none has been published. The query string keeps a cached copy from hiding today's. */
 export async function fetchLatestPost(now: Date = new Date()): Promise<InstagramPost | null> {
   const res = await fetch(`${storageBase()}/latest.json?t=${Math.floor(now.getTime() / 300_000)}`)
   if (!res.ok) return null
-  const post = (await res.json()) as InstagramPost
-  return post && Array.isArray(post.images) && post.images.length > 0 && typeof post.date === 'string' ? post : null
+  const raw = await res.json()
+  if (!raw || typeof raw.date !== 'string') return null
+  // a latest.json from before the sets existed holds just the day's post
+  const sets: PostSet[] = Array.isArray(raw.sets) ? raw.sets.filter(isSet) : [{ key: 'today', ...raw }].filter(isSet)
+  return sets.length > 0 ? { date: raw.date, sets, generated_at: raw.generated_at } : null
 }
 
 /** Today's date in Washington, YYYY-MM-DD. */
@@ -37,17 +58,26 @@ export function todayEastern(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now)
 }
 
+const at = (iso: string) => new Date(`${iso}T12:00:00Z`)
+
 /** "Tuesday, November 24" */
 export function longDay(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  return at(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
 }
 
-/** The images as files the phone's share sheet can take ("Save Images", or straight to Instagram). */
-export async function fetchImageFiles(post: InstagramPost): Promise<File[]> {
-  return Promise.all(post.images.map(async path => {
+/** "November 24 – 30", or "November 28 – December 4" */
+export function dayRange(start: string, end: string): string {
+  const month = (iso: string) => at(iso).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' })
+  const day = (iso: string) => at(iso).getUTCDate()
+  return month(start) === month(end) ? `${month(start)} ${day(start)} – ${day(end)}` : `${month(start)} ${day(start)} – ${month(end)} ${day(end)}`
+}
+
+/** The images as files the phone's share sheet can take ("Save Image", or straight to Instagram). */
+export async function fetchImageFiles(paths: string[]): Promise<File[]> {
+  return Promise.all(paths.map(async path => {
     const res = await fetch(imageUrl(path))
     if (!res.ok) throw new Error(`could not load ${path}`)
-    return new File([await res.blob()], `damovies-${path.replace('/', '-')}`, { type: 'image/jpeg' })
+    return new File([await res.blob()], fileName(path), { type: 'image/jpeg' })
   }))
 }
 
@@ -59,4 +89,14 @@ export function canShareFiles(): boolean {
   } catch {
     return false
   }
+}
+
+/**
+ * iPhone or iPad. There a download link puts the file in the Files app, and
+ * the share sheet's "Save Image" is the way into Photos; on Android a
+ * downloaded image shows up in the gallery by itself.
+ */
+export function isIOS(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 }
