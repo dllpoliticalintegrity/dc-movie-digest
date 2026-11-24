@@ -1,7 +1,8 @@
 name: instagram
 # Builds the day's Instagram images and caption from the morning's showtimes
-# and keeps them as a downloadable artifact. It posts nothing: download the
-# "instagram" artifact from the run and upload the images by hand.
+# and puts them on the site's /instagram page (a public Supabase Storage
+# bucket), where anyone can download them. It posts nothing to Instagram.
+# The same files are kept as the run's "instagram" artifact.
 #
 # The ingest workflow starts at 09:00 UTC and is done well before this runs.
 # If today's showtimes were not refreshed, the day is skipped and the log says why.
@@ -56,3 +57,11 @@ jobs:
             out/instagram/**/caption.txt
           if-no-files-found: ignore
           retention-days: 30
+      - name: Put them on damovies.org/instagram
+        env:
+          # only this step can write: it uploads the images to Supabase Storage
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          ARGS=(--dir out/instagram)
+          if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
+          python -m scripts.instagram.export "${ARGS[@]}"

@@ -146,6 +146,9 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
       if (arg === 'thanks') return titled('Check your inbox', 'You signed up for the newsletter; a confirmation email is on its way.', { noindex: true })
       if (arg) return missing('page')
       return titled('The weekly newsletter', `One short email every Thursday: the re-releases, repertory screenings and special showings around Washington, DC for the coming week, day by day. Free.`)
+    case 'instagram':
+      if (arg) return missing('page')
+      return titled("Today's Instagram post", "The day's Instagram images and caption, to download.", { noindex: true })
     default:
       return missing('page')
   }

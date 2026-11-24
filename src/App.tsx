@@ -11,6 +11,7 @@ import { ScreeningPage } from './pages/ScreeningPage'
 import { AboutPage } from './pages/AboutPage'
 import { NewsletterPage } from './pages/NewsletterPage'
 import { NewsletterThanksPage } from './pages/NewsletterThanksPage'
+import { InstagramPage } from './pages/InstagramPage'
 
 const MapPage = lazy(() => import('./pages/MapPage').then(m => ({ default: m.MapPage })))
 
@@ -39,6 +40,7 @@ export default function App() {
       <Route path="/about" element={<AboutPage />} />
       <Route path="/newsletter" element={<NewsletterPage />} />
       <Route path="/newsletter/thanks" element={<NewsletterThanksPage />} />
+      <Route path="/instagram" element={<InstagramPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
