@@ -41,3 +41,22 @@ export function todayEastern(now: Date = new Date()): string {
 export function longDay(iso: string): string {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
 }
+
+/** The images as files the phone's share sheet can take ("Save Images", or straight to Instagram). */
+export async function fetchImageFiles(post: InstagramPost): Promise<File[]> {
+  return Promise.all(post.images.map(async path => {
+    const res = await fetch(imageUrl(path))
+    if (!res.ok) throw new Error(`could not load ${path}`)
+    return new File([await res.blob()], `damovies-${path.replace('/', '-')}`, { type: 'image/jpeg' })
+  }))
+}
+
+/** Whether this browser can hand image files to the share sheet (phones, mostly). */
+export function canShareFiles(): boolean {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false
+  try {
+    return navigator.canShare({ files: [new File([''], 'x.jpg', { type: 'image/jpeg' })] })
+  } catch {
+    return false
+  }
+}
