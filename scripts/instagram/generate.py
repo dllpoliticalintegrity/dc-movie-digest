@@ -6,7 +6,8 @@
     python -m scripts.instagram.generate --no-posters          # the typographic layout
     python -m scripts.instagram.generate --save-rows rows.json # keep the rows; replay with --rows rows.json
 
-Writes 01-pick.jpg, 02-today.jpg … (a carousel of at most ten), caption.txt
+Writes 01-pick.jpg, 02-today.jpg … (a carousel of at most ten; 4:5 for
+Instagram, and 9:16 copies for TikTok in tiktok/), caption.txt
 and post.json; --week and --weekend add week-01.jpg … and weekend-01.jpg …
 with their own captions. Nothing is written when the day has no showtimes or the data
 was not refreshed today: the run logs why and exits cleanly.
@@ -25,6 +26,7 @@ from scripts.instagram.lineup import DayPost, build_day, build_week, build_weeke
 from scripts.newsletter.build import ET
 
 log = logging.getLogger(__name__)
+TIKTOK_DIR = "tiktok"   # inside the day's folder: the 9:16 versions, under the same names
 
 
 def skip(reason: str) -> int:
@@ -53,9 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--date", type=date.fromisoformat, help="day to post about (default: today, Eastern time)")
-    p.add_argument("--days-ahead", type=int, default=0, help="post about the day this many days after --date (1 = tomorrow)")
+    p.add_argument("--days-ahead", type=int, default=0, help="post about the day this many days after --date (1 = tomorrow); its list is headed 'Now playing on <date>'")
     p.add_argument("--week", action="store_true", help="also make the This Week in DC images (week-01.jpg …) for the week from that day")
     p.add_argument("--weekend", action="store_true", help="also make the This Weekend in DC images (weekend-01.jpg …) for Friday through Sunday")
+    p.add_argument("--no-tiktok", action="store_true", help="skip the 9:16 TikTok versions (tiktok/01-pick.jpg …)")
     p.add_argument("--out", type=Path, default=Path("out/instagram"), help="output folder; a folder per date is made inside it")
     p.add_argument("--pick", help="title to feature as Pick of the Day (must be in the day's lineup)")
     p.add_argument("--pick-theater", help="theater slug for --pick, when the film plays at several")
@@ -98,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         return skip(post.skipped or "no film to feature")
     log.info("instagram: pick %r at %s (%s)", post.pick.title, post.pick_stop.name, post.pick_reason)
 
+    ahead = a.days_ahead > 0   # made before its day: the list says "Now playing on <date>", not "Today in DC"
     out_dir = a.out / day.isoformat()
     if out_dir.exists():
         shutil.rmtree(out_dir)   # a second run for the same day replaces the first
@@ -115,45 +119,60 @@ def main(argv: list[str] | None = None) -> int:
     listed = post.entries + [h.entry for span in spans for h in span.highlights]
     thumbs = {} if a.no_posters else posters.thumbnails(listed, a.poster_cache)
 
-    def write(named: list[tuple[str, str]]) -> list[Path]:
-        files = []
-        for name, html in named:
-            f = out_dir / f"{name}.html"
-            f.write_text(html)
-            files.append(f)
-        return files
+    lineup_slides = render.slides(post.entries, int((config.get("lineup") or {}).get("per_slide") or 6))
+    span_slides = [render.slides(span.highlights, int((config.get(span.kind) or {}).get("per_slide") or 6)) for span in spans]
 
-    pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster))]
-    groups = render.slides(post.entries, int((config.get("lineup") or {}).get("per_slide") or 6))
-    for i, group in enumerate(groups, start=1):
-        pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(groups), thumbs=thumbs)))
-    batches = [write(pages)]
-    for span in spans:
-        groups = render.slides(span.highlights, int((config.get(span.kind) or {}).get("per_slide") or 6))
-        batches.append(write([(f"{span.kind}-{i:02d}", render.week_html(group, span.start, span.end, config, page=i, pages=len(groups),
-                                                                        thumbs=thumbs, label=span.label))
-                              for i, group in enumerate(groups, start=1)]))
+    def batches_for(fmt: str) -> list[list[tuple[str, str]]]:
+        """The pages of each set, as (name, html): the day's post first, then each span."""
+        day_pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster, ahead=ahead, fmt=fmt))]
+        for i, group in enumerate(lineup_slides, start=1):
+            day_pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(lineup_slides),
+                                                                      thumbs=thumbs, ahead=ahead, fmt=fmt)))
+        out = [day_pages]
+        for span, groups in zip(spans, span_slides):
+            out.append([(f"{span.kind}-{i:02d}", render.week_html(group, span.start, span.end, config, page=i, pages=len(groups),
+                                                                  thumbs=thumbs, label=span.label, fmt=fmt))
+                        for i, group in enumerate(groups, start=1)])
+        return out
 
-    caption = build_caption(post, config)
+    # Instagram's 4:5 images go in the day's folder, TikTok's 9:16 ones in its tiktok/ folder, under the same names.
+    formats = [("feed", out_dir)] + ([] if a.no_tiktok else [("tall", out_dir / TIKTOK_DIR)])
+    image_names: dict[str, list[list[str]]] = {}
+    for fmt, folder in formats:
+        folder.mkdir(parents=True, exist_ok=True)
+        batches = []
+        for named in batches_for(fmt):
+            files = []
+            for name, html in named:
+                f = folder / f"{name}.html"
+                f.write_text(html)
+                files.append(f)
+            batches.append(files)
+        rendered = [] if a.html_only else render.to_jpegs([f for batch in batches for f in batch], fmt=fmt)
+        taken = iter(rendered)
+        image_names[fmt] = [[str(next(taken).relative_to(out_dir)) for _ in batch] if rendered else [] for batch in batches]
+
+    caption = build_caption(post, config, ahead=ahead)
     (out_dir / "caption.txt").write_text(caption + "\n")
-    rendered = [] if a.html_only else render.to_jpegs([f for batch in batches for f in batch])
-    taken = iter(rendered)
-    image_sets = [[next(taken) for _ in batch] if rendered else [] for batch in batches]
-    images = image_sets[0]
+    images = [out_dir / n for n in image_names["feed"][0]]
     record = manifest(post, images, caption)
-    for span, span_images in zip(spans, image_sets[1:]):
+    if "tall" in image_names:
+        record["tiktok"] = image_names["tall"][0]
+    for n, span in enumerate(spans, start=1):
         span_caption = build_week_caption(span, config)
         (out_dir / f"{span.kind}-caption.txt").write_text(span_caption + "\n")
         record[span.kind] = {
             "start": span.start.isoformat(), "end": span.end.isoformat(),
-            "images": [f.name for f in span_images], "caption": span_caption,
+            "images": image_names["feed"][n], "caption": span_caption,
             "films": [{"title": h.entry.title, "year": h.entry.year, "day": h.day.isoformat(), "first": h.entry.first.isoformat(),
                        "theaters": [s.slug for s in h.entry.stops], "tag": h.tag, "score": h.entry.score, "more_days": h.more_days}
                       for h in span.highlights],
         }
+        if "tall" in image_names:
+            record[span.kind]["tiktok"] = image_names["tall"][n]
     (out_dir / "post.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
     log.info("instagram: %d films, %d image(s)%s, poster %s, %d of %d list posters → %s", len(post.entries), len(images),
-             "".join(f", {len(imgs)} {span.kind} image(s)" for span, imgs in zip(spans, image_sets[1:])),
+             "".join(f", {len(names)} {span.kind} image(s)" for span, names in zip(spans, image_names["feed"][1:])),
              "yes" if poster else "no", len(thumbs), len({e.key for e in listed}), out_dir)
     print(f"::notice::instagram: {len(images)} image(s) for {day.isoformat()}, pick: {post.pick.title} at {post.pick_stop.name}", flush=True)
     return 0

@@ -214,3 +214,25 @@ def test_weekend_highlights_only_hold_friday_to_sunday():
     assert text.startswith("This weekend in DC · November 27–29")
     assert "Sat 11/28, 7:00 PM · Killer of Sheep (1978) @ AFI Silver · 35mm" in text and "Metropolis" not in text
     assert build_weekend(ROWS, DAY, CONFIG).skipped                    # nothing listed that Friday to Sunday
+
+
+def test_a_set_made_ahead_names_its_date_instead_of_today():
+    post = build_day(ROWS, DAY, CONFIG)
+    html = today_html(post.entries, DAY, CONFIG, ahead=True)
+    assert "Now playing on <em>Nov 24</em>" in html and "Today in <em>" not in html
+    assert "Today in <em>DC</em>" in today_html(post.entries, DAY, CONFIG)
+    text = build_caption(post, CONFIG, ahead=True)
+    assert text.startswith("Now playing on Tuesday, November 24") and "Playing Tuesday:" in text and "today" not in text.lower()
+    assert "One day only" in text and pick_badges(post.pick, post.pick_stop, ahead=True) == ["One day only"]
+    card = pick_html(post.pick, post.pick_stop, DAY, CONFIG, ahead=True)
+    assert "One day only" in card and "Today only" not in card
+
+
+def test_tiktok_format_is_9_16_with_the_same_content():
+    post = build_day(ROWS, DAY, CONFIG)
+    feed = pick_html(post.pick, post.pick_stop, DAY, CONFIG)
+    tall = pick_html(post.pick, post.pick_stop, DAY, CONFIG, fmt="tall")
+    assert "--h: 1350px" in feed and 'class="post pick feed"' in feed
+    assert "--h: 1920px" in tall and 'class="post pick tall"' in tall
+    assert "Touch of Evil" in tall and "3:30 PM" in tall
+    assert 'class="post today tall"' in today_html(post.entries, DAY, CONFIG, fmt="tall")

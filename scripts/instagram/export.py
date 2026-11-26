@@ -59,18 +59,18 @@ def collect_sets(base: Path, day: date) -> list[dict]:
     sets: list[dict] = []
     folder = base / day.isoformat()
     manifest, images = load_post(folder)
-    sets.append({"key": "today", "date": manifest["date"], "files": images, "caption": manifest["caption"],
-                 "pick": (manifest.get("pick") or {}).get("title")})
-    nxt = day + timedelta(days=1)
-    if (base / nxt.isoformat() / "post.json").exists():
-        m, files = load_post(base / nxt.isoformat())
-        sets.append({"key": "tomorrow", "date": m["date"], "files": files, "caption": m["caption"],
-                     "pick": (m.get("pick") or {}).get("title")})
+    sets.append({"key": "today", "date": manifest["date"], "files": images, "tiktok_files": _check(folder, manifest.get("tiktok") or []),
+                 "caption": manifest["caption"], "pick": (manifest.get("pick") or {}).get("title")})
+    nxt = base / (day + timedelta(days=1)).isoformat()
+    if (nxt / "post.json").exists():
+        m, files = load_post(nxt)
+        sets.append({"key": "tomorrow", "date": m["date"], "files": files, "tiktok_files": _check(nxt, m.get("tiktok") or []),
+                     "caption": m["caption"], "pick": (m.get("pick") or {}).get("title")})
     for key in ("weekend", "week"):
         span = manifest.get(key) or {}
         if span.get("images") and (span.get("caption") or "").strip():
             sets.append({"key": key, "date": span["start"], "end": span["end"], "files": _check(folder, span["images"]),
-                         "caption": span["caption"], "pick": None})
+                         "tiktok_files": _check(folder, span.get("tiktok") or []), "caption": span["caption"], "pick": None})
     return sets
 
 
@@ -97,13 +97,19 @@ def main(argv: list[str] | None = None) -> int:
         storage = Storage(url, key)
         storage.ensure_bucket()
         published = []
-        for st in sets:
+        def upload(files: list[Path]) -> list[str]:
             paths = []
-            for f in st["files"]:
-                path = f"{f.parent.name}/{f.name}"
+            for f in files:
+                path = f.relative_to(a.dir).as_posix()          # 2026-11-26/01-pick.jpg, 2026-11-26/tiktok/01-pick.jpg
                 storage.upload(path, f.read_bytes(), "image/jpeg")
                 paths.append(path)
-            published.append({k: v for k, v in st.items() if k != "files"} | {"images": paths})
+            return paths
+
+        for st in sets:
+            entry = {k: v for k, v in st.items() if k not in ("files", "tiktok_files")} | {"images": upload(st["files"])}
+            if st["tiktok_files"]:
+                entry["tiktok"] = upload(st["tiktok_files"])   # the same images at 9:16
+            published.append(entry)
         first = published[0]
         # date / images / caption / pick repeat the first set for pages loaded before the sets existed
         latest = {"date": first["date"], "images": first["images"], "caption": first["caption"], "pick": first["pick"],

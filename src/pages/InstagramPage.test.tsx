@@ -13,7 +13,7 @@ const legacy = (date: string) => ({
 const full = (date: string) => ({
   ...legacy(date),
   sets: [
-    { key: 'today', ...legacy(date) },
+    { key: 'today', ...legacy(date), tiktok: [`${date}/tiktok/01-pick.jpg`, `${date}/tiktok/02-today.jpg`] },
     { key: 'tomorrow', date: '2030-01-02', images: ['2030-01-02/01-pick.jpg'], caption: 'Tomorrow caption', pick: 'Yi Yi' },
     { key: 'weekend', date: '2030-01-04', end: '2030-01-06', images: [`${date}/weekend-01.jpg`], caption: 'This weekend in DC', pick: null },
     { key: 'week', date: '2030-01-01', end: '2030-01-07', images: [`${date}/week-01.jpg`, `${date}/week-02.jpg`], caption: 'This week in DC', pick: null },
@@ -125,5 +125,36 @@ describe('InstagramPage', () => {
     await user.click(screen.getByRole('button', { name: 'Copy caption' }))
     expect(await screen.findByText(/The caption is selected below/)).toBeInTheDocument()
     expect(window.getSelection()?.toString()).toContain('Today in DC')
+  })
+
+  it('switches every set between the Instagram and TikTok images, and remembers the choice', async () => {
+    const today = todayEastern()
+    answer(full(today))
+    localStorage.removeItem('damovies.instagram.format')
+    const user = userEvent.setup()
+    const first = show()
+    const [todaySet, , weekendSet] = await screen.findAllByRole('region')
+    expect(screen.getByRole('radio', { name: /Instagram/ })).toHaveAttribute('aria-checked', 'true')
+    expect(within(todaySet).getByRole('link', { name: 'Download 1' }).getAttribute('href')).toContain(`/instagram/${today}/01-pick.jpg?download=damovies-${today}-01-pick.jpg`)
+
+    await user.click(screen.getByRole('radio', { name: /TikTok/ }))
+    const [todayTall, , weekendTall] = screen.getAllByRole('region')
+    expect(within(todayTall).getByRole('link', { name: 'Download 1' }).getAttribute('href'))
+      .toContain(`/instagram/${today}/tiktok/01-pick.jpg?download=damovies-${today}-tiktok-01-pick.jpg`)
+    expect(within(todayTall).getAllByRole('img')[0]).toHaveAttribute('height', '1920')
+    // a set without TikTok copies keeps its Instagram images
+    expect(within(weekendTall).getByRole('link', { name: 'Download 1' }).getAttribute('href')).toContain(`/${today}/weekend-01.jpg`)
+    expect(weekendSet).toBeTruthy()
+
+    first.unmount()
+    show()
+    expect(await screen.findByRole('radio', { name: /TikTok/ })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('offers no format choice when no set has TikTok images', async () => {
+    answer(legacy(todayEastern()))
+    show()
+    await screen.findAllByRole('region')
+    expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 })
