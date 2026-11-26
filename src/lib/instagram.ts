@@ -5,8 +5,10 @@ export type PostSet = {
   date: string
   /** last day of the weekend or week set */
   end?: string
-  /** image paths inside the bucket, in carousel order */
+  /** image paths inside the bucket, in carousel order: 4:5, for Instagram */
   images: string[]
+  /** the same images at 9:16, for TikTok (absent before they existed) */
+  tiktok?: string[]
   caption: string
   pick?: string | null
 }
@@ -29,7 +31,7 @@ export function imageUrl(path: string): string {
 }
 
 export function fileName(path: string): string {
-  return `damovies-${path.replace('/', '-')}`
+  return `damovies-${path.replaceAll('/', '-')}`
 }
 
 /** A link that saves the image under a readable name instead of opening it. */
@@ -100,4 +102,32 @@ export function canShareFiles(): boolean {
 export function isIOS(): boolean {
   if (typeof navigator === 'undefined') return false
   return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+}
+
+export type Format = 'instagram' | 'tiktok'
+
+/** The images of a set in the chosen format, with their size; Instagram's when the set has no TikTok copies. */
+export function imagesFor(set: PostSet, format: Format): { paths: string[]; width: number; height: number } {
+  return format === 'tiktok' && set.tiktok?.length
+    ? { paths: set.tiktok, width: 1080, height: 1920 }
+    : { paths: set.images, width: 1080, height: 1350 }
+}
+
+const FORMAT_KEY = 'damovies.instagram.format'
+
+/** The format this browser chose last time (Instagram until one is chosen). */
+export function savedFormat(): Format {
+  try {
+    return localStorage.getItem(FORMAT_KEY) === 'tiktok' ? 'tiktok' : 'instagram'
+  } catch {
+    return 'instagram'
+  }
+}
+
+export function saveFormat(format: Format): void {
+  try {
+    localStorage.setItem(FORMAT_KEY, format)
+  } catch {
+    // private mode or blocked storage: the choice lasts for this visit only
+  }
 }

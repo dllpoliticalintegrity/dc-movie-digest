@@ -110,4 +110,24 @@ describe('worker', () => {
     expect(res.status).toBe(200)
     expect(await res.text()).toBe('')
   })
+
+  it('serves a day\'s social images from the storage bucket under damovies.org/media/', async () => {
+    rest.mockResolvedValueOnce(new Response('JPEGDATA', { headers: { 'content-type': 'image/jpeg', 'content-length': '8' } }))
+    const res = await get('/media/2026-11-26/tiktok/01-pick.jpg')
+    expect(rest).toHaveBeenCalledTimes(1)
+    expect(String(rest.mock.calls[0][0])).toBe('https://db.example.supabase.co/storage/v1/object/public/instagram/2026-11-26/tiktok/01-pick.jpg')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toBe('image/jpeg')
+    expect(await res.text()).toBe('JPEGDATA')
+  })
+
+  it('answers 404 for a missing image and never serves other paths from the bucket', async () => {
+    rest.mockResolvedValueOnce(new Response('{"error":"not found"}', { status: 400, headers: { 'content-type': 'application/json' } }))
+    expect((await get('/media/2026-11-26/01-pick.jpg')).status).toBe(404)
+    for (const path of ['/media/latest.json', '/media/../secret.jpg', '/media/2026-11-26/other/x.jpg']) {
+      const res = await get(path)
+      expect(res.headers.get('content-type')).not.toBe('image/jpeg')
+    }
+    expect(rest).toHaveBeenCalledTimes(1)
+  })
 })

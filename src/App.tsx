@@ -12,6 +12,7 @@ import { AboutPage } from './pages/AboutPage'
 import { NewsletterPage } from './pages/NewsletterPage'
 import { NewsletterThanksPage } from './pages/NewsletterThanksPage'
 import { InstagramPage } from './pages/InstagramPage'
+import { TikTokCallbackPage } from './pages/TikTokCallbackPage'
 
 const MapPage = lazy(() => import('./pages/MapPage').then(m => ({ default: m.MapPage })))
 
@@ -41,6 +42,7 @@ export default function App() {
       <Route path="/newsletter" element={<NewsletterPage />} />
       <Route path="/newsletter/thanks" element={<NewsletterThanksPage />} />
       <Route path="/instagram" element={<InstagramPage />} />
+      <Route path="/tiktok/callback" element={<TikTokCallbackPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

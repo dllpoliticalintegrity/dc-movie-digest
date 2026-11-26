@@ -58,7 +58,7 @@ The signup popup appears 30 seconds into a visit (counted from the first page, s
 
 ## Instagram
 
-`python -m scripts.instagram.generate` builds the day's Instagram post from `public.screenings`: a **Pick of the Day** image, one or more **Today in DC** lineup images (six films each, a carousel of at most ten), and a caption. With `--week` it also builds **This Week in DC**: the best-scoring films of the next seven days, each on its best day. `--weekend` does the same for **This Weekend in DC**, Friday through Sunday (the coming weekend from Monday to Thursday; what is left of it once it has started). Each list row carries the film's poster. Images are 1080x1350 JPEGs rendered from the HTML templates in `scripts/instagram/templates/` with the bundled fonts (Archivo, IBM Plex Mono; SIL Open Font License, texts in `scripts/instagram/fonts/`).
+`python -m scripts.instagram.generate` builds the day's Instagram post from `public.screenings`, with a 9:16 copy of every image for TikTok in the folder's `tiktok/` (skip it with `--no-tiktok`): a **Pick of the Day** image, one or more **Today in DC** lineup images (six films each, a carousel of at most ten), and a caption. With `--week` it also builds **This Week in DC**: the best-scoring films of the next seven days, each on its best day. `--weekend` does the same for **This Weekend in DC**, Friday through Sunday (the coming weekend from Monday to Thursday; what is left of it once it has started). Each list row carries the film's poster. Images are 1080x1350 JPEGs rendered from the HTML templates in `scripts/instagram/templates/` with the bundled fonts (Archivo, IBM Plex Mono; SIL Open Font License, texts in `scripts/instagram/fonts/`).
 
 ```bash
 pip install -e ".[instagram]" && python -m playwright install chromium   # once
@@ -71,7 +71,7 @@ python -m scripts.instagram.generate --no-posters       # the layouts without po
 
 It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` (in `.env` or the environment); it only reads. The output folder holds `01-pick.jpg`, `02-today.jpg` …, `caption.txt`, `week-01.jpg` …, `week-caption.txt`, `weekend-01.jpg` …, `weekend-caption.txt`, `post.json` (what was chosen and why) and the HTML each image was rendered from.
 
-`.github/workflows/instagram.yml` runs this every morning (12:23 UTC) for the day, the weekend, the week and the next day, then `python -m scripts.instagram.export` puts all four sets on **damovies.org/instagram**, where anyone can save the images and copy the captions (the page is not linked from the site's menu and is marked noindex). On an iPhone the page's buttons open the share sheet, whose "Save Image" puts the files in Photos; a plain download there would go to the Files app. On Android and desktop the buttons are download links. The files live in a public Supabase Storage bucket named `instagram`, created on the first run; folders older than 30 days are removed. The same files are kept as the run's `instagram` artifact. Nothing is posted to Instagram; that is done by hand. If a day is skipped, the page keeps the previous post and says it is out of date. The next day's set is built from today's listings and rebuilt the next morning.
+`.github/workflows/instagram.yml` runs this every morning (12:23 UTC) for the day, the weekend, the week and the next day, then `python -m scripts.instagram.export` puts all four sets on **damovies.org/instagram**, where anyone can save the images (choosing Instagram 4:5 or TikTok 9:16) and copy the captions (the page is not linked from the site's menu and is marked noindex). On an iPhone the page's buttons open the share sheet, whose "Save Image" puts the files in Photos; a plain download there would go to the Files app. On Android and desktop the buttons are download links. The files live in a public Supabase Storage bucket named `instagram`, created on the first run; folders older than 30 days are removed. The same files are kept as the run's `instagram` artifact. Nothing is posted to Instagram; that is done by hand. If a day is skipped, the page keeps the previous post and says it is out of date. The next day's set is built from today's listings and rebuilt the next morning.
 
 - **No invented showtimes.** Every title, year, director, theater, time and badge comes from a row or from `theaters.yaml`; a missing year or director is left off. If the day has no screenings, or today's rows were last refreshed more than `max_data_age_hours` ago, nothing is generated and the log says why.
 - **Accent color.** `colors.accent` in `scripts/instagram/config.yaml` (the other four colors are beside it).
@@ -80,6 +80,24 @@ It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` (in `.env` or the environment); 
 - **Pick rule.** `pick.weights`: the listed film with the highest total wins (one-night-only 5, film print 4, restoration 3, older film 2, series 1, repertory house 1, free 1). Sold-out shows are skipped. "One night only" means no other day from a week back to two weeks ahead, and shows as a "Today only" badge.
 - **Manual pick.** `--pick "Title"` for one run, or a dated entry in `scripts/instagram/overrides.yaml` for the scheduled one. A title that is not in the day's lineup is ignored with a warning.
 - **Posters.** The TMDB poster the site already matched, fetched at 780 px for the pick and 342 px for the list rows, and cached in `.cache/instagram/posters/`; a film without one is searched by title and year when `TMDB_API_KEY` is set. No match gives the pick its typographic layout and a list row the title's first letter. The caption carries "Posters: TMDB".
+
+### TikTok drafts
+
+After the export, the same workflow sends the day's 9:16 images to the Da MoVies TikTok account as a **photo-post draft**: TikTok notifies the account, and the post is finished in the app (music, privacy, Post). Nothing is ever published automatically. `python -m scripts.tiktok.draft --dry-run` shows what would be sent; `--set tomorrow|weekend|week` sends another set. Each set is sent once a day; the workflow's `tiktok` input sends it `again` or `skip`s it.
+
+TikTok fetches the photos itself and only from a domain the app has verified, so the Worker serves the images at `damovies.org/media/<date>/tiktok/<name>.jpg` (from the public `instagram` bucket; nothing else is served there).
+
+Setup, once:
+
+1. At [developers.tiktok.com](https://developers.tiktok.com/) create an app, add **Login Kit** and the **Content Posting API**, and request the `video.upload` scope. Under Login Kit add the redirect URI `https://damovies.org/tiktok/callback`.
+2. Under the app's **URL properties**, verify the domain `damovies.org` (TikTok gives a DNS TXT record to add in Cloudflare).
+3. Add the repository secrets `TIKTOK_CLIENT_KEY` and `TIKTOK_CLIENT_SECRET` (the app's Client key and Client secret).
+4. Run the `tiktok-connect` workflow with the code empty, open the link it prints, log in as the Da MoVies account and allow access. TikTok opens `damovies.org/tiktok/callback`, which shows a code; run `tiktok-connect` again with that code within a few minutes.
+5. Run the `instagram` workflow by hand; the draft should appear in the TikTok inbox.
+
+The login is kept in a private Supabase Storage bucket, `tiktok`, which only the service role key can read: TikTok replaces the refresh token every time it is used, so the newest one must be written back somewhere. It renews with every daily draft; if the drafts stop for months it lapses and `tiktok-connect` has to be run again.
+
+**TikTok's review.** Until TikTok approves the app, the Content Posting API is limited (unapproved apps may post only to private accounts), and TikTok's sharing guidelines list "a utility tool to help upload contents to the account(s) you or your team manages" among uses it does not approve. Start in the app's **Sandbox** with the Da MoVies account as a target user; if TikTok refuses drafts there, the run fails with TikTok's reason (for example `unaudited_client_can_only_post_to_private_accounts`) and the images stay on `/instagram` to post by hand.
 
 ### Posting (not switched on)
 

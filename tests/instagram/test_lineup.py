@@ -226,3 +226,13 @@ def test_a_set_made_ahead_names_its_date_instead_of_today():
     assert "One day only" in text and pick_badges(post.pick, post.pick_stop, ahead=True) == ["One day only"]
     card = pick_html(post.pick, post.pick_stop, DAY, CONFIG, ahead=True)
     assert "One day only" in card and "Today only" not in card
+
+
+def test_tiktok_format_is_9_16_with_the_same_content():
+    post = build_day(ROWS, DAY, CONFIG)
+    feed = pick_html(post.pick, post.pick_stop, DAY, CONFIG)
+    tall = pick_html(post.pick, post.pick_stop, DAY, CONFIG, fmt="tall")
+    assert "--h: 1350px" in feed and 'class="post pick feed"' in feed
+    assert "--h: 1920px" in tall and 'class="post pick tall"' in tall
+    assert "Touch of Evil" in tall and "3:30 PM" in tall
+    assert 'class="post today tall"' in today_html(post.entries, DAY, CONFIG, fmt="tall")

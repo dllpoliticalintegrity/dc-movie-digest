@@ -5,7 +5,8 @@
  * with the route's own title, description, canonical URL, Open Graph tags and,
  * for screenings and theaters, schema.org structured data, so crawlers and
  * link previews see a real page instead of the one generic shell. It also
- * answers /sitemap.xml from the registry and the upcoming screenings.
+ * answers /sitemap.xml from the registry and the upcoming screenings, and
+ * serves the social images under /media/ (see `media`).
  */
 import { routeMeta, screeningMeta, type PageMeta } from '../src/lib/seo'
 import { movieTheaterLd, screeningEventLd, type JsonLd } from '../src/lib/jsonld'
@@ -44,11 +45,38 @@ async function sitemap(env: Env): Promise<Response> {
   })
 }
 
+/** A day's social images: 2026-11-26/01-pick.jpg, 2026-11-26/tiktok/week-01.jpg. Nothing else in the bucket is served here. */
+const MEDIA_PATH = /^\/media\/(\d{4}-\d{2}-\d{2}\/(?:tiktok\/)?[a-z0-9-]+\.jpg)$/
+
+/**
+ * The social images from the public Supabase Storage bucket `instagram`,
+ * served from damovies.org itself: TikTok fetches a post's photos only from
+ * a domain the app has verified, and this is the domain that can be verified.
+ * No redirect (TikTok refuses one); a missing file is a plain 404.
+ */
+async function media(path: string, env: Env, head: boolean): Promise<Response> {
+  const base = (env.SUPABASE_URL ?? '').replace(/\/+$/, '')
+  if (!base || base.includes('placeholder')) return new Response('Not found', { status: 404 })
+  const upstream = await fetch(`${base}/storage/v1/object/public/instagram/${path}`, { cf: { cacheTtl: 300 } } as RequestInit)
+  if (!upstream.ok || !(upstream.headers.get('content-type') ?? '').startsWith('image/jpeg')) {
+    return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } })
+  }
+  return new Response(head ? null : upstream.body, {
+    headers: {
+      'content-type': 'image/jpeg',
+      'cache-control': 'public, max-age=300',
+      ...(upstream.headers.get('content-length') ? { 'content-length': upstream.headers.get('content-length')! } : {}),
+    },
+  })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
     if (url.pathname === '/sitemap.xml') return sitemap(env)
+    const mediaPath = MEDIA_PATH.exec(url.pathname)?.[1]
+    if (mediaPath) return media(mediaPath, env, request.method === 'HEAD')
     if (looksLikeFile(url.pathname)) return env.ASSETS.fetch(request)
 
     const [shell, { meta, jsonLd }] = await Promise.all([

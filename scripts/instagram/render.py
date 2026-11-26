@@ -1,4 +1,4 @@
-"""Fill the two HTML templates and photograph them at 1080x1350.
+"""Fill the HTML templates and photograph them: 1080x1350 for Instagram ("feed"), 1080x1920 for TikTok ("tall").
 
 `pick_html` and `today_html` are pure (rows in, HTML out); `to_jpegs` drives
 Chromium through Playwright. Fonts and posters are local files, so rendering
@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
 FONTS = HERE / "fonts"
 WIDTH, HEIGHT = 1080, 1350
+FORMATS = {"feed": (1080, 1350), "tall": (1080, 1920)}   # Instagram 4:5, TikTok 9:16
 MAX_ALSO = 3   # later showtimes named on a lineup row before "+N more"
 
 
@@ -42,7 +43,7 @@ def week_range(start: date, end: date) -> str:
     return f"{a} – {end.day}" if start.month == end.month else f"{a} – {end.strftime('%b').upper()} {end.day}"
 
 
-def _page(kind: str, title: str, body: str, day: date | str, config: dict[str, Any]) -> str:
+def _page(kind: str, title: str, body: str, day: date | str, config: dict[str, Any], fmt: str = "feed") -> str:
     colors = config.get("colors") or {}
     return _fill((TEMPLATES / "base.html").read_text(), {
         "TITLE": esc(title),
@@ -54,6 +55,9 @@ def _page(kind: str, title: str, body: str, day: date | str, config: dict[str, A
         "ACCENT": esc(colors.get("accent", "#F2B33D")),
         "CSS": (TEMPLATES / "post.css").read_text(),
         "KIND": kind,
+        "FORMAT": fmt,
+        "WIDTH": str(FORMATS[fmt][0]),
+        "HEIGHT": str(FORMATS[fmt][1]),
         "DATE": esc(day if isinstance(day, str) else header_date(day)),
         "LINK": esc((config.get("caption") or {}).get("link", "damovies.org")),
         "BODY": body,
@@ -76,7 +80,8 @@ def pick_meta(entry: Entry) -> str:
     return " · ".join(parts)
 
 
-def pick_html(entry: Entry, stop: Stop, day: date, config: dict[str, Any], poster: Path | None = None, ahead: bool = False) -> str:
+def pick_html(entry: Entry, stop: Stop, day: date, config: dict[str, Any], poster: Path | None = None, ahead: bool = False,
+              fmt: str = "feed") -> str:
     badges = "".join(f'<span class="badge">{esc(b)}</span>' for b in pick_badges(entry, stop, ahead))
     chips = "".join(f'<span class="chip">{esc(clock(t))}</span>' for t in stop.times)
     place = stop.neighborhood
@@ -91,7 +96,7 @@ def pick_html(entry: Entry, stop: Stop, day: date, config: dict[str, Any], poste
         "NEIGHBORHOOD": f'        <div class="neighborhood">{esc(place)}</div>' if place else "",
         "CHIPS": chips,
     })
-    return _page("pick", f"Pick of the Day: {entry.title}", body, day, config)
+    return _page("pick", f"Pick of the Day: {entry.title}", body, day, config, fmt)
 
 
 def clocks(times: list[datetime]) -> str:
@@ -133,13 +138,14 @@ def _row(when: str, entry: Entry, where: str, tag: str | None, thumbs: dict[str,
             '    </div>')
 
 
-def _list_page(kind: str, headline: str, title: str, rows: list[str], day: date | str, config: dict[str, Any], page: int, pages: int) -> str:
+def _list_page(kind: str, headline: str, title: str, rows: list[str], day: date | str, config: dict[str, Any], page: int, pages: int,
+               fmt: str = "feed") -> str:
     body = _fill((TEMPLATES / "today.html").read_text(), {
         "HEADLINE": headline,
         "PAGER": f"{page} / {pages}" if pages > 1 else "",
         "ROWS": "\n".join(rows),
     })
-    return _page(kind, title, body, day, config)
+    return _page(kind, title, body, day, config, fmt)
 
 
 def short_date(day: date) -> str:
@@ -148,13 +154,13 @@ def short_date(day: date) -> str:
 
 
 def today_html(entries: list[Entry], day: date, config: dict[str, Any], page: int = 1, pages: int = 1,
-               thumbs: dict[str, Path] | None = None, ahead: bool = False) -> str:
+               thumbs: dict[str, Path] | None = None, ahead: bool = False, fmt: str = "feed") -> str:
     """The day's lineup. `ahead` is for a set made before its day: it names the date instead of saying "today"."""
     rows = [_row(esc(clock(e.first)), e, row_where(e), e.tag, thumbs) for e in entries]
     if ahead:
         return _list_page("today", f"Now playing on <em>{esc(short_date(day))}</em>", f"Now playing on {short_date(day)}",
-                          rows, day, config, page, pages)
-    return _list_page("today", "Today in <em>DC</em>", f"Today in DC, {header_date(day)}", rows, day, config, page, pages)
+                          rows, day, config, page, pages, fmt)
+    return _list_page("today", "Today in <em>DC</em>", f"Today in DC, {header_date(day)}", rows, day, config, page, pages, fmt)
 
 
 def week_where(h: Highlight) -> str:
@@ -165,13 +171,13 @@ def week_where(h: Highlight) -> str:
 
 
 def week_html(highlights: list[Highlight], start: date, end: date, config: dict[str, Any], page: int = 1, pages: int = 1,
-              thumbs: dict[str, Path] | None = None, label: str = "This week") -> str:
+              thumbs: dict[str, Path] | None = None, label: str = "This week", fmt: str = "feed") -> str:
     rows = []
     for h in highlights:
         when = f'{esc(header_date(h.day).replace(" · ", " "))}<span class="clock">{esc(clock(h.entry.first))}</span>'
         rows.append(_row(when, h.entry, week_where(h), h.tag, thumbs))
     return _list_page("week", f"{esc(label)} in <em>DC</em>", f"{label} in DC, {week_range(start, end)}", rows,
-                      week_range(start, end), config, page, pages)
+                      week_range(start, end), config, page, pages, fmt)
 
 
 def slides(entries: list, per_slide: int) -> list[list]:
@@ -188,20 +194,21 @@ def slides(entries: list, per_slide: int) -> list[list]:
     return out
 
 
-def to_jpegs(html_files: list[Path], quality: int = 92) -> list[Path]:
-    """Render each HTML file to a JPEG beside it. Needs `pip install playwright` and a Chromium."""
+def to_jpegs(html_files: list[Path], quality: int = 92, fmt: str = "feed") -> list[Path]:
+    """Render each HTML file to a JPEG beside it, at the format's size. Needs `pip install playwright` and a Chromium."""
+    width, height = FORMATS[fmt]
     from playwright.sync_api import sync_playwright   # imported here so the pure half needs no browser
     out: list[Path] = []
     with sync_playwright() as p:
         # INSTAGRAM_CHROMIUM points at a Chromium already on the machine, instead of Playwright's own download.
         browser = p.chromium.launch(executable_path=os.environ.get("INSTAGRAM_CHROMIUM") or None)
-        page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
         for f in html_files:
             page.goto(f.resolve().as_uri())
             page.wait_for_function("document.documentElement.dataset.ready === '1'")
             page.wait_for_function("Array.from(document.images).every(i => i.complete && i.naturalWidth > 0)")
             target = f.with_suffix(".jpg")
-            page.screenshot(path=str(target), type="jpeg", quality=quality, clip={"x": 0, "y": 0, "width": WIDTH, "height": HEIGHT})
+            page.screenshot(path=str(target), type="jpeg", quality=quality, clip={"x": 0, "y": 0, "width": width, "height": height})
             out.append(target)
         browser.close()
     return out
