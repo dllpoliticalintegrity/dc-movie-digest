@@ -29,7 +29,6 @@ describe('routeMeta', () => {
     expect(routeMeta('/calendar', reg).title).toBe("This month's movies in DC: calendar | Da MoVies")
     expect(routeMeta('/posters', reg)).toEqual(routeMeta('/', reg))   // redirects home
     expect(routeMeta('/newsletter/thanks', reg)).toMatchObject({ title: 'Check your inbox | Da MoVies', noindex: true, status: 200 })
-    expect(routeMeta('/tiktok/callback', reg)).toMatchObject({ title: 'Connect TikTok | Da MoVies', noindex: true, status: 200 })
     expect(routeMeta('/instagram', reg)).toMatchObject({ title: 'Instagram posts | Da MoVies', noindex: true, status: 200 })
     expect(routeMeta('/posters/2026-10-12/', reg).title).toBe('Films in DC, week of October 12, 2026: posters | Da MoVies')
     expect(routeMeta('/posters/2026-10-12/', reg).canonical).toBe('https://damovies.org/posters/2026-10-12')

@@ -20,10 +20,6 @@ on:
         description: "Title to feature as Pick of the Day (default: the rule in scripts/instagram/config.yaml)"
         required: false
         default: ""
-      tiktok:
-        description: "TikTok draft of the day's images: once (default; skipped if already sent) | again | skip"
-        required: false
-        default: "once"
 
 jobs:
   export:
@@ -35,7 +31,6 @@ jobs:
       TMDB_API_KEY:      ${{ secrets.TMDB_API_KEY }}
       POST_DATE:         ${{ github.event.inputs.date }}
       POST_PICK:         ${{ github.event.inputs.pick }}
-      TIKTOK_MODE:       ${{ github.event.inputs.tiktok }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -77,16 +72,3 @@ jobs:
           ARGS=(--dir out/instagram)
           if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
           python -m scripts.instagram.export "${ARGS[@]}"
-      - name: Send the day's TikTok images to the TikTok inbox as a draft
-        # Skipped (with a notice) until the TikTok app's secrets are set and the
-        # account is connected; see README → TikTok. Never publishes anything.
-        env:
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TIKTOK_CLIENT_KEY:         ${{ secrets.TIKTOK_CLIENT_KEY }}
-          TIKTOK_CLIENT_SECRET:      ${{ secrets.TIKTOK_CLIENT_SECRET }}
-        run: |
-          if [ "$TIKTOK_MODE" = "skip" ]; then echo "TikTok draft skipped on request"; exit 0; fi
-          ARGS=(--dir out/instagram)
-          if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
-          if [ "$TIKTOK_MODE" = "again" ]; then ARGS+=(--force); fi
-          python -m scripts.tiktok.draft "${ARGS[@]}"

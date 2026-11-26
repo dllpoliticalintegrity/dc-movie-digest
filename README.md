@@ -81,24 +81,6 @@ It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` (in `.env` or the environment); 
 - **Manual pick.** `--pick "Title"` for one run, or a dated entry in `scripts/instagram/overrides.yaml` for the scheduled one. A title that is not in the day's lineup is ignored with a warning.
 - **Posters.** The TMDB poster the site already matched, fetched at 780 px for the pick and 342 px for the list rows, and cached in `.cache/instagram/posters/`; a film without one is searched by title and year when `TMDB_API_KEY` is set. No match gives the pick its typographic layout and a list row the title's first letter. The caption carries "Posters: TMDB".
 
-### TikTok drafts
-
-After the export, the same workflow sends the day's 9:16 images to the Da MoVies TikTok account as a **photo-post draft**: TikTok notifies the account, and the post is finished in the app (music, privacy, Post). Nothing is ever published automatically. `python -m scripts.tiktok.draft --dry-run` shows what would be sent; `--set tomorrow|weekend|week` sends another set. Each set is sent once a day; the workflow's `tiktok` input sends it `again` or `skip`s it.
-
-TikTok fetches the photos itself and only from a domain the app has verified, so the Worker serves the images at `damovies.org/media/<date>/tiktok/<name>.jpg` (from the public `instagram` bucket; nothing else is served there).
-
-Setup, once:
-
-1. At [developers.tiktok.com](https://developers.tiktok.com/) create an app, add **Login Kit** and the **Content Posting API**, and request the `video.upload` scope. Under Login Kit add the redirect URI `https://damovies.org/tiktok/callback`.
-2. Under the app's **URL properties**, verify the domain `damovies.org` (TikTok gives a DNS TXT record to add in Cloudflare).
-3. Add the repository secrets `TIKTOK_CLIENT_KEY` and `TIKTOK_CLIENT_SECRET` (the app's Client key and Client secret).
-4. Run the `tiktok-connect` workflow with the code empty, open the link it prints, log in as the Da MoVies account and allow access. TikTok opens `damovies.org/tiktok/callback`, which shows a code; run `tiktok-connect` again with that code within a few minutes.
-5. Run the `instagram` workflow by hand; the draft should appear in the TikTok inbox.
-
-The login is kept in a private Supabase Storage bucket, `tiktok`, which only the service role key can read: TikTok replaces the refresh token every time it is used, so the newest one must be written back somewhere. It renews with every daily draft; if the drafts stop for months it lapses and `tiktok-connect` has to be run again.
-
-**TikTok's review.** Until TikTok approves the app, the Content Posting API is limited (unapproved apps may post only to private accounts), and TikTok's sharing guidelines list "a utility tool to help upload contents to the account(s) you or your team manages" among uses it does not approve. Start in the app's **Sandbox** with the Da MoVies account as a target user; if TikTok refuses drafts there, the run fails with TikTok's reason (for example `unaudited_client_can_only_post_to_private_accounts`) and the images stay on `/instagram` to post by hand.
-
 ### Posting (not switched on)
 
 No workflow posts. `python -m scripts.instagram.post` is in the repo for later: it uploads the day's JPEGs to a public Supabase Storage bucket named `instagram` and publishes them as one carousel through the Instagram API with Instagram Login (`graph.instagram.com`), and `--dry-run` prints what it would do and changes nothing. It needs `INSTAGRAM_ACCESS_TOKEN` (a 60-day token with `instagram_business_content_publish`, from a Meta developer app with the account added; `python -m scripts.instagram.token --print` renews it) plus `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, in the environment or `.env`. To automate it, add a step running it to `instagram.yml`.
