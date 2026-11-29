@@ -39,7 +39,7 @@ export function NewsletterPrompt() {
   if (!open) return null
   return (
     <Dialog labelledBy="newsletter-prompt-title" onClose={dismiss} testId="newsletter-prompt">
-      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday</div>
+      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday evening</div>
       <h2 id="newsletter-prompt-title" className="font-serif text-2xl font-bold text-cream mt-1">The week's films, in your inbox</h2>
       <p className="font-serif text-sm text-cream/85 mt-2">
         One short email a week: the re-releases, repertory screenings and special showings around DC, day by day. Free, no spam.

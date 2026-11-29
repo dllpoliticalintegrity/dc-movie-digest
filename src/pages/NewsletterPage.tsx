@@ -16,7 +16,7 @@ function StatusNote({ status }: { status: string | null }) {
   if (status === 'confirmed') {
     return (
       <div role="status" className="border border-marquee bg-card p-4 font-mono text-xs text-cream mb-6">
-        <span className="text-marquee">You're in.</span> The next issue arrives Thursday morning.
+        <span className="text-marquee">You're in.</span> The next issue arrives Thursday evening.
       </div>
     )
   }
@@ -28,7 +28,7 @@ export function NewsletterPage() {
   return (
     <Page>
       <StatusNote status={params.get('status')} />
-      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday morning</div>
+      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday evening</div>
       <h1 className="font-serif text-3xl font-bold text-cream mt-1">The {SITE.name} newsletter</h1>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
         One short email a week: the re-releases, repertory screenings and special showings around DC, day by day,

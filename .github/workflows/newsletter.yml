@@ -1,7 +1,10 @@
 name: newsletter
 on:
   schedule:
-    - cron: "0 12 * * 4"   # Thursdays 12:00 UTC = 8am EDT / 7am EST
+    # Thursdays at 6pm Eastern. GitHub's schedules are UTC only, so both offsets are
+    # scheduled and the run whose hour is not 6pm in New York that week skips itself.
+    - cron: "0 22 * * 4"   # 6pm EDT (summer)
+    - cron: "0 23 * * 4"   # 6pm EST (winter)
   workflow_dispatch:
     inputs:
       week:
@@ -13,6 +16,10 @@ on:
         required: false
         default: "publish"
 
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
 jobs:
   newsletter:
     runs-on: ubuntu-latest
@@ -23,11 +30,24 @@ jobs:
       # Buttondown → Settings → API (buttondown.com/requests). See README → Newsletter.
       BUTTONDOWN_API_KEY:         ${{ secrets.BUTTONDOWN_API_KEY }}
     steps:
+      - name: Send only at 6pm Eastern
+        id: gate
+        run: |
+          # Decided by which schedule fired, not the clock, so a run GitHub starts late still sends.
+          zone=$(TZ=America/New_York date +%Z)
+          case "${{ github.event_name }}|${{ github.event.schedule }}|$zone" in
+            "schedule|0 22 * * 4|EDT"|"schedule|0 23 * * 4|EST"|workflow_dispatch*) echo "go=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "go=false" >> "$GITHUB_OUTPUT"; echo "::notice::newsletter: not 6pm in New York on this schedule ($zone); the other schedule sends" ;;
+          esac
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
         with: { python-version: "3.11" }
       - run: pip install -e .
+        if: steps.gate.outputs.go == 'true'
       - name: Build the issue and send it through Buttondown
+        if: steps.gate.outputs.go == 'true'
         run: |
           ARGS="--out out"
           if [ -n "${{ github.event.inputs.week }}" ]; then ARGS="$ARGS --start ${{ github.event.inputs.week }}"; fi
@@ -39,7 +59,7 @@ jobs:
           esac
           python -m scripts.newsletter.publish $ARGS
       - name: Keep a copy of the issue
-        if: always()
+        if: always() && steps.gate.outputs.go == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: newsletter

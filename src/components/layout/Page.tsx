@@ -22,7 +22,7 @@ export function Page({ children, wide = false, title }: { children: ReactNode; w
       {children}
       <footer className="mt-12 pt-4 border-t border-line font-mono text-[10px] text-muted text-center">
         <div className="mb-2">
-          <Link to="/newsletter" className="underline hover:text-marquee">Get the week's films by email every Thursday</Link>
+          <Link to="/newsletter" className="underline hover:text-marquee">Get the week's films by email every Thursday evening</Link>
         </div>
         <div>Showtimes come straight from each theater's own listings; always confirm with the box office.</div>
         <div className="mt-1">
