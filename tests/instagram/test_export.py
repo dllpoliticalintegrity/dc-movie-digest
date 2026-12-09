@@ -1,9 +1,11 @@
 import json
 import re
 from datetime import date
+import pytest
+import requests
 import responses
 from scripts.instagram import export
-from scripts.instagram.post import Storage
+from scripts.instagram.post import PostError, Storage
 
 SB = "https://x.supabase.co"
 OBJ = f"{SB}/storage/v1/object"
@@ -111,3 +113,31 @@ def test_export_publishes_today_tomorrow_the_weekend_and_the_week(tmp_path, monk
     assert latest["sets"][3]["caption"] == "This week in DC" and "files" not in latest["sets"][0]
     assert latest["sets"][0]["tiktok"] == ["2026-11-24/tiktok/01-pick.jpg"] and "tiktok" not in latest["sets"][1]
     assert "tiktok_files" not in latest["sets"][0]
+
+
+@responses.activate
+def test_upload_tries_again_after_a_server_error():
+    url = f"{OBJ}/instagram/2026-12-08/week-01.jpg"
+    responses.add(responses.POST, url, status=520, body="<!DOCTYPE html>")
+    responses.add(responses.POST, url, body=requests.ConnectionError("reset"))
+    responses.add(responses.POST, url, json={})
+    waits = []
+    got = Storage(SB, "svc", sleep=waits.append).upload("2026-12-08/week-01.jpg", b"jpg", "image/jpeg")
+    assert got.endswith("/object/public/instagram/2026-12-08/week-01.jpg")
+    assert len(responses.calls) == 3 and waits == [5, 10]
+
+
+@responses.activate
+def test_upload_gives_up_after_the_last_try_and_at_once_on_a_client_error():
+    url = f"{OBJ}/instagram/a.jpg"
+    responses.add(responses.POST, url, status=502, body="bad gateway")
+    waits = []
+    with pytest.raises(PostError, match="after 4 tries: HTTP 502"):
+        Storage(SB, "svc", sleep=waits.append).upload("a.jpg", b"jpg", "image/jpeg")
+    assert len(responses.calls) == 4 and waits == [5, 10, 20]
+
+    responses.calls.reset()
+    responses.replace(responses.POST, url, status=403, json={"error": "Unauthorized"})
+    with pytest.raises(PostError, match=r"failed: HTTP 403"):
+        Storage(SB, "svc", sleep=waits.append).upload("a.jpg", b"jpg", "image/jpeg")
+    assert len(responses.calls) == 1

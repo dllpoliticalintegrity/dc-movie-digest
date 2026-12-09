@@ -37,6 +37,8 @@ MAX_IMAGES = 10
 MAX_CAPTION = 2200
 POLL_SECONDS = 5
 POLL_LIMIT = 300      # Meta: a container is ready, or failed, within about five minutes
+UPLOAD_TRIES = 4      # Storage sits behind Cloudflare, which now and then answers 5xx (often 520) for a moment
+UPLOAD_WAIT = 5       # seconds before the 2nd try, doubling after that: 5, 10, 20
 
 
 class PostError(RuntimeError):
@@ -69,9 +71,11 @@ def load_post(folder: Path) -> tuple[dict[str, Any], list[Path]]:
 # ---- Supabase Storage: where Instagram fetches the images from ---------------
 
 class Storage:
-    def __init__(self, url: str, service_key: str, bucket: str = BUCKET):
+    def __init__(self, url: str, service_key: str, bucket: str = BUCKET,
+                 sleep: Callable[[float], None] = time.sleep):
         self.url, self.bucket = url.rstrip("/"), bucket
         self.headers = {"apikey": service_key, "Authorization": f"Bearer {service_key}"}
+        self.sleep = sleep
 
     def public_url(self, path: str) -> str:
         return f"{self.url}/storage/v1/object/public/{self.bucket}/{path}"
@@ -89,11 +93,26 @@ class Storage:
         log.info("instagram: created the public Storage bucket %r", self.bucket)
 
     def upload(self, path: str, body: bytes, content_type: str) -> str:
-        r = requests.post(f"{self.url}/storage/v1/object/{self.bucket}/{path}", data=body, timeout=60,
-                          headers={**self.headers, "Content-Type": content_type, "x-upsert": "true"})
-        if not r.ok:
-            raise PostError(f"upload of {path} failed: HTTP {r.status_code} {r.text[:200]}")
-        return self.public_url(path)
+        """Upload one file, trying again after a server error or a dropped connection (x-upsert makes a repeat safe)."""
+        for attempt in range(1, UPLOAD_TRIES + 1):
+            try:
+                r = requests.post(f"{self.url}/storage/v1/object/{self.bucket}/{path}", data=body, timeout=60,
+                                  headers={**self.headers, "Content-Type": content_type, "x-upsert": "true"})
+            except (requests.ConnectionError, requests.Timeout) as e:
+                if attempt == UPLOAD_TRIES:
+                    raise PostError(f"upload of {path} failed after {attempt} tries: {e}") from e
+                problem = type(e).__name__
+            else:
+                if r.ok:
+                    return self.public_url(path)
+                if r.status_code < 500 or attempt == UPLOAD_TRIES:
+                    tries = f" after {attempt} tries" if attempt > 1 else ""
+                    raise PostError(f"upload of {path} failed{tries}: HTTP {r.status_code} {r.text[:200]}")
+                problem = f"HTTP {r.status_code}"
+            wait = UPLOAD_WAIT * 2 ** (attempt - 1)
+            log.warning("instagram: upload of %s got %s; trying again in %ds", path, problem, wait)
+            self.sleep(wait)
+        raise AssertionError("unreachable")
 
     def read_json(self, path: str) -> dict[str, Any] | None:
         r = requests.get(self.public_url(path), timeout=30)
