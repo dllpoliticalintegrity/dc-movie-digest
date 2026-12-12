@@ -52,7 +52,10 @@ export type PageMeta = {
 
 /** Everything the home page and the fallbacks say about the site. */
 export const DEFAULT_DESCRIPTION =
-  'Repertory, art-house and museum film showtimes around Washington, DC, day by day: 35mm prints, restorations, museum auditoriums and one-night-only shows, collected every morning from each theater.'
+  'Repertory, art-house and museum film showtimes around Washington, DC: 35mm prints, restorations and one-night-only shows, collected daily from each theater.'
+
+/** Search engines cut descriptions at about this many characters. */
+export const DESCRIPTION_MAX = 160
 
 /** Site-wide preview image (the logo, 1200×630), under /public. */
 export const OG_IMAGE_PATH = '/og.png'
@@ -66,7 +69,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const trimSlash = (s: string) => s.replace(/\/+$/, '')
 
 /** Cut a description to about `max` characters at a word boundary. */
-export function clip(text: string, max = 160): string {
+export function clip(text: string, max = DESCRIPTION_MAX): string {
   const t = text.replace(/\s+/g, ' ').trim()
   if (t.length <= max) return t
   const cut = t.slice(0, max - 1)
@@ -104,7 +107,7 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
     status: 200,
   }
   const titled = (title: string, description = DEFAULT_DESCRIPTION, extra: Partial<PageMeta> = {}): PageMeta =>
-    ({ ...base, title: `${title} | ${reg.site.name}`, description: clip(description, 300), ...extra })
+    ({ ...base, title: `${title} | ${reg.site.name}`, description: clip(description), ...extra })
   const missing = (what: string): PageMeta => titled('Not found', `No ${what} by that name.`, { noindex: true, status: 404 })
 
   const parts = path.split('/').filter(Boolean)
@@ -120,7 +123,7 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
       if (!arg || !isYearMonth(arg)) return missing('page')
       return titled(`Movies in DC in ${monthName(arg)}`, `Every repertory, art-house and museum screening around Washington, DC in ${monthName(arg)}, one calendar cell per day, with showtimes and theaters.`)
     case 'week':
-      if (!arg) return titled("This week's movies in DC", `Repertory, art-house and museum screenings around Washington, DC this week, day by day with showtimes and theaters. ${DEFAULT_DESCRIPTION}`)
+      if (!arg) return titled("This week's movies in DC", 'Repertory, art-house and museum screenings around Washington, DC this week, day by day, with showtimes and theaters, updated every morning.')
       if (!isIsoDate(arg)) return missing('page')
       return titled(`Movies in DC, week of ${longDate(arg)}`, `Repertory, art-house and museum screenings around Washington, DC for the week of ${longDate(arg)}, day by day with showtimes and theaters.`)
     case 'posters':
@@ -128,10 +131,10 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
       if (!isIsoDate(arg)) return missing('page')
       return titled(`Films in DC, week of ${longDate(arg)}: posters`, `A poster for every film showing around Washington, DC in the week of ${longDate(arg)}, with each film's showtimes and theaters.`)
     case 'theaters':
-      if (!arg) return titled('Theaters', `The ${reg.theaters.length} repertory, art-house, museum and chain theaters around Washington, DC whose listings feed ${reg.site.name}, grouped by area: ${reg.theaters.map(t => t.short_name).join(', ')}.`)
+      if (!arg) return titled('DC-area theaters: repertory, art house, museums', `The ${reg.theaters.length} DC-area repertory, art-house, museum and chain theaters whose listings feed ${reg.site.name}, grouped by part of town, each with its upcoming showtimes.`)
       return theaterMeta(arg, reg) ?? missing('theater')
     case 'areas':
-      if (!arg) return titled('Movies by area', `What's showing near you: repertory, art-house and museum screenings around Washington, DC grouped by part of town: ${reg.areas.map(a => a.name).join('; ')}.`)
+      if (!arg) return titled('Movies by area', 'Repertory, art-house and museum screenings around Washington, DC, grouped by part of town, so you can see what is showing near you.')
       return areaMeta(arg, reg) ?? missing('area')
     case 'screening':
       if (!arg) return missing('page')
@@ -141,7 +144,7 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
       return titled('Theater map', `Every repertory, art-house, museum and chain theater covered by ${reg.site.name} on a map of Washington, DC and its suburbs, by neighborhood.`)
     case 'about':
       if (arg) return missing('page')
-      return titled('About', `${reg.site.name} is a daily-updated guide to repertory, art-house, museum and special film screenings around Washington, DC, modeled on Los Angeles's Revival Houses. Where the showtimes come from and how to add a theater.`)
+      return titled('About: a daily guide to DC repertory cinema', `How ${reg.site.name} collects repertory, art-house and museum showtimes around Washington, DC every morning, where each listing comes from, and how to add a theater.`)
     case 'newsletter':
       if (arg === 'thanks') return titled('Check your inbox', 'You signed up for the newsletter; a confirmation email is on its way.', { noindex: true })
       if (arg) return missing('page')
@@ -161,7 +164,7 @@ function theaterMeta(slug: string, reg: SeoRegistry): PageMeta | null {
   return {
     ...m,
     title: `${t.name}: showtimes and upcoming films | ${reg.site.name}`,
-    description: clip(`${t.notes ? `${t.notes.replace(/\.?$/, '.')} ` : ''}Upcoming screenings at ${t.short_name}, ${t.address}, updated daily.`, 300),
+    description: clip(`Showtimes at ${t.name}, ${t.address}, updated daily.${t.notes ? ` ${t.notes.replace(/\.?$/, '.')}` : ''}`),
     canonical: `${trimSlash(reg.site.url)}/theaters/${t.slug}`,
   }
 }
@@ -174,7 +177,7 @@ function areaMeta(slug: string, reg: SeoRegistry): PageMeta | null {
   return {
     ...m,
     title: `Movies in ${a.name} | ${reg.site.name}`,
-    description: clip(`${a.blurb ? `${a.blurb.replace(/\.?$/, '.')} ` : ''}${theaters.length ? `Upcoming screenings at ${theaters.join(', ')}.` : 'No covered theater yet.'}`, 300),
+    description: clip(`${a.blurb ? `${a.blurb.replace(/\.?$/, '.')} ` : ''}${theaters.length ? `Upcoming screenings at ${theaters.join(', ')}.` : 'No covered theater yet.'}`),
     canonical: `${trimSlash(reg.site.url)}/areas/${a.slug}`,
   }
 }
@@ -208,7 +211,7 @@ export function screeningMeta(s: SeoScreening, reg: SeoRegistry): PageMeta {
   const hasPoster = !!poster && /^https?:\/\//.test(poster)
   return {
     title: `${film} at ${where}, ${whenInDC(s.start_at)} | ${reg.site.name}`,
-    description: clip(`${lead} ${s.description ?? ''}`, 300),
+    description: clip(`${lead} ${s.description ?? ''}`),
     canonical: `${trimSlash(reg.site.url)}/screening/${s.id}`,
     // the poster when there is one (its size is not known here), else the logo
     ...(hasPoster

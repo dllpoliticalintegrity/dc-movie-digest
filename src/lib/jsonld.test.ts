@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { postalAddress, screeningEventLd, movieTheaterLd, jsonLdScript } from './jsonld'
+import { directorLd, postalAddress, screeningEventLd, movieTheaterLd, jsonLdScript } from './jsonld'
 import type { SeoRegistry } from './seo'
 
 const reg: SeoRegistry = {
@@ -51,6 +51,16 @@ describe('screeningEventLd', () => {
     expect(ld.location).toEqual({ '@type': 'MovieTheater', name: 'gone' })
     expect(ld.workPresented).toEqual({ '@type': 'Movie', name: 'Chinatown' })
     for (const k of ['videoFormat', 'isAccessibleForFree', 'superEvent', 'offers', 'description']) expect(ld).not.toHaveProperty(k)
+  })
+})
+
+describe('directorLd', () => {
+  it('makes one Person per co-director and keeps suffixes with their name', () => {
+    expect(directorLd('Roman Polanski')).toEqual({ '@type': 'Person', name: 'Roman Polanski' })
+    expect(directorLd('Jason Hand, Fawn Veerasunthorn')).toEqual([{ '@type': 'Person', name: 'Jason Hand' }, { '@type': 'Person', name: 'Fawn Veerasunthorn' }])
+    expect(directorLd('Joel Coen & Ethan Coen')).toHaveLength(2)
+    expect(directorLd('Ron Clements and John Musker')).toHaveLength(2)
+    expect(directorLd('Melvin Van Peebles, Jr., Spike Lee')).toEqual([{ '@type': 'Person', name: 'Melvin Van Peebles, Jr.' }, { '@type': 'Person', name: 'Spike Lee' }])
   })
 })
 

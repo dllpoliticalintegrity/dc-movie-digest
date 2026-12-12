@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { applyMeta, headTags, escapeHtml } from './html'
+import { applyBody, applyMeta, headTags, escapeHtml } from './html'
 import type { PageMeta } from '../src/lib/seo'
 
 const shell = `<!doctype html>
@@ -83,5 +83,12 @@ describe('applyMeta', () => {
 
   it('escapes the four HTML specials', () => {
     expect(escapeHtml('a&b<c>"d"')).toBe('a&amp;b&lt;c&gt;&quot;d&quot;')
+  })
+})
+
+describe('applyBody', () => {
+  it('fills the empty root div, leaving "$" sequences alone', () => {
+    expect(applyBody('<div id="root"></div>', '<p>$& costs $1</p>')).toBe('<div id="root"><p>$& costs $1</p></div>')
+    expect(applyBody('<div id="root"></div>', '')).toBe('<div id="root"></div>')
   })
 })

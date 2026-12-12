@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { routeMeta, screeningMeta, clip, whenInDC, DEFAULT_DESCRIPTION, type SeoRegistry } from './seo'
+import { routeMeta, screeningMeta, clip, whenInDC, DEFAULT_DESCRIPTION, DESCRIPTION_MAX, type SeoRegistry } from './seo'
 
 const reg: SeoRegistry = {
   site: { name: 'Da MoVies', url: 'https://damovies.org/', tagline: 'tag' },
@@ -37,12 +37,19 @@ describe('routeMeta', () => {
   it('describes a theater from the registry and an area from its blurb and theaters', () => {
     const t = routeMeta('/theaters/afi-silver', reg)
     expect(t.title).toBe('AFI Silver Theatre and Cultural Center: showtimes and upcoming films | Da MoVies')
-    expect(t.description).toBe('Three screens; 35mm and 70mm. Upcoming screenings at AFI Silver, 8633 Colesville Rd, Silver Spring, MD 20910, updated daily.')
+    expect(t.description).toBe('Showtimes at AFI Silver Theatre and Cultural Center, 8633 Colesville Rd, Silver Spring, MD 20910, updated daily. Three screens; 35mm and 70mm.')
     expect(t.canonical).toBe('https://damovies.org/theaters/afi-silver')
     const a = routeMeta('/areas/silver-spring-and-takoma', reg)
     expect(a.title).toBe('Movies in Silver Spring / Takoma | Da MoVies')
     expect(a.description).toBe('AFI Silver and the Regal Majestic. Upcoming screenings at AFI Silver.')
-    expect(routeMeta('/theaters', reg).description).toContain('AFI Silver, AMC Georgetown')
+    expect(routeMeta('/theaters', reg).title).toBe('DC-area theaters: repertory, art house, museums | Da MoVies')
+    expect(routeMeta('/about', reg).title).toBe('About: a daily guide to DC repertory cinema | Da MoVies')
+  })
+
+  it('keeps every description within what search results show', () => {
+    const paths = ['/', '/calendar', '/month/2026-10', '/week', '/week/2026-10-12', '/posters/2026-10-12', '/theaters', '/areas', '/map', '/about', '/newsletter',
+      ...reg.theaters.map(t => `/theaters/${t.slug}`), ...reg.areas.map(a => `/areas/${a.slug}`)]
+    for (const path of paths) expect(routeMeta(path, reg).description.length, path).toBeLessThanOrEqual(DESCRIPTION_MAX)
   })
 
   it('marks unknown theaters, areas, dates and paths noindex with a 404', () => {
@@ -71,8 +78,8 @@ describe('screeningMeta', () => {
   it('puts the film, theater and DC-local time in the title and the facts in the description', () => {
     const m = screeningMeta(row, reg)
     expect(m.title).toBe('Chinatown (1974) at AFI Silver, Sat, Oct 17, 7:30pm | Da MoVies')
-    expect(m.description.startsWith('Chinatown (1974) at AFI Silver Theatre and Cultural Center on Sat, Oct 17, 7:30pm (Noir City DC · directed by Roman Polanski · 130 min · 35mm · $13). Jake Gittes')).toBe(true)
-    expect(m.description.length).toBeLessThanOrEqual(300)
+    expect(m.description.startsWith('Chinatown (1974) at AFI Silver Theatre and Cultural Center on Sat, Oct 17, 7:30pm (Noir City DC · directed by Roman Polanski · 130 min · 35mm · $13).')).toBe(true)
+    expect(m.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX)
     expect(m.description.endsWith('…')).toBe(true)
     expect(m.canonical).toBe('https://damovies.org/screening/e1')
     expect(m.image).toBe('https://image.tmdb.org/t/p/w342/x.jpg')

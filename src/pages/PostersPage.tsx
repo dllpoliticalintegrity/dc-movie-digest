@@ -36,7 +36,7 @@ export function PostersPage() {
   const closeFilm = useCallback(() => setFilm(null), [])
 
   return (
-    <Page wide>
+    <Page wide headline>
       <div className="mb-4"><StatusLine /></div>
       <FilterPanel
         theaters={f.theaters}

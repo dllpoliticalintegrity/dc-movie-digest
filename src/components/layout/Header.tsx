@@ -37,7 +37,25 @@ function SignUpButton({ className = '' }: { className?: string }) {
   )
 }
 
-export function Header() {
+function Masthead({ as: Tag }: { as: 'h1' | 'div' }) {
+  return (
+    <Tag className="border-y-4 border-double border-marquee py-3 text-center font-normal">
+      <Link to="/" aria-label="Da MoVies" className="font-display text-3xl sm:text-4xl tracking-wide text-marquee">
+        <span className="text-crimson">D</span>a <span className="text-crimson">M</span>o<span className="text-crimson">V</span>ies
+      </Link>
+      <span className="block font-mono text-[11px] text-muted tracking-widest uppercase mt-1">
+        Repertory · art house · museum screenings around Washington, updated daily
+      </span>
+    </Tag>
+  )
+}
+
+/**
+ * The masthead, nav and (on phones) the menu. `headline`: the masthead is the
+ * page's <h1>, for pages that have no heading of their own (the poster wall,
+ * the calendar, the week feed).
+ */
+export function Header({ headline = false }: { headline?: boolean }) {
   const { pathname } = useLocation()
   // The menu remembers the page it was opened on, so navigating closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null)
@@ -63,14 +81,7 @@ export function Header() {
 
   return (
     <header className="mb-6">
-      <div className="border-y-4 border-double border-marquee py-3 text-center">
-        <Link to="/" aria-label="Da MoVies" className="font-display text-3xl sm:text-4xl tracking-wide text-marquee">
-          <span className="text-crimson">D</span>a <span className="text-crimson">M</span>o<span className="text-crimson">V</span>ies
-        </Link>
-        <div className="font-mono text-[11px] text-muted tracking-widest uppercase mt-1">
-          Repertory · art house · museum screenings around Washington, updated daily
-        </div>
-      </div>
+      <Masthead as={headline ? 'h1' : 'div'} />
 
       {/* phones: current section + hamburger */}
       <div ref={menuRef} className="sm:hidden relative mt-2">

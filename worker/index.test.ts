@@ -33,15 +33,30 @@ describe('worker', () => {
     const html = await res.text()
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8')
-    expect(html).toContain('<title>Theaters | Da MoVies</title>')
+    expect(html).toContain('<title>DC-area theaters: repertory, art house, museums | Da MoVies</title>')
     expect(html).toContain('<link rel="canonical" href="https://damovies.org/theaters" />')
-    expect(html).toContain('<div id="root"></div>')
     expect(rest).not.toHaveBeenCalled()
   })
 
-  it('canonicalises www and query strings to the site address', async () => {
-    const html = await (await worker.fetch(new Request('https://www.damovies.org/week?theaters=afi-silver'), env)).text()
-    expect(html).toContain('<link rel="canonical" href="https://damovies.org/week" />')
+  it('writes the page\'s heading, text and links inside #root for crawlers that do not run the app', async () => {
+    const html = await (await get('/theaters')).text()
+    expect(html).not.toContain('<div id="root"></div>')
+    expect(html).toMatch(/<div id="root"><div class="max-w-3xl[^"]*">/)
+    expect(html).toContain('<h1 class="font-serif text-3xl font-bold text-cream">DC-area theaters: repertory, art house, museums</h1>')
+    expect(html).toContain('<a href="/theaters/afi-silver"')
+    expect(html).toContain('<nav aria-label="site"')
+  })
+
+  it('sends www to the bare domain, keeping the path and query', async () => {
+    const res = await worker.fetch(new Request('https://www.damovies.org/week?theaters=afi-silver'), env)
+    expect(res.status).toBe(301)
+    expect(res.headers.get('location')).toBe('https://damovies.org/week?theaters=afi-silver')
+    expect(ASSETS.fetch).not.toHaveBeenCalled()
+  })
+
+  it('canonicalises query strings to the page address', async () => {
+    const html = await (await get('/about?ref=x')).text()
+    expect(html).toContain('<link rel="canonical" href="https://damovies.org/about" />')
   })
 
   it('looks a screening up and writes its title, poster and ScreeningEvent data into the head', async () => {
@@ -56,6 +71,31 @@ describe('worker', () => {
     expect(html).toContain('<title>Chinatown (1974) at AFI Silver, Sat, Oct 17, 7:30pm | Da MoVies</title>')
     expect(html).toContain('<meta property="og:image" content="https://image.tmdb.org/t/p/w342/x.jpg" />')
     expect(html).toContain('"@type":"ScreeningEvent","name":"Chinatown (1974)"')
+    // the body: the film, the DC time whatever the server's zone, the theater and the tickets link
+    expect(html).toContain('<h1 class="font-serif text-3xl font-bold text-cream">Chinatown (1974)</h1>')
+    expect(html).toContain('Sat, Oct 17, 7:30pm</time> (Washington, DC time)')
+    expect(html).toContain('<a href="/theaters/afi-silver" class="underline">AFI Silver Theatre and Cultural Center</a>')
+    expect(html).toContain('<a href="https://silver.afi.com/x" rel="noreferrer" class="underline">Tickets &amp; details →</a>')
+  })
+
+  it('lists the coming week\'s films on the home page, linked to their screenings', async () => {
+    rest.mockResolvedValueOnce(new Response(JSON.stringify([row, { ...row, id: 'b2', start_at: '2026-10-18T23:30:00Z' }, { ...row, id: 'c3', title: 'Vertigo <1958>', film_year: 1958 }])))
+    const html = await (await get('/')).text()
+    const q = decodeURIComponent(String(rest.mock.calls[0][0]))
+    expect(q).toContain('select=id,title,')
+    expect(q).toContain('&or=(theater.not.in.(')
+    expect(html).toContain('<h1 class="border-y-4')
+    expect(html).toContain('<a href="/screening/11111111-2222-3333-4444-555555555555" class="underline text-cream">Chinatown (1974)</a>')
+    expect(html).toContain('2 showtimes at AFI Silver')
+    expect(html).toContain('Vertigo &lt;1958&gt; (1958)')
+    expect(html).not.toContain('Vertigo <1958>')
+  })
+
+  it('writes the About text and every source', async () => {
+    const html = await (await get('/about')).text()
+    expect(html).toContain('Da MoVies is a daily-updated guide to repertory')
+    expect(html).toContain('<h2 class="font-serif text-xl font-semibold mt-6 text-cream">Sources</h2>')
+    expect(html).toContain('href="https://silver.afi.com/calendar/"')
   })
 
   it('answers 404 noindex for a screening that is not there, and for an unknown path', async () => {

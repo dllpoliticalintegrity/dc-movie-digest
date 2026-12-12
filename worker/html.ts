@@ -52,3 +52,12 @@ export function applyMeta(html: string, meta: PageMeta, site: string | SiteTags,
   out = /<meta name="description"[^>]*>/.test(out) ? out.replace(/<meta name="description"[^>]*>/, description) : out.replace('</head>', `${description}\n</head>`)
   return out.replace('</head>', `${headTags(meta, site, jsonLd)}\n  </head>`)
 }
+
+/**
+ * The shell with `body` inside its empty <div id="root">: the page's own
+ * text and links for crawlers that do not run the app. The app's
+ * createRoot().render() replaces it. A shell without that exact div is left as is.
+ */
+export function applyBody(html: string, body: string): string {
+  return body ? html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`) : html
+}
