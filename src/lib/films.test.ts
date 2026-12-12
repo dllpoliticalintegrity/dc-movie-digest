@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { groupByFilm, groupByDay, filmKey, filmTitle, filmScore, topFilms } from './films'
-import { screening } from '@/test/fixtures'
+import { screening, dc } from '@/test/fixtures'
 
 describe('films', () => {
   it('keys films by normalized title and year', () => {
@@ -24,9 +24,9 @@ describe('films', () => {
     expect(films[0].director).toBe('Roman Polanski')
   })
 
-  it('buckets screenings onto the local calendar day', () => {
-    const late = new Date(2026, 9, 10, 23, 0).toISOString()
-    const early = new Date(2026, 9, 11, 9, 0).toISOString()
+  it('buckets screenings onto the DC calendar day', () => {
+    const late = dc(2026, 9, 10, 23, 0).toISOString()
+    const early = dc(2026, 9, 11, 9, 0).toISOString()
     const byDay = groupByDay([screening('x', early, 'A'), screening('y', late, 'B')])
     expect(Object.keys(byDay).sort()).toEqual(['2026-10-10', '2026-10-11'])
     expect(byDay['2026-10-10'][0].title).toBe('B')
@@ -58,7 +58,7 @@ describe('films', () => {
       screening('d', '2026-10-10T19:00:00Z', 'New D', { film_year: 2026 }),
       screening('e', '2026-10-10T23:00:00Z', 'Print E', { film_year: 1962, format: '70mm' }),
     ])
-    const now = new Date(2026, 9, 9)
+    const now = dc(2026, 9, 9)
     expect(topFilms(films, 3, now).map(f => f.title)).toEqual(['New A', 'Old C', 'Print E'])
     expect(topFilms(films, 10, now)).toHaveLength(5)
   })

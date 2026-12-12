@@ -15,7 +15,8 @@ import { movieTheaterLd, screeningEventLd, type JsonLd } from '../src/lib/jsonld
 import { specialsOrFilter } from '../src/lib/specials'
 import { REGISTRY, SOURCES } from './registry'
 import { applyBody, applyMeta } from './html'
-import { renderBody, dcDayKey, dcMidnight, type BodyInput } from './body'
+import { renderBody, type BodyInput } from './body'
+import { dcMidnight, localDateKey } from '../src/lib/dates'
 import { dbFromEnv, fetchBetween, fetchScreening, fetchUpcomingAt, fetchUpcomingStubs, type Db } from './supabase'
 import { renderSitemap, sitemapUrls } from './sitemap'
 
@@ -67,7 +68,7 @@ async function page(url: URL, env: Env): Promise<Page> {
     }
     case 'calendar':
     case 'month': {
-      const month = arg ?? dcDayKey(now).slice(0, 7)
+      const month = arg ?? localDateKey(now.toISOString()).slice(0, 7)
       const screenings = await listed(db, dcMidnight(`${month}-01`), dcMidnight(`${nextMonth(month)}-01`))
       return { meta, jsonLd: [], body: { kind: 'films', meta, screenings } }
     }

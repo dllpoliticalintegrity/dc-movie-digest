@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import type { Theater } from '@/lib/theaters'
 import { useNextScreenings } from '@/hooks/useNextScreenings'
-import { formatTime } from '@/lib/dates'
+import { DC_TIMEZONE, formatTime } from '@/lib/dates'
 import { formatLabel } from '@/lib/formats'
 
-const DAY = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+const DAY = new Intl.DateTimeFormat('en-US', { timeZone: DC_TIMEZONE, weekday: 'short', month: 'short', day: 'numeric' })
 
 /** Popup body for a theater marker: where it is and what's on next. */
 export function TheaterPopup({ theater, covered, cluster }: { theater: Theater; covered: boolean; cluster: string | null }) {

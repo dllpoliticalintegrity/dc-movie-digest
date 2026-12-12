@@ -2,18 +2,18 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { MonthPage } from './MonthPage'
-import { screening } from '@/test/fixtures'
+import { screening, dc } from '@/test/fixtures'
 import type { ScreeningRow } from '@/lib/supabase-types'
 
 const rows: ScreeningRow[] = [
-  screening('a', new Date(2026, 10, 14, 19, 0).toISOString(), 'Chinatown', { film_year: 1974, format: '35mm', series: 'Noir City DC' }),
-  screening('b', new Date(2026, 10, 14, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema' }),
-  screening('c', new Date(2026, 10, 14, 20, 0).toISOString(), 'Heat', { film_year: 1995, theater: 'alamo-dc' }),
-  ...Array.from({ length: 10 }, (_, i) => screening(`m${i}`, new Date(2026, 10, 20, 18 + (i % 3), 0).toISOString(), `Film ${i}`, { film_year: 2000 + i })),
+  screening('a', dc(2026, 10, 14, 19, 0).toISOString(), 'Chinatown', { film_year: 1974, format: '35mm', series: 'Noir City DC' }),
+  screening('b', dc(2026, 10, 14, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema' }),
+  screening('c', dc(2026, 10, 14, 20, 0).toISOString(), 'Heat', { film_year: 1995, theater: 'alamo-dc' }),
+  ...Array.from({ length: 10 }, (_, i) => screening(`m${i}`, dc(2026, 10, 20, 18 + (i % 3), 0).toISOString(), `Film ${i}`, { film_year: 2000 + i })),
   // one film with five showtimes on Nov 25
-  ...Array.from({ length: 5 }, (_, i) => screening(`v${i}`, new Date(2026, 10, 25, 12 + 2 * i, 0).toISOString(), 'Vertigo', { film_year: 1958, theater: 'alamo-dc' })),
+  ...Array.from({ length: 5 }, (_, i) => screening(`v${i}`, dc(2026, 10, 25, 12 + 2 * i, 0).toISOString(), 'Vertigo', { film_year: 1958, theater: 'alamo-dc' })),
   // the latest film of a crowded day, but a 70mm print: it must make the top five
-  screening('late', new Date(2026, 10, 20, 23, 0).toISOString(), 'Late Print', { film_year: 1962, format: '70mm' }),
+  screening('late', dc(2026, 10, 20, 23, 0).toISOString(), 'Late Print', { film_year: 1962, format: '70mm' }),
 ]
 vi.mock('@/hooks/useScreeningsForRange', () => ({ useScreeningsForRange: () => ({ screenings: rows, loading: false, error: null }) }))
 vi.mock('@/hooks/useStats', () => ({ useStats: () => null }))

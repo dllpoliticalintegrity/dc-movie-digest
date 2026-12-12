@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { ListingsPage } from './ListingsPage'
+import { dc } from '@/test/fixtures'
 
 vi.mock('@/hooks/useScreenings', () => ({
   useScreeningsForWeek: () => ({ screenings: [], loading: false, error: null }),
@@ -25,7 +26,7 @@ function renderAt(path: string) {
 }
 
 // the tests address the week of Oct 12, 2026 by URL: pin the clock before it so it is never "this week" (which lives at /week)
-beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 1, 12, 0)) })
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(dc(2026, 9, 1, 12, 0)) })
 afterEach(() => vi.useRealTimers())
 
 describe('ListingsPage (one week per page)', () => {

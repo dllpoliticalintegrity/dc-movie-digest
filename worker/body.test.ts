@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { byDay, dcDayKey, dcMidnight } from './body'
+import { byDay } from './body'
 import type { SeoRegistry } from '../src/lib/seo'
 import type { ScreeningLd } from './supabase'
 
@@ -14,12 +14,6 @@ const s = (id: string, start_at: string): ScreeningLd => ({
 })
 
 describe('DC time', () => {
-  it('finds midnight in DC in winter and in summer', () => {
-    expect(dcMidnight('2026-12-07').toISOString()).toBe('2026-12-07T05:00:00.000Z')
-    expect(dcMidnight('2026-07-06').toISOString()).toBe('2026-07-06T04:00:00.000Z')
-    expect(dcDayKey('2026-12-13T01:00:00Z')).toBe('2026-12-12')
-  })
-
   it("files an 8pm show under its DC day and time, not UTC's", () => {
     const html = byDay([s('a', '2026-12-13T01:00:00Z'), s('b', '2026-12-12T17:30:00Z')], reg)
     expect(html).toContain('Saturday, December 12')

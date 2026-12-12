@@ -3,24 +3,24 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { PostersPage } from './PostersPage'
 import { sortFilms } from '@/lib/posterSort'
-import { screening } from '@/test/fixtures'
+import { screening, dc } from '@/test/fixtures'
 import { groupByFilm } from '@/lib/films'
 import type { ScreeningRow } from '@/lib/supabase-types'
 
 const rows: ScreeningRow[] = [
-  screening('a', new Date(2026, 10, 16, 19, 0).toISOString(), 'Chinatown', { film_year: 1974, format: '35mm', tmdb_poster: 'https://image.tmdb.org/t/p/w342/c.jpg', director: 'Roman Polanski' }),
-  screening('b', new Date(2026, 10, 18, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema', tmdb_poster: 'https://image.tmdb.org/t/p/w342/c.jpg' }),
-  screening('c', new Date(2026, 10, 17, 20, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
-  screening('d', new Date(2026, 10, 17, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
-  screening('e', new Date(2026, 10, 19, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-crystal-city' }),
+  screening('a', dc(2026, 10, 16, 19, 0).toISOString(), 'Chinatown', { film_year: 1974, format: '35mm', tmdb_poster: 'https://image.tmdb.org/t/p/w342/c.jpg', director: 'Roman Polanski' }),
+  screening('b', dc(2026, 10, 18, 21, 30).toISOString(), 'Chinatown', { film_year: 1974, theater: 'suns-cinema', tmdb_poster: 'https://image.tmdb.org/t/p/w342/c.jpg' }),
+  screening('c', dc(2026, 10, 17, 20, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
+  screening('d', dc(2026, 10, 17, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-dc' }),
+  screening('e', dc(2026, 10, 19, 22, 0).toISOString(), 'Brand New Thing', { film_year: 2026, theater: 'alamo-crystal-city' }),
   // a film whose only showtime that week has already passed (the hook is mocked, so it lands in any week asked for)
-  screening('old', new Date(2026, 9, 6, 19, 0).toISOString(), 'Gone Already', { film_year: 1960 }),
+  screening('old', dc(2026, 9, 6, 19, 0).toISOString(), 'Gone Already', { film_year: 1960 }),
 ]
 vi.mock('@/hooks/useScreenings', () => ({ useScreeningsForWeek: () => ({ screenings: rows, loading: false, error: null }) }))
 vi.mock('@/hooks/useStats', () => ({ useStats: () => null }))
 
 // Pin the clock (Date only, so async queries keep working): after "Gone Already" (Oct 6), before every other fixture showtime.
-beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 9, 12, 0)) })
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(dc(2026, 9, 9, 12, 0)) })
 afterEach(() => { vi.useRealTimers() })
 
 function LocationProbe() {
@@ -94,7 +94,7 @@ describe('PostersPage', () => {
 describe('sortFilms', () => {
   it('sorts featured, by showtime count, and a–z', () => {
     const films = groupByFilm(rows.filter(r => r.id !== 'old'))
-    const now = new Date(2026, 9, 9)
+    const now = dc(2026, 9, 9)
     expect(sortFilms(films, 'featured', now).map(f => f.title)).toEqual(['Chinatown', 'Brand New Thing'])
     expect(sortFilms(films, 'most', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown'])
     expect(sortFilms(films, 'az', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown'])
@@ -102,13 +102,13 @@ describe('sortFilms', () => {
 
   it('moves films whose showtimes have all passed to the end, whatever the sort', () => {
     const films = groupByFilm(rows)   // "Gone Already" (1960, Oct 6) would lead "featured" and "a–z" on its own merits
-    const now = new Date(2026, 9, 9)
+    const now = dc(2026, 9, 9)
     expect(sortFilms(films, 'featured', now).map(f => f.title)).toEqual(['Chinatown', 'Brand New Thing', 'Gone Already'])
     expect(sortFilms(films, 'az', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown', 'Gone Already'])
     expect(sortFilms(films, 'most', now).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown', 'Gone Already'])
     // before any of them has happened, the natural order holds
-    expect(sortFilms(films, 'az', new Date(2026, 9, 1)).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown', 'Gone Already'])
-    expect(sortFilms(films, 'featured', new Date(2026, 9, 1)).map(f => f.title)).toEqual(['Chinatown', 'Gone Already', 'Brand New Thing'])
+    expect(sortFilms(films, 'az', dc(2026, 9, 1)).map(f => f.title)).toEqual(['Brand New Thing', 'Chinatown', 'Gone Already'])
+    expect(sortFilms(films, 'featured', dc(2026, 9, 1)).map(f => f.title)).toEqual(['Chinatown', 'Gone Already', 'Brand New Thing'])
   })
 
   it('greys out a film whose showtimes this week have all passed', () => {

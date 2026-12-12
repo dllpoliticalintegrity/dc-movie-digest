@@ -12,6 +12,7 @@ import { escapeHtml } from './html'
 import { DC_TIMEZONE, whenInDC, type PageMeta, type SeoArea, type SeoRegistry, type SeoTheater } from '../src/lib/seo'
 import { formatLabel } from '../src/lib/formats'
 import { ABOUT_ADD_THEATER, ABOUT_METHOD, ABOUT_REVIVAL_HOUSES_URL, aboutLead } from '../src/lib/about'
+import { formatTime, localDateKey } from '../src/lib/dates'
 import type { ScreeningLd } from './supabase'
 
 const esc = escapeHtml
@@ -25,29 +26,8 @@ const NAV: Array<[string, string]> = [
 // ---------- DC time ----------
 
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: DC_TIMEZONE, ...opts })
-const DAY_KEY = new Intl.DateTimeFormat('en-CA', { timeZone: DC_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
-const HOUR = fmt({ hour: 'numeric', hourCycle: 'h23' })
 const DAY_LABEL = fmt({ weekday: 'long', month: 'long', day: 'numeric' })
 const SHORT_DAY = fmt({ weekday: 'short', month: 'short', day: 'numeric' })
-const TIME = fmt({ hour: 'numeric', minute: '2-digit', hour12: true })
-
-/** "2026-12-12": the DC calendar day an instant falls on. */
-export const dcDayKey = (at: Date | string) => DAY_KEY.format(new Date(at))
-
-/** The instant DC's clocks read midnight on a YYYY-MM-DD day (EST or EDT). */
-export function dcMidnight(isoDate: string): Date {
-  const [y, m, d] = isoDate.split('-').map(Number)
-  for (const offset of [5, 4]) {
-    const t = new Date(Date.UTC(y, m - 1, d, offset))
-    if (Number(HOUR.format(t)) % 24 === 0) return t
-  }
-  return new Date(Date.UTC(y, m - 1, d, 5))
-}
-
-/** "7:30pm", "8pm" */
-function timeInDC(iso: string): string {
-  return TIME.format(new Date(iso)).replace(':00', '').replace(/\s?([AP]M)$/i, (_, p: string) => p.toLowerCase())
-}
 
 // ---------- pieces ----------
 
@@ -89,7 +69,7 @@ export function frame(reg: SeoRegistry, main: string, { headline = false, wide =
 /** One line of a day's listing: time, film, theater, format, linking to the screening page. */
 function screeningLine(s: ScreeningLd, reg: SeoRegistry, withTheater: boolean): string {
   const extras = [withTheater ? shortName(reg, s.theater) : null, formatLabel(s.format), s.series].filter(Boolean) as string[]
-  return `${esc(timeInDC(s.start_at))} · <a href="/screening/${esc(s.id)}" class="underline text-cream">${esc(filmName(s))}</a>` +
+  return `${esc(formatTime(s.start_at))} · <a href="/screening/${esc(s.id)}" class="underline text-cream">${esc(filmName(s))}</a>` +
     (s.director ? ` <span class="text-muted">dir. ${esc(s.director)}</span>` : '') +
     (extras.length ? ` · ${esc(extras.join(' · '))}` : '')
 }
@@ -99,7 +79,7 @@ export function byDay(screenings: ScreeningLd[], reg: SeoRegistry, { withTheater
   if (!screenings.length) return p('Nothing listed yet.', 'font-mono text-xs text-muted mt-3')
   const days = new Map<string, ScreeningLd[]>()
   for (const s of [...screenings].sort((a, b) => a.start_at.localeCompare(b.start_at))) {
-    const key = dcDayKey(s.start_at)
+    const key = localDateKey(s.start_at)
     days.set(key, [...(days.get(key) ?? []), s])
   }
   return [...days.values()].map(list =>

@@ -4,6 +4,7 @@ import type { ScreeningRow } from '@/lib/supabase-types'
 import { theaterBySlug } from '@/lib/theaters'
 import { formatLabel } from '@/lib/formats'
 import { filmTitle } from '@/lib/films'
+import { formatDateline } from '@/lib/dates'
 
 export function ScreeningDetailModal({ screening, onClose }: { screening: ScreeningRow | null; onClose: () => void }) {
   useEffect(() => {
@@ -15,8 +16,7 @@ export function ScreeningDetailModal({ screening, onClose }: { screening: Screen
 
   if (!screening) return null
   const theater = theaterBySlug(screening.theater)
-  const start = new Date(screening.start_at)
-  const dateline = start.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  const dateline = formatDateline(screening.start_at)
   const facts = [
     screening.director ? `dir. ${screening.director}` : null,
     screening.runtime_min ? `${screening.runtime_min} min` : null,

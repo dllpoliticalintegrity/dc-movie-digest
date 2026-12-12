@@ -10,6 +10,7 @@
  */
 import type { ScreeningRow } from './supabase-types'
 import { formatLabel } from './formats'
+import { DC_TIMEZONE } from './dates'
 
 export type SeoSite = { name: string; url: string; tagline: string; facebook_app_id?: string }
 export type SeoTheater = {
@@ -62,7 +63,7 @@ export const OG_IMAGE_PATH = '/og.png'
 export const OG_IMAGE_WIDTH = 1200
 export const OG_IMAGE_HEIGHT = 630
 
-export const DC_TIMEZONE = 'America/New_York'
+export { DC_TIMEZONE }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
