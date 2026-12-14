@@ -20,7 +20,7 @@ import shutil
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from scripts.instagram import data, posters, render
+from scripts.instagram import data, posters, render, story
 from scripts.instagram.caption import build_caption, build_week_caption
 from scripts.instagram.lineup import DayPost, build_day, build_week, build_weekend, load_config, load_overrides, weekend_of
 from scripts.newsletter.build import ET
@@ -116,11 +116,16 @@ def main(argv: list[str] | None = None) -> int:
                 log.warning("instagram: no %s images: %s", span.kind, span.skipped)
             else:
                 spans.append(span)
-    listed = post.entries + [h.entry for span in spans for h in span.highlights]
+    # small list posters: the day's lineup, and any weekly carousel in the "list" style
+    listed = post.entries + [h.entry for span in spans if (config.get(span.kind) or {}).get("style") == "list" for h in span.highlights]
     thumbs = {} if a.no_posters else posters.thumbnails(listed, a.poster_cache)
 
     lineup_slides = render.slides(post.entries, int((config.get("lineup") or {}).get("per_slide") or 6))
     span_slides = [render.slides(span.highlights, int((config.get(span.kind) or {}).get("per_slide") or 6)) for span in spans]
+    story_style = {span.kind: ((config.get(span.kind) or {}).get("style") or "story") == "story" for span in spans}
+    # the story style puts each film's poster on its own slide, at the larger size
+    span_posters = {} if a.no_posters else {h.entry.key: posters.poster_file(h.entry, a.poster_cache)
+                                            for span in spans if story_style[span.kind] for h in span.highlights}
 
     def batches_for(fmt: str) -> list[list[tuple[str, str]]]:
         """The pages of each set, as (name, html): the day's post first, then each span."""
@@ -130,9 +135,16 @@ def main(argv: list[str] | None = None) -> int:
                                                                       thumbs=thumbs, ahead=ahead, fmt=fmt)))
         out = [day_pages]
         for span, groups in zip(spans, span_slides):
-            out.append([(f"{span.kind}-{i:02d}", render.week_html(group, span.start, span.end, config, page=i, pages=len(groups),
-                                                                  thumbs=thumbs, label=span.label, fmt=fmt))
-                        for i, group in enumerate(groups, start=1)])
+            if story_style[span.kind]:
+                n = len(span.highlights)
+                pages = [(f"{span.kind}-01", story.cover_html(span.label, span.start, span.end, n, config, fmt=fmt))]
+                pages += [(f"{span.kind}-{i + 1:02d}", story.film_html(h, i, n, config, span_posters.get(h.entry.key), fmt=fmt))
+                          for i, h in enumerate(span.highlights, start=1)]
+                out.append(pages)
+            else:
+                out.append([(f"{span.kind}-{i:02d}", render.week_html(group, span.start, span.end, config, page=i, pages=len(groups),
+                                                                      thumbs=thumbs, label=span.label, fmt=fmt))
+                            for i, group in enumerate(groups, start=1)])
         return out
 
     # Instagram's 4:5 images go in the day's folder, TikTok's 9:16 ones in its tiktok/ folder, under the same names.
