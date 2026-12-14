@@ -68,3 +68,35 @@ export async function fetchUpcomingStubs(db: Db, specialsOr: string | null, now:
   }
   return out
 }
+
+/**
+ * Screenings starting in [from, to), soonest first, for the page body the
+ * Worker writes: optionally only at `theaters`, and only the specials at
+ * multiplexes (`specialsOr`, as the site lists by default). At most `max`.
+ */
+export async function fetchBetween(
+  db: Db,
+  from: Date,
+  to: Date,
+  { theaters, specialsOr = null, max = 3000 }: { theaters?: string[]; specialsOr?: string | null; max?: number } = {},
+): Promise<ScreeningLd[]> {
+  if (theaters && theaters.length === 0) return []
+  const out: ScreeningLd[] = []
+  for (let offset = 0; offset < max; offset += PAGE) {
+    const q = [
+      `select=${SCREENING_FIELDS}`,
+      theaters ? `theater=in.(${theaters.map(encodeURIComponent).join(',')})` : null,
+      `start_at=gte.${from.toISOString()}`,
+      `start_at=lt.${to.toISOString()}`,
+      specialsOr ? `or=(${specialsOr})` : null,
+      'order=start_at.asc,id.asc',
+      `limit=${Math.min(PAGE, max - offset)}`,
+      `offset=${offset}`,
+    ].filter(Boolean).join('&')
+    const rows = await restGet<ScreeningLd>(db, q, 600)
+    if (!rows) break
+    out.push(...rows)
+    if (rows.length < PAGE) break
+  }
+  return out
+}

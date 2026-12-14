@@ -7,6 +7,7 @@ import type { ScreeningRow } from '@/lib/supabase-types'
 import { theaterBySlug } from '@/lib/theaters'
 import { formatLabel } from '@/lib/formats'
 import { filmTitle } from '@/lib/films'
+import { formatDateline } from '@/lib/dates'
 import { screeningMeta } from '@/lib/seo'
 import { REGISTRY } from '@/lib/seoRegistry'
 
@@ -31,7 +32,6 @@ export function ScreeningPage() {
   if (error || !s) return <Page><EmptyState message="NOT FOUND" hint="Screening missing or unavailable." /></Page>
 
   const theater = theaterBySlug(s.theater)
-  const start = new Date(s.start_at)
   const facts = [s.director ? `dir. ${s.director}` : null, s.runtime_min ? `${s.runtime_min} min` : null, formatLabel(s.format), s.cost_text].filter(Boolean).join(' · ')
   return (
     <Page title={screeningMeta(s, REGISTRY).title}>
@@ -40,7 +40,7 @@ export function ScreeningPage() {
       <h1 className="font-serif text-3xl font-bold text-cream mt-1">{filmTitle(s)}</h1>
       {facts && <div className="font-mono text-xs text-muted mt-1">{facts}</div>}
       <div className="font-mono text-sm text-cream mt-3">
-        {start.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+        {formatDateline(s.start_at)}
       </div>
       {theater && (
         <div className="font-mono text-xs text-muted mt-1">

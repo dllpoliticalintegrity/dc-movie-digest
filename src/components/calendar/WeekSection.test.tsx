@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import type { ComponentProps } from 'react'
 import { WeekSection } from './WeekSection'
 import type { ScreeningRow } from '@/lib/supabase-types'
-import { screening } from '@/test/fixtures'
+import { screening, dc } from '@/test/fixtures'
 
 const hook = vi.fn<() => { screenings: ScreeningRow[]; loading: boolean; error: string | null }>()
 vi.mock('@/hooks/useScreenings', () => ({ useScreeningsForWeek: () => hook() }))
@@ -20,7 +20,7 @@ function renderSection(props: Partial<ComponentProps<typeof WeekSection>> = {}) 
 }
 
 // the fixtures live in the week of Oct 12, 2026: pin the clock before it so that week is never "the current week"
-beforeEach(() => { hook.mockReset(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 1, 12, 0)) })
+beforeEach(() => { hook.mockReset(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(dc(2026, 9, 1, 12, 0)) })
 afterEach(() => vi.useRealTimers())
 
 describe('WeekSection', () => {
@@ -36,12 +36,12 @@ describe('WeekSection', () => {
   })
 
   it('starts the current week at today, leaving the days already gone out', () => {
-    vi.setSystemTime(new Date(2026, 9, 15, 12, 0))   // Thursday, Oct 15, in the week shown
+    vi.setSystemTime(dc(2026, 9, 15, 12, 0))   // Thursday, Oct 15, in the week shown
     hook.mockReturnValue({
       screenings: [
-        screening('past', new Date(2026, 9, 13, 19, 0).toISOString(), 'Gone'),
-        screening('today', new Date(2026, 9, 15, 19, 0).toISOString(), 'Heat'),
-        screening('later', new Date(2026, 9, 17, 19, 0).toISOString(), 'Chinatown'),
+        screening('past', dc(2026, 9, 13, 19, 0).toISOString(), 'Gone'),
+        screening('today', dc(2026, 9, 15, 19, 0).toISOString(), 'Heat'),
+        screening('later', dc(2026, 9, 17, 19, 0).toISOString(), 'Chinatown'),
       ],
       loading: false, error: null,
     })
@@ -56,8 +56,8 @@ describe('WeekSection', () => {
   })
 
   it('groups a film\'s showtimes across theaters on its day', () => {
-    const wed7 = new Date(2026, 9, 14, 19, 0).toISOString()
-    const wed9 = new Date(2026, 9, 14, 21, 30).toISOString()
+    const wed7 = dc(2026, 9, 14, 19, 0).toISOString()
+    const wed9 = dc(2026, 9, 14, 21, 30).toISOString()
     hook.mockReturnValue({
       screenings: [
         screening('b', wed9, 'Chinatown', { theater: 'suns-cinema', film_year: 1974 }),
@@ -80,7 +80,7 @@ describe('WeekSection', () => {
   })
 
   it('shows one row per showtime in list view', () => {
-    const fri = new Date(2026, 9, 16, 20, 0).toISOString()
+    const fri = dc(2026, 9, 16, 20, 0).toISOString()
     hook.mockReturnValue({ screenings: [screening('x', fri, 'Heat'), screening('y', fri, 'Heat', { theater: 'suns-cinema' })], loading: false, error: null })
     renderSection({ view: 'list' })
     expect(screen.getAllByText('Heat')).toHaveLength(2)
@@ -88,7 +88,7 @@ describe('WeekSection', () => {
 
   it('calls onSelect with the showtime that was clicked', () => {
     const onSelect = vi.fn()
-    hook.mockReturnValue({ screenings: [screening('x', new Date(2026, 9, 13, 19, 0).toISOString(), 'Heat')], loading: false, error: null })
+    hook.mockReturnValue({ screenings: [screening('x', dc(2026, 9, 13, 19, 0).toISOString(), 'Heat')], loading: false, error: null })
     renderSection({ onSelect })
     fireEvent.click(screen.getByText('7pm'))
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'x' }))

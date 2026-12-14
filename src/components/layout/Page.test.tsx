@@ -8,7 +8,7 @@ const at = (path: string, title?: string) => render(<MemoryRouter initialEntries
 describe('Page', () => {
   it('sets the document title from the route, as the Worker does for the served HTML', () => {
     at('/about')
-    expect(document.title).toBe('About | Da MoVies')
+    expect(document.title).toBe('About: a daily guide to DC repertory cinema | Da MoVies')
     at('/theaters/afi-silver')
     expect(document.title).toBe('AFI Silver Theatre and Cultural Center: showtimes and upcoming films | Da MoVies')
   })

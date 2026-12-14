@@ -30,10 +30,27 @@ function theaterNode(t: SeoTheater, reg: SeoRegistry): JsonLd {
   return node
 }
 
+/**
+ * "Jason Hand, Fawn Veerasunthorn" → two Person nodes; one name → one node.
+ * Splits on commas, "&" and "and", keeping suffixes such as "Jr." with the
+ * name before them.
+ */
+export function directorLd(director: string): JsonLd | JsonLd[] {
+  const names: string[] = []
+  for (const part of director.split(/\s*(?:,|&|\band\b)\s*/)) {
+    const name = part.trim()
+    if (!name) continue
+    if (names.length && /^(?:jr|sr|ii|iii|iv)\.?$/i.test(name)) names[names.length - 1] += `, ${name}`
+    else names.push(name)
+  }
+  const people = (names.length ? names : [director.trim()]).map(name => ({ '@type': 'Person', name }))
+  return people.length === 1 ? people[0] : people
+}
+
 function movieNode(s: SeoScreening): JsonLd {
   const movie: JsonLd = { '@type': 'Movie', name: s.title }
   if (s.film_year) movie.dateCreated = String(s.film_year)
-  if (s.director) movie.director = { '@type': 'Person', name: s.director }
+  if (s.director) movie.director = directorLd(s.director)
   if (s.runtime_min) movie.duration = `PT${s.runtime_min}M`
   const poster = s.tmdb_poster || s.poster_url
   if (poster) movie.image = poster

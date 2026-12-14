@@ -22,7 +22,7 @@ export function ListingsPage() {
   const { weekStart, search, pagerProps } = useWeekNavigation('/week', open !== null)
 
   return (
-    <Page>
+    <Page headline>
       <div className="mb-4"><StatusLine /></div>
       <FilterPanel
         theaters={f.theaters}

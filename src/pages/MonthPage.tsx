@@ -82,7 +82,7 @@ export function MonthPage() {
   const thisWeek = `/week/${isoDateString(startOfIsoWeek(todayStamp()))}`
 
   return (
-    <Page wide>
+    <Page wide headline>
       <div className="mb-4"><StatusLine /></div>
       <FilterPanel
         theaters={f.theaters}

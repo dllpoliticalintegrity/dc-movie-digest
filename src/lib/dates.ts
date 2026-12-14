@@ -2,43 +2,77 @@ const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 const DAYS_SHORT = ['SUN','MON','TUE','WED','THU','FRI','SAT']
 const DAYS_LONG = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 
+/**
+ * Every theater is in the Washington area, so every showtime and calendar day
+ * on the site is in DC time, whatever timezone the visitor's device is set to:
+ * a visitor in California planning a trip sees the 7:30pm show at 7:30pm, on
+ * the evening it happens.
+ */
+export const DC_TIMEZONE = 'America/New_York'
+
+const DC_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: DC_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
+const DC_CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: DC_TIMEZONE, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+
+/** DC wall-clock hour (0–23) and minute of an instant. */
+function dcClock(instant: Date): { h: number; m: number } {
+  const parts = DC_CLOCK.formatToParts(instant)
+  const get = (type: string) => Number(parts.find(p => p.type === type)?.value ?? 0)
+  return { h: get('hour') % 24, m: get('minute') }
+}
+
+/** "7:30pm", "8pm": an instant's time on DC clocks. */
 export function formatTime(iso: string): string {
-  const local = new Date(iso)
-  const h = local.getHours()
-  const m = local.getMinutes()
+  const { h, m } = dcClock(new Date(iso))
   const ampm = h >= 12 ? 'pm' : 'am'
   const h12 = ((h + 11) % 12) + 1
   return m === 0 ? `${h12}${ampm}` : `${h12}:${m.toString().padStart(2, '0')}${ampm}`
 }
 
+/** "Saturday, December 12 at 7:30 PM", on DC clocks: the dateline of a screening's page and modal. */
+export function formatDateline(iso: string): string {
+  return new Date(iso).toLocaleString('en-US', { timeZone: DC_TIMEZONE, weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+}
+
 /**
  * Calendar days are represented as Dates at UTC midnight ("day stamps"), e.g.
  * 2026-04-20T00:00:00Z means "April 20" regardless of the viewer's timezone.
- * Event instants are grouped onto day stamps by their *local* calendar date,
- * so a 10pm ET show (02:00 UTC next day) stays on the evening it happens.
+ * Event instants are grouped onto day stamps by their DC calendar date, so a
+ * 10pm show (02:00 UTC next day) stays on the evening it happens, wherever
+ * the viewer is.
  */
 export function dayStamp(y: number, m: number, d: number): Date {
   return new Date(Date.UTC(y, m, d))
 }
 
-/** The viewer's local calendar date for an instant, as a day stamp. */
+/** The DC calendar date of an instant, as a day stamp. */
 export function localDayStamp(instant: Date): Date {
-  return dayStamp(instant.getFullYear(), instant.getMonth(), instant.getDate())
+  return new Date(`${DC_DATE.format(instant)}T00:00:00Z`)
 }
 
-/** Today's local calendar date as a day stamp. */
+/** Today's DC calendar date as a day stamp. */
 export function todayStamp(now: Date = new Date()): Date {
   return localDayStamp(now)
 }
 
-/** 'YYYY-MM-DD' of an instant in the viewer's local timezone. */
+/** 'YYYY-MM-DD' of an instant on DC's calendar. */
 export function localDateKey(iso: string): string {
-  return isoDateString(localDayStamp(new Date(iso)))
+  return DC_DATE.format(new Date(iso))
 }
 
-/** ISO instant of local midnight at the start of the given day stamp. */
+/** The instant DC clocks read midnight at the start of a day stamp (5:00 UTC in winter, 4:00 in summer). */
 export function localMidnightIso(stamp: Date): string {
-  return new Date(stamp.getUTCFullYear(), stamp.getUTCMonth(), stamp.getUTCDate()).toISOString()
+  return dcMidnight(isoDateString(stamp)).toISOString()
+}
+
+/** The instant DC clocks read midnight on a YYYY-MM-DD day. */
+export function dcMidnight(isoDate: string): Date {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  for (const offset of [5, 4]) {
+    const t = new Date(Date.UTC(y, m - 1, d, offset))
+    const { h, m: min } = dcClock(t)
+    if (h === 0 && min === 0) return t
+  }
+  return new Date(Date.UTC(y, m - 1, d, 5))
 }
 
 export function startOfIsoWeek(d: Date): Date {

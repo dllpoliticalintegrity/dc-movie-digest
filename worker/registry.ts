@@ -35,3 +35,8 @@ export const REGISTRY: SeoRegistry = buildRegistry(
   parse<SeoArea[]>(areasYaml),
   parse<SourceEntry[]>(sourcesYaml),
 )
+
+/** The enabled showtime sources, as the About page lists them. */
+export const SOURCES: Array<{ name: string; url: string }> = parse<Array<SourceEntry & { name: string; url: string }>>(sourcesYaml)
+  .filter(s => s.enabled)
+  .map(({ name, url }) => ({ name, url }))
