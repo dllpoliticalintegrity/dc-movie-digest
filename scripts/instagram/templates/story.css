@@ -12,8 +12,10 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 .cover .brand { position: absolute; top: 80px; left: 96px; }
 .cover .count { position: absolute; top: 96px; right: 96px; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 26px;
                 letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
-.headline { font-family: "Nunito", sans-serif; font-weight: 1000; font-size: 172px; line-height: .9; letter-spacing: -.02em;
-            color: var(--accent); -webkit-text-stroke: 14px var(--cream); paint-order: stroke fill; margin: 0; }
+/* the headline in Limelight, the art-deco marquee face of the damovies.org wordmark */
+.headline { font-family: "Limelight", serif; font-weight: 400; font-size: 150px; line-height: 1; letter-spacing: .005em;
+            color: var(--accent); -webkit-text-stroke: 12px var(--cream); paint-order: stroke fill; margin: 0;
+            text-shadow: 0 8px 0 rgba(0,0,0,.22); }
 .headline .line { display: block; white-space: nowrap; }
 .headline .star { display: inline-block; width: .42em; height: .42em; vertical-align: .18em; margin: 0 .08em; }
 .headline .star path { fill: var(--accent); stroke: var(--cream); stroke-width: 6px; paint-order: stroke fill; }
@@ -23,7 +25,7 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 
 /* the cover with the week's specials: a smaller headline, then the list */
 .with-specials { justify-content: flex-start; padding-top: 180px; }
-.headline.compact { font-size: 112px; line-height: .92; -webkit-text-stroke-width: 11px; }
+.headline.compact { font-size: 100px; line-height: 1.02; -webkit-text-stroke-width: 10px; }
 .with-specials .pill { margin-top: 30px; font-size: 44px; padding: 12px 36px 14px; }
 .specials { --s: 1; margin-top: 40px; width: 100%; flex: 0 1 auto; min-height: 0; background: var(--cream); color: #1E1C16; border-radius: 28px;
             padding: 30px 44px 18px; text-align: left; overflow: hidden; }
@@ -89,8 +91,8 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 .tall.cover .brand { top: 160px; left: 80px; }
 .tall.cover .count { top: 176px; right: 150px; }
 .tall.with-specials { justify-content: center; padding-top: 250px; }
-.tall .headline.compact { font-size: 104px; }
-.tall .headline { font-size: 150px; }
+.tall .headline.compact { font-size: 92px; }
+.tall .headline { font-size: 132px; }
 .tall.film .top { padding: 170px 150px 0 80px; height: 640px; }
 .tall .title-box { width: 540px; height: 380px; }
 .tall .sticker { right: 150px; top: 250px; width: 230px; height: 345px; }

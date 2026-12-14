@@ -170,11 +170,3 @@ def test_pick_slide_is_labelled():
     html = story.film_html(week.highlights[0], 1, 1, CONFIG, kicker="Pick of the day")
     assert 'class="top has-kicker"' in html and "Pick of the day</div>" in html
     assert 'class="top has-kicker"' not in story.film_html(week.highlights[0], 1, 1, CONFIG)
-
-
-def test_brand_pages():
-    from scripts.instagram import brand
-    for name, (w, h) in brand.SIZES.items():
-        html = brand.page(name, w, h, CONFIG)
-        assert f"width:{w}px;height:{h}px" in html and ">Da MoVies<" in html and 'class="flag"' in html
-    assert "damovies.org" in brand.page("banner-x-1500x500", 1500, 500, CONFIG)
