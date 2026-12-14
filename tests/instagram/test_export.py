@@ -111,3 +111,21 @@ def test_export_publishes_today_tomorrow_the_weekend_and_the_week(tmp_path, monk
     assert latest["sets"][3]["caption"] == "This week in DC" and "files" not in latest["sets"][0]
     assert latest["sets"][0]["tiktok"] == ["2026-11-24/tiktok/01-pick.jpg"] and "tiktok" not in latest["sets"][1]
     assert "tiktok_files" not in latest["sets"][0]
+
+
+@responses.activate
+def test_a_full_twenty_image_carousel_is_exported(tmp_path, monkeypatch):
+    make_folder(tmp_path, monkeypatch)
+    d = tmp_path / "2026-11-24"
+    names = [f"{i:02d}-film.jpg" for i in range(1, 21)]
+    for n in names:
+        (d / n).write_bytes(b"\xff\xd8\xff" + b"0" * 100)
+    post = json.loads((d / "post.json").read_text())
+    post["images"] = names
+    (d / "post.json").write_text(json.dumps(post))
+    responses.add(responses.GET, f"{SB}/storage/v1/bucket/instagram", json={"id": "instagram", "public": True})
+    responses.add_callback(responses.POST, re.compile(rf"{re.escape(OBJ)}/instagram/.+"), callback=lambda req: (200, {}, "{}"))
+    responses.add(responses.POST, f"{OBJ}/list/instagram", json=[])
+    assert export.main(["--date", "2026-11-24", "--dir", str(tmp_path)]) == 0
+    latest = json.loads(next(c.request.body for c in responses.calls if c.request.url.endswith("/latest.json")))
+    assert len(latest["sets"][0]["images"]) == 20
