@@ -3,12 +3,14 @@
 html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg); -webkit-font-smoothing: antialiased; }
 .slide { position: relative; width: var(--w); height: var(--h); background: var(--bg); color: var(--ink); overflow: hidden;
          display: flex; flex-direction: column; font-family: "Jost", sans-serif; }
-.handle { font-family: "Fraunces", serif; font-weight: 500; font-size: 30px; letter-spacing: .01em; opacity: .85; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand .flag { flex: none; width: 104px; height: 52px; display: block; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.handle { font-family: "Fraunces", serif; font-weight: 500; font-size: 30px; letter-spacing: .01em; opacity: .9; }
 
 /* ---- cover ---- */
 .cover { align-items: center; justify-content: center; text-align: center; padding: 96px 80px; }
-.cover .handle { position: absolute; top: 92px; left: 96px; }
-.cover .count { position: absolute; top: 92px; right: 96px; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 26px;
+.cover .brand { position: absolute; top: 80px; left: 96px; }
+.cover .count { position: absolute; top: 96px; right: 96px; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 26px;
                 letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
 .headline { font-family: "Nunito", sans-serif; font-weight: 1000; font-size: 172px; line-height: .9; letter-spacing: -.02em;
             color: var(--accent); -webkit-text-stroke: 14px var(--cream); paint-order: stroke fill; margin: 0; }
@@ -20,7 +22,7 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 .follow-line { margin-top: 48px; font-family: "Fraunces", serif; font-weight: 500; font-size: 36px; }
 
 /* the cover with the week's specials: a smaller headline, then the list */
-.with-specials { justify-content: flex-start; padding-top: 170px; }
+.with-specials { justify-content: flex-start; padding-top: 180px; }
 .headline.compact { font-size: 112px; line-height: .92; -webkit-text-stroke-width: 11px; }
 .with-specials .pill { margin-top: 30px; font-size: 44px; padding: 12px 36px 14px; }
 .specials { --s: 1; margin-top: 40px; width: 100%; flex: 0 1 auto; min-height: 0; background: var(--cream); color: #1E1C16; border-radius: 28px;
@@ -39,7 +41,7 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 /* ---- film ---- */
 .film { padding: 0; }
 .film .top { position: relative; padding: 92px 96px 0; height: 470px; }
-.film .handle { display: block; }
+.film .brand { margin-top: -12px; }
 .title-box { margin-top: 46px; width: 600px; height: 290px; display: flex; align-items: flex-end; }
 .title { margin: 0; font-family: "Fraunces", serif; font-weight: 600; font-size: 104px; line-height: 1; letter-spacing: -.015em;
          font-variation-settings: "opsz" 144; width: 100%; }
@@ -67,8 +69,8 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 
 /* ---- TikTok 9:16: clear of its tabs (top), side buttons (right) and caption (bottom) ---- */
 .tall.cover { padding: 170px 150px 330px 80px; }
-.tall.cover .handle { top: 170px; left: 80px; }
-.tall.cover .count { top: 170px; right: 150px; }
+.tall.cover .brand { top: 160px; left: 80px; }
+.tall.cover .count { top: 176px; right: 150px; }
 .tall.with-specials { justify-content: center; padding-top: 250px; }
 .tall .headline.compact { font-size: 104px; }
 .tall .headline { font-size: 150px; }

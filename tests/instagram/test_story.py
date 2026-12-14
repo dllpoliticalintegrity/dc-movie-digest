@@ -74,12 +74,36 @@ def test_film_slides_show_only_what_the_rows_hold():
     assert "<b>Shown on 70mm film.</b>" in dune and "Directed by Denis Villeneuve" in dune and "PARTE TRES" not in dune
 
 
-def test_slides_take_turns_through_the_palette():
-    week = build_week(ROWS, DAY, CONFIG)
+def test_colours_in_turn_or_shuffled():
     pal = story.palette(CONFIG)
-    first, second = (story.film_html(h, i, 3, CONFIG) for i, h in enumerate(week.highlights[:2], start=1))
-    assert f"--bg: {pal[1]['bg']}" in first and f"--bg: {pal[2]['bg']}" in second
-    assert f"--bg: {pal[0]['bg']}" in story.cover_html("This week", DAY, DAY, 1, CONFIG)
+    off = load_config()
+    off["story"]["shuffle"] = False
+    assert story.slide_colors(off, 8) == [pal[1:][i % (len(pal) - 1)] for i in range(8)]
+
+    on = load_config()
+    on["story"]["shuffle"] = True
+    a = story.slide_colors(on, 20, "week-2026-12-14")
+    assert a == story.slide_colors(on, 20, "week-2026-12-14")            # the same week: the same order
+    assert a != story.slide_colors(on, 20, "week-2026-12-21")            # the next week: another
+    assert all(c in pal[1:] for c in a) and pal[0] not in a              # the cover's colour stays the cover's
+    assert all(x != y for x, y in zip(a, a[1:]))                         # never the same colour twice in a row
+    assert sorted(map(str, a[:6])) == sorted(map(str, pal[1:]))          # each round uses every colour once
+
+    week = build_week(ROWS, DAY, on)
+    first = story.film_html(week.highlights[0], 1, 3, on, seed="w")
+    assert f"--bg: {story.slide_colors(on, 3, 'w')[0]['bg']}" in first
+    assert f"--bg: {pal[0]['bg']}" in story.cover_html("This week", DAY, DAY, 1, on)
+
+
+def test_every_slide_carries_the_flag_mark():
+    from scripts.instagram.flag import flag_svg
+    week = build_week(ROWS, DAY, CONFIG)
+    for html in (story.cover_html("This week", DAY, DAY, 1, CONFIG), story.film_html(week.highlights[0], 1, 1, CONFIG)):
+        assert '<div class="brand"><svg' in html and 'class="flag"' in html and "@damovies202</span>" in html
+    mark = flag_svg()
+    assert mark.count("<polygon") == 3                                   # three stars
+    assert mark.count('fill="currentColor"/>') == 2                      # two strips where the bars are
+    assert flag_svg(small=True).count('fill="#FFFFFF"/>') < mark.count('fill="#FFFFFF"/>')   # fewer holes when small
 
 
 def test_cover_lists_the_weekly_specials():

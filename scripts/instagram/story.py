@@ -11,10 +11,12 @@ excerpt is the theater's text with ticketing notes left out, never rewritten.
 """
 from __future__ import annotations
 import html as html_mod
+import random
 import re
 from datetime import date
 from pathlib import Path
 from typing import Any
+from scripts.instagram.flag import flag_svg
 from scripts.instagram.lineup import Highlight, Special, Stop, clock
 from scripts.instagram.render import FONTS, FORMATS, TEMPLATES, _fill, esc
 
@@ -50,6 +52,35 @@ SQUIGGLE = ('<svg class="squiggle" viewBox="0 0 104 30" fill="none" stroke="curr
 
 def palette(config: dict[str, Any]) -> list[dict[str, str]]:
     return ((config.get("story") or {}).get("palette")) or DEFAULT_PALETTE
+
+
+def slide_colors(config: dict[str, Any], count: int, seed: str = "") -> list[dict[str, str]]:
+    """Colours for `count` film slides, from the palette after the cover's.
+
+    In turn by default. With story.shuffle, in a mixed order that depends on
+    `seed` (the carousel's kind and first day), so the same week always comes
+    out the same and the next week differently; neighbouring slides never share
+    a colour.
+    """
+    pal = palette(config)
+    pool = pal[1:] or pal
+    if not (config.get("story") or {}).get("shuffle") or len(pool) < 2:
+        return [pool[i % len(pool)] for i in range(count)]
+    rng = random.Random(seed)
+    out: list[dict[str, str]] = []
+    while len(out) < count:
+        round_ = pool[:]
+        rng.shuffle(round_)
+        if out and round_[0] == out[-1]:          # no repeat where one round meets the next
+            round_[0], round_[-1] = round_[-1], round_[0]
+        out.extend(round_)
+    return out[:count]
+
+
+def brand(config: dict[str, Any]) -> str:
+    """The flag mark and the handle, top left of every slide."""
+    red = (config.get("story") or {}).get("flag_red") or "#D2102A"
+    return f'<div class="brand">{flag_svg(small=True, red=red, css_class="flag")}<span class="handle">{esc(handle(config))}</span></div>'
 
 
 def excerpt(text: str | None, limit: int = 300) -> str:
@@ -146,7 +177,7 @@ def cover_html(label: str, start: date, end: date, films: int, config: dict[str,
             f'<li><div class="sp-title" data-fit data-min="26">{esc(sp.title)}</div>'
             f'<div class="sp-meta">{esc(sp.where)} · {esc(sp.run)}' + (f' <span class="sp-tag">{esc(sp.tag)}</span>' if sp.tag else "") +
             '</div></li>' for sp in specials)
-        body = (f'<div class="handle">{esc(handle(config))}</div>{count}'
+        body = (f'{brand(config)}{count}'
                 f'<h1 class="headline compact"><span class="line">Movies {STAR}This{STAR}</span>'
                 f'<span class="line">{esc(when)} in DC</span></h1>'
                 f'<div class="pill">{esc(span_dates(start, end))}</div>'
@@ -154,7 +185,7 @@ def cover_html(label: str, start: date, end: date, films: int, config: dict[str,
                 f'<div class="follow-line">every showtime at {link}</div>')
         kind = "cover with-specials"
     else:
-        body = (f'<div class="handle">{esc(handle(config))}</div>{count}'
+        body = (f'{brand(config)}{count}'
                 f'<h1 class="headline"><span class="line">Movies</span><span class="line">{STAR}This{STAR}</span>'
                 f'<span class="line">{esc(when)}</span><span class="line">in DC</span></h1>'
                 f'<div class="pill">{esc(span_dates(start, end))}</div>'
@@ -163,10 +194,11 @@ def cover_html(label: str, start: date, end: date, films: int, config: dict[str,
     return _page(kind, f"Movies {label.lower()} in DC", body, config, fmt, palette(config)[0])
 
 
-def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], poster: Path | None = None, fmt: str = "feed") -> str:
-    """Slide `index` (1-based, after the cover) of `total` film slides."""
+def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], poster: Path | None = None, fmt: str = "feed",
+              seed: str = "") -> str:
+    """Slide `index` (1-based, after the cover) of `total` film slides; `seed` picks the shuffled colour order."""
     e, stop = h.entry, h.entry.best_stop
-    colors = palette(config)[1:][(index - 1) % (len(palette(config)) - 1)] if len(palette(config)) > 1 else palette(config)[0]
+    colors = slide_colors(config, total, seed)[index - 1]
     if poster:
         sticker = f'<div class="sticker"><img src="{esc(poster.resolve().as_uri())}" alt=""></div>'
     else:
@@ -187,7 +219,7 @@ def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], post
         body_parts.append('<p class="facts">' + "".join(f"<b>{esc(f)}</b>" for f in facts) + "</p>")
     day = f"{h.day.strftime('%a')}, {h.day.strftime('%b')} {h.day.day}"
     # no slide counter: Instagram and TikTok show their own on a carousel
-    body = (f'<div class="top"><div class="handle">{esc(handle(config))}</div>'
+    body = (f'<div class="top">{brand(config)}'
             f'<div class="title-box" data-fit-box><h1 class="title" data-fit data-min="44">{esc(e.title)}</h1></div>{sticker}</div>'
             f'<div class="band"><div>{ICONS["day"]}<span>{esc(day)}</span></div>'
             f'<div>{ICONS["where"]}<span data-fit data-min="22">{esc(where)}</span></div>'
