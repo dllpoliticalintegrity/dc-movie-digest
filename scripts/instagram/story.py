@@ -17,7 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 from scripts.instagram.flag import flag_svg
-from scripts.instagram.lineup import Highlight, Special, Stop, clock
+from scripts.instagram.lineup import Entry, Highlight, Special, Stop, clock
 from scripts.instagram.render import FONTS, FORMATS, TEMPLATES, _fill, esc
 
 # Parts of a theater's description that are about tickets and events rather than the film.
@@ -77,9 +77,15 @@ def slide_colors(config: dict[str, Any], count: int, seed: str = "") -> list[dic
     return out[:count]
 
 
+def dc_red(config: dict[str, Any]) -> str:
+    """The red of the DC flag: the flag mark and every cover headline."""
+    st = config.get("story") or {}
+    return st.get("dc_red") or st.get("flag_red") or "#D2102A"
+
+
 def brand(config: dict[str, Any]) -> str:
     """The flag mark and the handle, top left of every slide."""
-    red = (config.get("story") or {}).get("flag_red") or "#D2102A"
+    red = dc_red(config)
     return f'<div class="brand">{flag_svg(small=True, red=red, css_class="flag")}<span class="handle">{esc(handle(config))}</span></div>'
 
 
@@ -148,6 +154,7 @@ def _page(kind: str, title: str, body: str, config: dict[str, Any], fmt: str, co
         "WIDTH": str(FORMATS[fmt][0]), "HEIGHT": str(FORMATS[fmt][1]),
         "BG": esc(colors["bg"]), "INK": esc(colors["ink"]),
         "ACCENT": esc((config.get("story") or {}).get("accent") or "#E8742B"),
+        "DCRED": esc(dc_red(config)),
         "BAND": esc((config.get("story") or {}).get("band") or "#C1121F"),
         "CREAM": esc((config.get("story") or {}).get("cream") or "#F1F2D2"),
         "CSS": (TEMPLATES / "story.css").read_text(),
@@ -195,7 +202,7 @@ def cover_html(label: str, start: date, end: date, films: int, config: dict[str,
 
 
 def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], poster: Path | None = None, fmt: str = "feed",
-              seed: str = "") -> str:
+              seed: str = "", kicker: str | None = None) -> str:
     """Slide `index` (1-based, after the cover) of `total` film slides; `seed` picks the shuffled colour order."""
     e, stop = h.entry, h.entry.best_stop
     colors = slide_colors(config, total, seed)[index - 1]
@@ -219,7 +226,8 @@ def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], post
         body_parts.append('<p class="facts">' + "".join(f"<b>{esc(f)}</b>" for f in facts) + "</p>")
     day = f"{h.day.strftime('%a')}, {h.day.strftime('%b')} {h.day.day}"
     # no slide counter: Instagram and TikTok show their own on a carousel
-    body = (f'<div class="top">{brand(config)}'
+    label = f'<div class="kicker-line">{STAR}{esc(kicker)}</div>' if kicker else ""
+    body = (f'<div class="top{" has-kicker" if kicker else ""}">{brand(config)}{label}'
             f'<div class="title-box" data-fit-box><h1 class="title" data-fit data-min="44">{esc(e.title)}</h1></div>{sticker}</div>'
             f'<div class="band"><div>{ICONS["day"]}<span>{esc(day)}</span></div>'
             f'<div>{ICONS["where"]}<span data-fit data-min="22">{esc(where)}</span></div>'
@@ -227,3 +235,40 @@ def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], post
             f'<div class="body">{"".join(body_parts)}</div>'
             f'<div class="foot"><div class="follow">every showtime at {esc((config.get("caption") or {}).get("link", "damovies.org"))}</div>{SQUIGGLE}</div>')
     return _page("film", e.title, body, config, fmt, colors)
+
+
+def day_cover_html(day: date, entries: list[Entry], config: dict[str, Any], fmt: str = "feed", ahead: bool = False,
+                   pick: Entry | None = None) -> str:
+    """The daily carousel's cover: the headline, the date, and the day's lineup with times.
+
+    `ahead` is for a set made the day before: "Now Playing on Dec 15" rather than "Today".
+    """
+    rows_max = int((config.get("story") or {}).get("cover_rows") or 8)
+    link = esc((config.get("caption") or {}).get("link", "damovies.org"))
+    short = f"{day.strftime('%b')} {day.day}"
+    if ahead:
+        headline = (f'<span class="line">Now Playing</span><span class="line">on {STAR}{esc(short)}{STAR}</span>')
+        kicker = f"Playing {day.strftime('%A')}"
+    else:
+        headline = f'<span class="line">Movies {STAR}Today{STAR}</span><span class="line">in DC</span>'
+        kicker = "Playing today"
+    # the best of the day (the pick always), shown in time order
+    room = rows_max if len(entries) <= rows_max else rows_max - 1
+    best = sorted(entries, key=lambda e: (e is not pick, -e.score, e.first, e.title))[:room]
+    shown = sorted(best, key=lambda e: (e.first, e.title))
+    rows = []
+    for e in shown:
+        star = f'<span class="sp-pick">{STAR}Pick</span>' if pick is not None and e is pick else ""
+        rows.append(f'<li class="lineup-row"><div class="sp-time">{esc(clock(e.first))}</div>'
+                    f'<div class="sp-main"><div class="sp-title" data-fit data-min="24">{esc(e.title)}{star}</div>'
+                    f'<div class="sp-meta">{esc(e.best_stop.name if len(e.stops) == 1 else e.where)}'
+                    + (f' <span class="sp-tag">{esc(e.tag)}</span>' if e.tag else "") + '</div></div></li>')
+    if len(entries) > len(shown):
+        rows.append(f'<li class="lineup-more">+{len(entries) - len(shown)} more inside →</li>')
+    count = f'<div class="count">{len(entries)} film{"s" if len(entries) != 1 else ""} inside</div>'
+    body = (f'{brand(config)}{count}'
+            f'<h1 class="headline compact">{headline}</h1>'
+            f'<div class="pill">{esc(day.strftime("%A")) if ahead else esc(day.strftime("%A")) + ", " + esc(short)}</div>'
+            f'<section class="specials lineup" data-fit-box><div class="kicker">{esc(kicker)}</div><ol>{"".join(rows)}</ol></section>'
+            f'<div class="follow-line">every showtime at {link}</div>')
+    return _page("cover with-specials day", f"Movies in DC, {short}", body, config, fmt, palette(config)[0])

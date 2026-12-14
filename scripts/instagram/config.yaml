@@ -19,8 +19,10 @@ lineup:
   include: [older_film, film_print, restoration, one_night_only, free]
   older_film_years: 2
   min_runtime_min: 60      # shorter films (the museum IMAX documentaries) are left out
-  per_slide: 6
-  max_images: 10           # Instagram's carousel limit; the pick is the first image
+  style: story             # story: a cover with the lineup, then one film per slide (pick first) | list: the older cards
+  max_films: 19            # story: films after the cover (Instagram's carousel holds 20 images)
+  per_slide: 6             # list: films per image
+  max_images: 10           # list: images in the carousel, the pick first
 
 # Pick of the Day: the listed film with the highest total. Ties go to the film
 # with a poster, then a repertory house, then an evening show, then the title.
@@ -61,12 +63,12 @@ weekend:
 # each on its own colour (palette[0] is the cover; the rest take turns).
 story:
   handle: "@damovies202"
-  flag_red: "#D2102A"   # the mark: the DC flag with film strips for bars (scripts/instagram/flag.py)
+  dc_red: "#D2102A"     # the DC flag's red: the mark (the flag with film strips for bars) and every cover headline
   # Mix the order of the film slides' colours (palette[1:]): the same order for
   # the same week, a different one the next; false: in palette order. The
   # cover always takes palette[0].
   shuffle: true
-  accent: "#E8742B"     # the cover's headline
+  accent: "#E8742B"     # the "Pick of the day" label
   cream: "#F1F2D2"      # its outline and the date pill
   band: "#C1121F"       # the day | theater | time band's text
   excerpt_chars: {feed: 300, tall: 460}
