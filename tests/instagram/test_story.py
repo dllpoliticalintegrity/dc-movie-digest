@@ -64,7 +64,8 @@ def test_film_slides_show_only_what_the_rows_hold():
     assert ">It&#x27;s A Wonderful Life</h1>" in html and '<img src="file:///cache/w.jpg"' in html
     assert "Fri, Dec 18" in html and "AFI Silver" in html and "11:30 AM &amp; 6:40 PM" in html
     assert "1946 · Dir. Frank Capra · 130 min" in html and "Guardian angel Clarence" in html and "$5" not in html
-    assert "<b>4K restoration.</b>" in html and "<b>Also playing 1 more day this week.</b>" in html and "1/3" in html
+    assert "<b>4K restoration.</b>" in html and "<b>Also playing 1 more day this week.</b>" in html
+    assert "1/3" not in html and 'class="counter"' not in html     # the carousel shows its own counter
 
     xmas = story.film_html(by["A Christmas Story"], 2, 3, CONFIG)
     assert '<div class="sticker badge">' in xmas                       # no poster on record: a badge, never another film's poster

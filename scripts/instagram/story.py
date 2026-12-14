@@ -169,7 +169,8 @@ def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], post
     if facts:
         body_parts.append('<p class="facts">' + "".join(f"<b>{esc(f)}</b>" for f in facts) + "</p>")
     day = f"{h.day.strftime('%a')}, {h.day.strftime('%b')} {h.day.day}"
-    body = (f'<div class="top"><div class="handle">{esc(handle(config))}</div><div class="counter">{index}/{total}</div>'
+    # no slide counter: Instagram and TikTok show their own on a carousel
+    body = (f'<div class="top"><div class="handle">{esc(handle(config))}</div>'
             f'<div class="title-box" data-fit-box><h1 class="title" data-fit data-min="44">{esc(e.title)}</h1></div>{sticker}</div>'
             f'<div class="band"><div>{ICONS["day"]}<span>{esc(day)}</span></div>'
             f'<div>{ICONS["where"]}<span data-fit data-min="22">{esc(where)}</span></div>'

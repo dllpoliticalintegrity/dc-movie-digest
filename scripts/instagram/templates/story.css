@@ -23,7 +23,6 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 .film { padding: 0; }
 .film .top { position: relative; padding: 92px 96px 0; height: 470px; }
 .film .handle { display: block; }
-.film .counter { position: absolute; top: 88px; right: 96px; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 26px; opacity: .75; }
 .title-box { margin-top: 46px; width: 600px; height: 290px; display: flex; align-items: flex-end; }
 .title { margin: 0; font-family: "Fraunces", serif; font-weight: 600; font-size: 104px; line-height: 1; letter-spacing: -.015em;
          font-variation-settings: "opsz" 144; width: 100%; }
@@ -55,7 +54,6 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 .tall.cover .count { top: 170px; right: 150px; }
 .tall .headline { font-size: 150px; }
 .tall.film .top { padding: 170px 150px 0 80px; height: 640px; }
-.tall.film .counter { top: 166px; right: 150px; }
 .tall .title-box { width: 540px; height: 380px; }
 .tall .sticker { right: 150px; top: 250px; width: 230px; height: 345px; }
 .tall .sticker.badge { width: 240px; height: 240px; top: 300px; }
