@@ -57,3 +57,25 @@ def test_does_not_retry_a_client_error_or_a_block(monkeypatch):
     with pytest.raises(requests.HTTPError):
         http.get("https://example.org/", sleep=lambda s: None)
     assert len(calls) == 1
+
+
+def test_retries_a_cloudflare_525_from_the_origin(monkeypatch):
+    answers = [FakeResponse(525), FakeResponse(200)]
+    monkeypatch.setattr(http.requests, "get", lambda url, **kw: answers.pop(0))
+    naps = []
+    resp = http.get("https://www.loc.gov/events/", sleep=naps.append)
+    assert resp.status_code == 200
+    assert len(naps) == 1
+
+
+def test_does_not_retry_a_cloudflare_526_bad_certificate(monkeypatch):
+    calls = []
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        return FakeResponse(526)
+
+    monkeypatch.setattr(http.requests, "get", fake_get)
+    with pytest.raises(requests.HTTPError):
+        http.get("https://example.org/", sleep=lambda s: None)
+    assert len(calls) == 1
