@@ -1,0 +1,83 @@
+/* The weekly carousels: a cover, then one film per slide, each on its own colour. */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg); -webkit-font-smoothing: antialiased; }
+.slide { position: relative; width: var(--w); height: var(--h); background: var(--bg); color: var(--ink); overflow: hidden;
+         display: flex; flex-direction: column; font-family: "Jost", sans-serif; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand .flag { flex: none; width: 104px; height: 52px; display: block; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.handle { font-family: "Fraunces", serif; font-weight: 500; font-size: 30px; letter-spacing: .01em; opacity: .9; }
+
+/* ---- cover ---- */
+.cover { align-items: center; justify-content: center; text-align: center; padding: 96px 80px; }
+.cover .brand { position: absolute; top: 80px; left: 96px; }
+.cover .count { position: absolute; top: 96px; right: 96px; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 26px;
+                letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.headline { font-family: "Nunito", sans-serif; font-weight: 1000; font-size: 172px; line-height: .9; letter-spacing: -.02em;
+            color: var(--accent); -webkit-text-stroke: 14px var(--cream); paint-order: stroke fill; margin: 0; }
+.headline .line { display: block; white-space: nowrap; }
+.headline .star { display: inline-block; width: .42em; height: .42em; vertical-align: .18em; margin: 0 .08em; }
+.headline .star path { fill: var(--accent); stroke: var(--cream); stroke-width: 6px; paint-order: stroke fill; }
+.pill { margin-top: 56px; display: inline-block; background: var(--cream); color: var(--accent-dark, #B5501F); border-radius: 999px;
+        padding: 16px 48px 18px; font-family: "Nunito", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; }
+.follow-line { margin-top: 48px; font-family: "Fraunces", serif; font-weight: 500; font-size: 36px; }
+
+/* the cover with the week's specials: a smaller headline, then the list */
+.with-specials { justify-content: flex-start; padding-top: 180px; }
+.headline.compact { font-size: 112px; line-height: .92; -webkit-text-stroke-width: 11px; }
+.with-specials .pill { margin-top: 30px; font-size: 44px; padding: 12px 36px 14px; }
+.specials { --s: 1; margin-top: 40px; width: 100%; flex: 0 1 auto; min-height: 0; background: var(--cream); color: #1E1C16; border-radius: 28px;
+            padding: 30px 44px 18px; text-align: left; overflow: hidden; }
+.specials .kicker { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 26px; letter-spacing: .16em; text-transform: uppercase; color: var(--band); }
+.specials ol { list-style: none; margin: 10px 0 0; padding: 0; }
+.specials li { padding: calc(var(--s) * 14px) 0 calc(var(--s) * 12px); border-top: 2px solid rgba(30,28,22,.12); }
+.specials li:first-child { border-top: 0; }
+.sp-title { font-family: "Fraunces", serif; font-weight: 600; font-size: calc(var(--s) * 40px); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-variation-settings: "opsz" 72; }
+.sp-meta { margin-top: 4px; font-size: calc(var(--s) * 25px); line-height: 1.2; color: #4A463D; }
+.sp-tag { display: inline-block; margin-left: 6px; padding: 2px 9px 3px; border: 2px solid var(--band); color: var(--band); border-radius: 6px;
+          font-family: "Nunito", sans-serif; font-weight: 900; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; vertical-align: 3px; }
+.with-specials .follow-line { margin-top: 26px; font-size: 30px; }
+
+/* ---- film ---- */
+.film { padding: 0; }
+.film .top { position: relative; padding: 92px 96px 0; height: 470px; }
+.film .brand { margin-top: -12px; }
+.title-box { margin-top: 46px; width: 600px; height: 290px; display: flex; align-items: flex-end; }
+.title { margin: 0; font-family: "Fraunces", serif; font-weight: 600; font-size: 104px; line-height: 1; letter-spacing: -.015em;
+         font-variation-settings: "opsz" 144; width: 100%; }
+.sticker { position: absolute; right: 84px; top: 150px; width: 236px; height: 354px; transform: rotate(4deg);
+           border: 10px solid #fff; border-radius: 10px; box-shadow: 0 10px 0 rgba(0,0,0,.18); background: #fff; }
+.sticker img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 3px; }
+.sticker.badge { width: 250px; height: 250px; top: 190px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                 background: var(--cream); color: var(--band); text-align: center; padding: 26px; transform: rotate(-8deg);
+                 font-family: "Nunito", sans-serif; font-weight: 1000; font-size: 40px; line-height: .95; text-transform: uppercase; }
+.band { position: relative; z-index: 1; margin-top: 34px; background: #fff; color: var(--band); display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: 36px; align-items: center; padding: 0 64px; height: 104px; font-family: "Nunito", sans-serif; font-weight: 900; font-size: 34px; line-height: .95; }
+.band > div { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; text-align: center; }
+.band > div:first-child { justify-content: flex-start; text-align: left; }
+.band > div:last-child { justify-content: flex-end; text-align: right; }
+.band svg { flex: none; width: 30px; height: 30px; }
+.band span { display: block; min-width: 0; white-space: nowrap; overflow: hidden; }
+.body { flex: 1; min-height: 0; padding: 40px 96px 0; font-size: 33px; line-height: 1.32; font-weight: 400; overflow: hidden; }
+.body p { margin: 0 0 22px; }
+.body b { font-weight: 600; }
+.body .facts b { display: block; }
+.body .meta { font-weight: 500; }
+.film .foot { padding: 0 96px 84px; display: flex; align-items: center; gap: 22px; }
+.follow { background: #fff; color: #1b1a17; border-radius: 16px; padding: 12px 22px 14px; font-family: "Fraunces", serif; font-weight: 500; font-size: 30px; }
+.squiggle { width: 104px; height: 30px; color: var(--ink); }
+
+/* ---- TikTok 9:16: clear of its tabs (top), side buttons (right) and caption (bottom) ---- */
+.tall.cover { padding: 170px 150px 330px 80px; }
+.tall.cover .brand { top: 160px; left: 80px; }
+.tall.cover .count { top: 176px; right: 150px; }
+.tall.with-specials { justify-content: center; padding-top: 250px; }
+.tall .headline.compact { font-size: 104px; }
+.tall .headline { font-size: 150px; }
+.tall.film .top { padding: 170px 150px 0 80px; height: 640px; }
+.tall .title-box { width: 540px; height: 380px; }
+.tall .sticker { right: 150px; top: 250px; width: 230px; height: 345px; }
+.tall .sticker.badge { width: 240px; height: 240px; top: 300px; }
+.tall .band { margin-top: 40px; padding: 0 150px 0 80px; height: 120px; column-gap: 24px; font-size: 30px; }
+.tall .body { padding: 48px 150px 0 80px; font-size: 34px; }
+.tall.film .foot { padding: 0 150px 340px 80px; }

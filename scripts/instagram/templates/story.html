@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<style>
+@font-face { font-family: "Nunito"; src: url("{{FONTS}}/Nunito-Variable.ttf") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "Fraunces"; src: url("{{FONTS}}/Fraunces-Variable.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "Jost"; src: url("{{FONTS}}/Jost-Variable.ttf") format("truetype"); font-weight: 100 900; }
+:root {
+  --w: {{WIDTH}}px;
+  --h: {{HEIGHT}}px;
+  --bg: {{BG}};
+  --ink: {{INK}};
+  --accent: {{ACCENT}};
+  --band: {{BAND}};
+  --cream: {{CREAM}};
+}
+{{CSS}}
+</style>
+</head>
+<body>
+<main class="slide {{KIND}} {{FORMAT}}">
+{{BODY}}
+</main>
+<script>
+// Shrink each [data-fit] text until it fits its box (width, and height when the box has one).
+document.fonts.ready.then(() => {
+  for (const el of document.querySelectorAll('[data-fit]')) {
+    const box = el.closest('[data-fit-box]') || el
+    const min = Number(el.dataset.min) || 24
+    let size = parseFloat(getComputedStyle(el).fontSize)
+    // a few pixels of slack: serif overhangs are not overflow
+    const over = () => el.scrollWidth > el.clientWidth + 6 ||
+      (box === el ? el.scrollHeight > el.clientHeight + 2 : el.offsetHeight > box.clientHeight)
+    while (over() && size > min) { size -= 2; el.style.fontSize = size + 'px' }
+  }
+  // a list that does not fit its box is scaled down as a whole (no item cut off), to 70% at most
+  for (const box of document.querySelectorAll('.specials')) {
+    let s = 1
+    while (box.scrollHeight > box.clientHeight + 1 && s > 0.7) { s -= 0.03; box.style.setProperty('--s', s.toFixed(2)) }
+  }
+  document.documentElement.dataset.ready = '1'
+})
+</script>
+</body>
+</html>
