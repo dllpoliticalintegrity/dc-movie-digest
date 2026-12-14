@@ -19,7 +19,10 @@ BROWSER_UA = (
 TIMEOUT = 45
 
 # Answers worth a second try: the server is overloaded or restarting, not refusing us.
-TRANSIENT_STATUSES = {408, 425, 429, 500, 502, 503, 504}
+# 520-525 are Cloudflare's "origin unreachable" answers (loc.gov sits behind
+# Cloudflare and answered 525 on 2026-11-25, 11-26 and 12-14); 526 (bad origin
+# certificate) is left out because a retry won't change it.
+TRANSIENT_STATUSES = {408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 525}
 ATTEMPTS = 4
 
 

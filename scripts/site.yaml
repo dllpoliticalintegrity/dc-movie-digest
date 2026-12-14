@@ -6,6 +6,11 @@ url: "https://damovies.org"
 # <meta property="fb:app_id">. Only needed to clear the warning in Facebook's
 # Sharing Debugger and to see share stats there; blank leaves the tag out.
 facebook_app_id: ""
+# Cloudflare Web Analytics site token (dashboard → Analytics & Logs → Web
+# Analytics → the site → Manage site → JS snippet: the "token" value). The
+# Worker adds Cloudflare's beacon script to every page it serves; blank leaves
+# it out. The token is public: it ships in every page's HTML.
+cloudflare_analytics_token: "1ff7747769554162a4d72175f7fe6431"
 
 # The weekly newsletter is sent with Buttondown. Leave `username` blank until
 # the newsletter exists: the site then shows no signup prompt, and the weekly

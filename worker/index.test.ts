@@ -59,6 +59,20 @@ describe('worker', () => {
     expect(html).toContain('<link rel="canonical" href="https://damovies.org/about" />')
   })
 
+  it('sends the old dcmoviedigest.com addresses to the same page on damovies.org', async () => {
+    for (const host of ['dcmoviedigest.com', 'www.dcmoviedigest.com']) {
+      const res = await worker.fetch(new Request(`https://${host}/theaters/afi-silver?week=2026-12-14`), env)
+      expect(res.status).toBe(301)
+      expect(res.headers.get('location')).toBe('https://damovies.org/theaters/afi-silver?week=2026-12-14')
+    }
+    const root = await worker.fetch(new Request('http://dcmoviedigest.com/'), env)
+    expect(root.headers.get('location')).toBe('https://damovies.org/')
+    const asset = await worker.fetch(new Request('https://dcmoviedigest.com/favicon.svg', { method: 'HEAD' }), env)
+    expect(asset.status).toBe(301)
+    expect(ASSETS.fetch).not.toHaveBeenCalled()
+    expect(rest).not.toHaveBeenCalled()
+  })
+
   it('looks a screening up and writes its title, poster and ScreeningEvent data into the head', async () => {
     rest.mockResolvedValueOnce(new Response(JSON.stringify([row])))
     const res = await get(`/screening/${row.id}`)

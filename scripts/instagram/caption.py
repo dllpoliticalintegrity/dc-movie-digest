@@ -61,6 +61,14 @@ def build_week_caption(week: WeekPost, config: dict[str, Any]) -> str:
     else:
         span = f"{a.strftime('%B')} {a.day}–{b.day}" if a.month == b.month else f"{a.strftime('%B')} {a.day} – {b.strftime('%B')} {b.day}"
     head = [f"{week.label} in DC · {span}", ""]
+    if week.specials:
+        head.append("Weekly specials:")
+        for sp in week.specials:
+            title = f"{sp.title} ({sp.year})" if sp.year else sp.title
+            head.append(f"{title} @ {sp.where} · {sp.run}" + (f" · {sp.tag}" if sp.tag else ""))
+        head.append("")
+        if week.highlights:
+            head.append("Also playing:")
     tail = ["", f"Every showtime and ticket link: {cfg.get('link', 'damovies.org')}", "", cfg.get("credit", "Posters: TMDB")]
     tags = " ".join(cfg.get("hashtags") or [])
     if tags:

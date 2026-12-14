@@ -68,6 +68,20 @@ describe('applyMeta', () => {
     expect(headTags(meta, { name: 'Da MoVies', facebook_app_id: '1234567890' })).toContain('<meta property="fb:app_id" content="1234567890" />')
   })
 
+  it('adds the Cloudflare Web Analytics beacon only when the site has a token', () => {
+    expect(headTags(meta, 'Da MoVies')).not.toContain('cloudflareinsights')
+    expect(headTags(meta, { name: 'Da MoVies' })).not.toContain('cloudflareinsights')
+    expect(headTags(meta, { name: 'Da MoVies', cloudflare_analytics_token: 'abc123' })).toContain(
+      `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;abc123&quot;}"></script>`,
+    )
+  })
+
+  it('escapes a token so it cannot break out of the beacon attribute', () => {
+    const out = headTags(meta, { name: 'Da MoVies', cloudflare_analytics_token: `x'><script>alert(1)</script>` })
+    expect(out).not.toContain('<script>alert(1)')
+    expect(out).not.toContain(`x'><`)
+  })
+
   it('omits the image size when it is not known (a poster) and types a JPEG', () => {
     const out = headTags({ ...meta, image: 'https://image.tmdb.org/t/p/w342/x.jpg', imageWidth: undefined, imageHeight: undefined }, 'Da MoVies')
     expect(out).not.toContain('og:image:width')

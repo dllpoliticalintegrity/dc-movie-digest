@@ -8,3 +8,22 @@
 #     title: "The Third Man"
 #     theater: afi-silver
 picks: {}
+
+# Which films get a slide in a week or weekend carousel, by the carousel's
+# first day (the week: the day it was made; the weekend: its Friday).
+#   include: films that get a slide whatever the rule says, ahead of the rest
+#            (a film on the cover as a weekly special gets a slide as well)
+#   exclude: films that get no slide and are left off the cover
+# Titles are matched with case and punctuation ignored; *part* matches part of a title.
+# Every run logs the runners-up (films that qualified but did not fit) and
+# lists them in post.json, to choose from.
+#
+# week:
+#   "2026-12-14":
+#     include: ["Network", "*wonderful life*"]
+#     exclude: ["Krampus"]
+# weekend:
+#   "2026-12-18":
+#     exclude: ["Die Hard"]
+week: {}
+weekend: {}

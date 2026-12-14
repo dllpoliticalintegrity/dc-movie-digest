@@ -138,7 +138,7 @@ def test_caption_has_films_theaters_link_tags_and_credit():
     assert text.startswith("Today in DC · Tuesday, November 24")
     assert "Pick of the day: Touch of Evil (1958, dir. Orson Welles)" in text
     assert "7:15 PM · I Play Rocky (2026) @ Angelika Mosaic · 35mm" in text
-    assert "damovies.org" in text and "Posters: TMDB" in text and "#dcmovies" in text
+    assert "damovies.org" in text and "Posters and synopses: TMDB" in text and "#dcmovies" in text
     assert "Wild Horse Nine" not in text and "The Garden" not in text
     assert len(text) <= LIMIT
 
@@ -156,8 +156,16 @@ def test_list_rows_carry_a_poster_or_the_titles_initial():
     assert '<div class="thumb blank display">T</div>' in html      # Touch of Evil
 
 
+def no_specials():
+    """The highlight rule on its own: no film moved to the cover as a weekly special."""
+    cfg = load_config()
+    cfg["week"]["max_specials"] = 0
+    cfg["weekend"]["max_specials"] = 0
+    return cfg
+
+
 def test_week_highlights_take_each_film_once_on_its_best_day():
-    week = build_week(ROWS, DAY, CONFIG)
+    week = build_week(ROWS, DAY, no_specials())
     assert (week.start, week.end) == (DAY, DAY + timedelta(days=6))
     titles = [h.entry.title for h in week.highlights]
     assert sorted(titles) == sorted(set(titles))                    # no film twice
@@ -168,14 +176,14 @@ def test_week_highlights_take_each_film_once_on_its_best_day():
     assert by["Blade II"].more_days == 2 and week_where(by["Blade II"]) == "Regal · 3 theaters · 2 more days"
     assert "Wild Horse Nine" not in titles and "To Fly!" not in titles
 
-    cfg = load_config()
+    cfg = no_specials()
     cfg["week"]["max_films"] = 2
     assert [h.entry.title for h in build_week(ROWS, DAY, cfg).highlights] == ["Late Autumn", "Touch of Evil"]   # the two best scores
     assert build_week([], DAY, CONFIG).skipped
 
 
 def test_week_image_and_caption():
-    week = build_week(ROWS, DAY, CONFIG)
+    week = build_week(ROWS, DAY, no_specials())
     assert week_range(DAY, DAY + timedelta(days=6)) == "NOV 24 – 30"
     assert week_range(date(2026, 11, 28), date(2026, 12, 4)) == "NOV 28 – DEC 4"
     html = week_html(week.highlights, week.start, week.end, CONFIG, page=1, pages=1)
@@ -184,7 +192,7 @@ def test_week_image_and_caption():
     text = build_week_caption(week, CONFIG)
     assert text.startswith("This week in DC · November 24–30")
     assert "Tue 11/24, 3:30 PM · Touch of Evil (1958) @ Bethesda Row · One day only" in text
-    assert "damovies.org" in text and "Posters: TMDB" in text and len(text) <= LIMIT
+    assert "damovies.org" in text and "Posters and synopses: TMDB" in text and len(text) <= LIMIT
 
 
 def test_weekend_is_friday_through_sunday():
