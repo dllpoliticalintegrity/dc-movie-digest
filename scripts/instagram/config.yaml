@@ -47,6 +47,7 @@ week:
   max_films: 12
   per_slide: 6       # films per image in the "list" style
   style: story       # story: a cover, then one film per slide | list: six films per image
+  max_specials: 6    # the newsletter's Weekly Specials, listed on the cover (0: none)
 
 # "This Weekend in DC": the same for Friday through Sunday. From Monday to
 # Thursday that is the coming weekend; on the weekend itself, what is left of it.
@@ -54,6 +55,7 @@ weekend:
   max_films: 12
   per_slide: 6
   style: story
+  max_specials: 6
 
 # The "story" style of the weekly carousels: a cover, then one film per slide,
 # each on its own colour (palette[0] is the cover; the rest take turns).

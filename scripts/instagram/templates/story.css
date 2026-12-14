@@ -19,6 +19,23 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
         padding: 16px 48px 18px; font-family: "Nunito", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; }
 .follow-line { margin-top: 48px; font-family: "Fraunces", serif; font-weight: 500; font-size: 36px; }
 
+/* the cover with the week's specials: a smaller headline, then the list */
+.with-specials { justify-content: flex-start; padding-top: 170px; }
+.headline.compact { font-size: 112px; line-height: .92; -webkit-text-stroke-width: 11px; }
+.with-specials .pill { margin-top: 30px; font-size: 44px; padding: 12px 36px 14px; }
+.specials { --s: 1; margin-top: 40px; width: 100%; flex: 0 1 auto; min-height: 0; background: var(--cream); color: #1E1C16; border-radius: 28px;
+            padding: 30px 44px 18px; text-align: left; overflow: hidden; }
+.specials .kicker { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 26px; letter-spacing: .16em; text-transform: uppercase; color: var(--band); }
+.specials ol { list-style: none; margin: 10px 0 0; padding: 0; }
+.specials li { padding: calc(var(--s) * 14px) 0 calc(var(--s) * 12px); border-top: 2px solid rgba(30,28,22,.12); }
+.specials li:first-child { border-top: 0; }
+.sp-title { font-family: "Fraunces", serif; font-weight: 600; font-size: calc(var(--s) * 40px); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-variation-settings: "opsz" 72; }
+.sp-meta { margin-top: 4px; font-size: calc(var(--s) * 25px); line-height: 1.2; color: #4A463D; }
+.sp-tag { display: inline-block; margin-left: 6px; padding: 2px 9px 3px; border: 2px solid var(--band); color: var(--band); border-radius: 6px;
+          font-family: "Nunito", sans-serif; font-weight: 900; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; vertical-align: 3px; }
+.with-specials .follow-line { margin-top: 26px; font-size: 30px; }
+
 /* ---- film ---- */
 .film { padding: 0; }
 .film .top { position: relative; padding: 92px 96px 0; height: 470px; }
@@ -52,6 +69,8 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
 .tall.cover { padding: 170px 150px 330px 80px; }
 .tall.cover .handle { top: 170px; left: 80px; }
 .tall.cover .count { top: 170px; right: 150px; }
+.tall.with-specials { justify-content: center; padding-top: 250px; }
+.tall .headline.compact { font-size: 104px; }
 .tall .headline { font-size: 150px; }
 .tall.film .top { padding: 170px 150px 0 80px; height: 640px; }
 .tall .title-box { width: 540px; height: 380px; }

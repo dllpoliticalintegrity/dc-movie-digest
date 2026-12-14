@@ -15,7 +15,7 @@ import re
 from datetime import date
 from pathlib import Path
 from typing import Any
-from scripts.instagram.lineup import Highlight, Stop, clock
+from scripts.instagram.lineup import Highlight, Special, Stop, clock
 from scripts.instagram.render import FONTS, FORMATS, TEMPLATES, _fill, esc
 
 # Parts of a theater's description that are about tickets and events rather than the film.
@@ -134,16 +134,33 @@ def span_dates(start: date, end: date) -> str:
     return a if start == end else f"{a} – {b}"
 
 
-def cover_html(label: str, start: date, end: date, films: int, config: dict[str, Any], fmt: str = "feed") -> str:
-    """label: "This week" or "This weekend"."""
+def cover_html(label: str, start: date, end: date, films: int, config: dict[str, Any], fmt: str = "feed",
+               specials: list[Special] | None = None) -> str:
+    """label: "This week" or "This weekend". With specials, the cover lists them under a smaller headline."""
     when = label.split()[-1].capitalize()        # Week / Weekend
-    body = (f'<div class="handle">{esc(handle(config))}</div>'
-            f'<div class="count">{films} film{"s" if films != 1 else ""}</div>'
-            f'<h1 class="headline"><span class="line">Movies</span><span class="line">{STAR}This{STAR}</span>'
-            f'<span class="line">{esc(when)}</span><span class="line">in DC</span></h1>'
-            f'<div class="pill">{esc(span_dates(start, end))}</div>'
-            f'<div class="follow-line">Repertory · art house · museum · {esc((config.get("caption") or {}).get("link", "damovies.org"))}</div>')
-    return _page("cover", f"Movies {label.lower()} in DC", body, config, fmt, palette(config)[0])
+    link = esc((config.get("caption") or {}).get("link", "damovies.org"))
+    count = f'<div class="count">{films} more film{"s" if films != 1 else ""} inside</div>' if specials and films else (
+        f'<div class="count">{films} film{"s" if films != 1 else ""}</div>' if films else "")
+    if specials:
+        rows = "".join(
+            f'<li><div class="sp-title" data-fit data-min="26">{esc(sp.title)}</div>'
+            f'<div class="sp-meta">{esc(sp.where)} · {esc(sp.run)}' + (f' <span class="sp-tag">{esc(sp.tag)}</span>' if sp.tag else "") +
+            '</div></li>' for sp in specials)
+        body = (f'<div class="handle">{esc(handle(config))}</div>{count}'
+                f'<h1 class="headline compact"><span class="line">Movies {STAR}This{STAR}</span>'
+                f'<span class="line">{esc(when)} in DC</span></h1>'
+                f'<div class="pill">{esc(span_dates(start, end))}</div>'
+                f'<section class="specials" data-fit-box><div class="kicker">Weekly specials</div><ol>{rows}</ol></section>'
+                f'<div class="follow-line">every showtime at {link}</div>')
+        kind = "cover with-specials"
+    else:
+        body = (f'<div class="handle">{esc(handle(config))}</div>{count}'
+                f'<h1 class="headline"><span class="line">Movies</span><span class="line">{STAR}This{STAR}</span>'
+                f'<span class="line">{esc(when)}</span><span class="line">in DC</span></h1>'
+                f'<div class="pill">{esc(span_dates(start, end))}</div>'
+                f'<div class="follow-line">Repertory · art house · museum · {link}</div>')
+        kind = "cover"
+    return _page(kind, f"Movies {label.lower()} in DC", body, config, fmt, palette(config)[0])
 
 
 def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], poster: Path | None = None, fmt: str = "feed") -> str:

@@ -16,7 +16,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterable
 import yaml
-from scripts.newsletter.build import FILM_GAUGES, GAUGE_LABELS, GENERIC_SERIES, Film, group_films, is_special, local_dt
+from scripts.newsletter.build import FILM_GAUGES, GAUGE_LABELS, GENERIC_SERIES, Film, build_issue, group_films, is_special, local_dt
+from scripts.newsletter.build import where as newsletter_where
 from scripts.shared.theaters import load_theaters
 
 HERE = Path(__file__).resolve().parent
@@ -351,12 +352,27 @@ class Highlight:
 
 
 @dataclass
+class Special:
+    """A film running through the span: the newsletter's "Weekly Specials" rule (a long run, or many theaters)."""
+    title: str
+    year: int | None
+    where: str              # "AFI Silver", "AFI Silver and Suns Cinema", "Lots of Theaters"
+    days: int               # days it plays within the span
+    tag: str | None = None  # "35mm", "Free"
+
+    @property
+    def run(self) -> str:
+        return f"{self.days} day{'s' if self.days != 1 else ''}"
+
+
+@dataclass
 class WeekPost:
     start: date
     end: date
     highlights: list[Highlight]
     skipped: str | None = None
     kind: str = "week"      # "week" or "weekend"; also the prefix of its files
+    specials: list[Special] = field(default_factory=list)
 
     @property
     def label(self) -> str:
@@ -371,10 +387,14 @@ def _span(rows: Iterable[dict[str, Any]], start: date, end: date, cfg: dict[str,
     earliest of those), with a note of how many other days it plays.
     """
     rows = list(rows)
+    specials = weekly_specials(rows, start, end, cfg, kind)
+    taken = {f"{norm(s.title)}|{s.year or ''}" for s in specials}   # on the cover; not again as a film slide
     best: dict[str, Highlight] = {}
     for offset in range((end - start).days + 1):
         day = start + timedelta(days=offset)
         for e in build_day(rows, day, cfg).entries:
+            if e.key in taken:
+                continue
             h = best.get(e.key)
             if h is None:
                 best[e.key] = Highlight(entry=e, day=day)
@@ -382,13 +402,35 @@ def _span(rows: Iterable[dict[str, Any]], start: date, end: date, cfg: dict[str,
                 h.more_days += 1
                 if e.score > h.entry.score:
                     h.entry, h.day = e, day
-    if not best:
+    if not best and not specials:
         return WeekPost(start=start, end=end, highlights=[], kind=kind,
                         skipped=f"no film from {start.isoformat()} through {end.isoformat()} meets the lineup rule")
     limit = int((cfg.get(kind) or {}).get("max_films") or 12)
     top = sorted(best.values(), key=lambda h: (-h.entry.score, h.entry.first, h.entry.title))[:limit]
     top.sort(key=lambda h: (h.entry.first, h.entry.title))
-    return WeekPost(start=start, end=end, highlights=top, kind=kind)
+    return WeekPost(start=start, end=end, highlights=top, kind=kind, specials=specials)
+
+
+def weekly_specials(rows: list[dict[str, Any]], start: date, end: date, cfg: dict[str, Any], kind: str) -> list[Special]:
+    """The newsletter's Weekly Specials for the week from `start`, as far as they play from `start` through `end`."""
+    limit = int((cfg.get(kind) or {}).get("max_specials", 6))
+    if limit <= 0:
+        return []
+    issue = build_issue(rows, start, days=7)
+    out: list[Special] = []
+    for f in issue.specials:
+        shows = [s for s in f.showtimes if start <= local_dt(s["start_at"]).date() <= end]
+        if not shows:
+            continue
+        sub = Film(title=f.title, year=f.year, showtimes=shows)
+        days = {local_dt(s["start_at"]).date() for s in shows}
+        # a tag only when every showing in the span has it: not "Free" for a film one of fifteen theaters shows free
+        formats = {s.get("format") for s in shows}
+        gauge = GAUGE_LABELS[next(iter(formats))] if len(formats) == 1 and next(iter(formats)) in FILM_GAUGES else None
+        free = all(is_free(s) for s in shows)
+        out.append(Special(title=html_mod.unescape(f.title).strip(), year=f.year, where=newsletter_where(sub), days=len(days),
+                           tag=gauge or ("Free" if free else None)))
+    return out[:limit]
 
 
 def build_week(rows: Iterable[dict[str, Any]], start: date, config: dict[str, Any] | None = None) -> WeekPost:

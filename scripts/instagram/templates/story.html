@@ -35,6 +35,11 @@ document.fonts.ready.then(() => {
       (box === el ? el.scrollHeight > el.clientHeight + 2 : el.offsetHeight > box.clientHeight)
     while (over() && size > min) { size -= 2; el.style.fontSize = size + 'px' }
   }
+  // a list that does not fit its box is scaled down as a whole (no item cut off), to 70% at most
+  for (const box of document.querySelectorAll('.specials')) {
+    let s = 1
+    while (box.scrollHeight > box.clientHeight + 1 && s > 0.7) { s -= 0.03; box.style.setProperty('--s', s.toFixed(2)) }
+  }
   document.documentElement.dataset.ready = '1'
 })
 </script>

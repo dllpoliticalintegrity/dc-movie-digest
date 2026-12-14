@@ -80,3 +80,41 @@ def test_slides_take_turns_through_the_palette():
     first, second = (story.film_html(h, i, 3, CONFIG) for i, h in enumerate(week.highlights[:2], start=1))
     assert f"--bg: {pal[1]['bg']}" in first and f"--bg: {pal[2]['bg']}" in second
     assert f"--bg: {pal[0]['bg']}" in story.cover_html("This week", DAY, DAY, 1, CONFIG)
+
+
+def test_cover_lists_the_weekly_specials():
+    from scripts.instagram.lineup import Special
+    specials = [Special("Dune: Part Three", 2026, "Lots of Theaters", 6), Special("Late Autumn", 1960, "Freer", 1, "Free")]
+    html = story.cover_html("This week", DAY, DAY + timedelta(days=6), 12, CONFIG, specials=specials)
+    assert 'class="slide cover with-specials feed"' in html and "Weekly specials" in html
+    assert ">Dune: Part Three</div>" in html and "Lots of Theaters · 6 days" in html and "Freer · 1 day" in html
+    assert '<span class="sp-tag">Free</span>' in html and "12 more films inside" in html
+    assert "Weekly specials" not in story.cover_html("This week", DAY, DAY + timedelta(days=6), 12, CONFIG)
+
+
+def test_specials_use_the_newsletter_rule_and_leave_the_film_slides():
+    rows = [row(f"r{i}", "The Third Man", at(i, 19), film_year=1949, format="35mm") for i in range(6)]          # a long run
+    rows += [row(f"m{i}", "Metropolis", at(2, 18), theater=t, film_year=1927) for i, t in
+             enumerate(("afi-silver", "suns-cinema", "avalon"))]                                               # three theaters
+    rows += [row("o1", "Late Autumn", at(3, 14), theater="freer", film_year=1960, cost_text="Free")]          # one-off
+    week = build_week(rows, DAY, CONFIG)
+    assert [(s.title, s.days, s.tag) for s in week.specials] == [("The Third Man", 6, "35mm"), ("Metropolis", 1, None)]
+    assert week.specials[1].where == "Lots of Theaters"
+    assert [h.entry.title for h in week.highlights] == ["Late Autumn"]       # specials are not repeated as film slides
+    from scripts.instagram.caption import build_week_caption
+    text = build_week_caption(week, CONFIG)
+    assert "Weekly specials:\nThe Third Man (1949) @ AFI Silver · 6 days · 35mm\nMetropolis (1927) @ Lots of Theaters · 1 day" in text
+    assert "Also playing:\nThu 12/17, 2:00 PM · Late Autumn (1960) @ Freer" in text
+
+    cfg = load_config()
+    cfg["week"]["max_specials"] = 0
+    week = build_week(rows, DAY, cfg)
+    assert week.specials == [] and "The Third Man" in [h.entry.title for h in week.highlights]
+
+
+def test_a_special_is_tagged_only_when_every_showing_qualifies():
+    rows = [row(f"d{i}", "Dune: Part Three", at(i, 20), film_year=2026, format="70mm" if i == 0 else "digital") for i in range(5)]
+    rows += [row(f"c{i}", "A Christmas Story", at(i, 19), theater="packard-campus", film_year=1983, cost_text="Free") for i in range(4)]
+    week = build_week(rows, DAY, CONFIG)
+    tags = {s.title: s.tag for s in week.specials}
+    assert tags == {"Dune: Part Three": None, "A Christmas Story": "Free"}

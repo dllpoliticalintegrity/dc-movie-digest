@@ -137,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         for span, groups in zip(spans, span_slides):
             if story_style[span.kind]:
                 n = len(span.highlights)
-                pages = [(f"{span.kind}-01", story.cover_html(span.label, span.start, span.end, n, config, fmt=fmt))]
+                pages = [(f"{span.kind}-01", story.cover_html(span.label, span.start, span.end, n, config, fmt=fmt, specials=span.specials))]
                 pages += [(f"{span.kind}-{i + 1:02d}", story.film_html(h, i, n, config, span_posters.get(h.entry.key), fmt=fmt))
                           for i, h in enumerate(span.highlights, start=1)]
                 out.append(pages)
