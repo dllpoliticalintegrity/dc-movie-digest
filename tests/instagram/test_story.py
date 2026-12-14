@@ -170,3 +170,16 @@ def test_pick_slide_is_labelled():
     html = story.film_html(week.highlights[0], 1, 1, CONFIG, kicker="Pick of the day")
     assert 'class="top has-kicker"' in html and "Pick of the day</div>" in html
     assert 'class="top has-kicker"' not in story.film_html(week.highlights[0], 1, 1, CONFIG)
+
+
+def test_headlines_and_the_mark_share_the_dc_red():
+    week = build_week(ROWS, DAY, CONFIG)
+    red = story.dc_red(CONFIG)
+    for html in (story.cover_html("This week", DAY, DAY, 1, CONFIG),
+                 story.day_cover_html(DAY, [h.entry for h in week.highlights], CONFIG),
+                 story.film_html(week.highlights[0], 1, 1, CONFIG)):
+        assert f"--dc-red: {red};" in html and f'color="{red}"' in html          # the headline's colour and the mark's
+    assert "color: var(--dc-red); -webkit-text-stroke" in story.cover_html("This week", DAY, DAY, 1, CONFIG)
+    cfg = load_config()
+    cfg["story"]["dc_red"] = "#E91436"
+    assert "--dc-red: #E91436;" in story.cover_html("This week", DAY, DAY, 1, cfg)

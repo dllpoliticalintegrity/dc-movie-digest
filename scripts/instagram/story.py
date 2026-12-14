@@ -77,9 +77,15 @@ def slide_colors(config: dict[str, Any], count: int, seed: str = "") -> list[dic
     return out[:count]
 
 
+def dc_red(config: dict[str, Any]) -> str:
+    """The red of the DC flag: the flag mark and every cover headline."""
+    st = config.get("story") or {}
+    return st.get("dc_red") or st.get("flag_red") or "#D2102A"
+
+
 def brand(config: dict[str, Any]) -> str:
     """The flag mark and the handle, top left of every slide."""
-    red = (config.get("story") or {}).get("flag_red") or "#D2102A"
+    red = dc_red(config)
     return f'<div class="brand">{flag_svg(small=True, red=red, css_class="flag")}<span class="handle">{esc(handle(config))}</span></div>'
 
 
@@ -148,6 +154,7 @@ def _page(kind: str, title: str, body: str, config: dict[str, Any], fmt: str, co
         "WIDTH": str(FORMATS[fmt][0]), "HEIGHT": str(FORMATS[fmt][1]),
         "BG": esc(colors["bg"]), "INK": esc(colors["ink"]),
         "ACCENT": esc((config.get("story") or {}).get("accent") or "#E8742B"),
+        "DCRED": esc(dc_red(config)),
         "BAND": esc((config.get("story") or {}).get("band") or "#C1121F"),
         "CREAM": esc((config.get("story") or {}).get("cream") or "#F1F2D2"),
         "CSS": (TEMPLATES / "story.css").read_text(),

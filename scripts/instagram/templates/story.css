@@ -14,11 +14,11 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
                 letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
 /* the headline in Limelight, the art-deco marquee face of the damovies.org wordmark */
 .headline { font-family: "Limelight", serif; font-weight: 400; font-size: 150px; line-height: 1; letter-spacing: .005em;
-            color: var(--accent); -webkit-text-stroke: 12px var(--cream); paint-order: stroke fill; margin: 0;
+            color: var(--dc-red); -webkit-text-stroke: 12px var(--cream); paint-order: stroke fill; margin: 0;
             text-shadow: 0 8px 0 rgba(0,0,0,.22); }
 .headline .line { display: block; white-space: nowrap; }
 .headline .star { display: inline-block; width: .42em; height: .42em; vertical-align: .18em; margin: 0 .08em; }
-.headline .star path { fill: var(--accent); stroke: var(--cream); stroke-width: 6px; paint-order: stroke fill; }
+.headline .star path { fill: var(--dc-red); stroke: var(--cream); stroke-width: 6px; paint-order: stroke fill; }
 .pill { margin-top: 56px; display: inline-block; background: var(--cream); color: var(--accent-dark, #B5501F); border-radius: 999px;
         padding: 16px 48px 18px; font-family: "Nunito", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; }
 .follow-line { margin-top: 48px; font-family: "Fraunces", serif; font-weight: 500; font-size: 36px; }

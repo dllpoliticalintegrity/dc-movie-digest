@@ -63,12 +63,12 @@ weekend:
 # each on its own colour (palette[0] is the cover; the rest take turns).
 story:
   handle: "@damovies202"
-  flag_red: "#D2102A"   # the mark: the DC flag with film strips for bars (scripts/instagram/flag.py)
+  dc_red: "#D2102A"     # the DC flag's red: the mark (the flag with film strips for bars) and every cover headline
   # Mix the order of the film slides' colours (palette[1:]): the same order for
   # the same week, a different one the next; false: in palette order. The
   # cover always takes palette[0].
   shuffle: true
-  accent: "#E8742B"     # the cover's headline
+  accent: "#E8742B"     # the "Pick of the day" label
   cream: "#F1F2D2"      # its outline and the date pill
   band: "#C1121F"       # the day | theater | time band's text
   excerpt_chars: {feed: 300, tall: 460}
