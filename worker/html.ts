@@ -6,11 +6,11 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-export type SiteTags = { name: string; facebook_app_id?: string }
+export type SiteTags = { name: string; facebook_app_id?: string; cloudflare_analytics_token?: string }
 
-/** The head tags a route adds to the shell: canonical, robots, Open Graph, Twitter card, structured data. */
+/** The head tags a route adds to the shell: canonical, robots, Open Graph, Twitter card, structured data, analytics beacon. */
 export function headTags(meta: PageMeta, site: string | SiteTags, jsonLd: JsonLd[] = []): string {
-  const { name: siteName, facebook_app_id: fbAppId } = typeof site === 'string' ? { name: site } : site
+  const { name: siteName, facebook_app_id: fbAppId, cloudflare_analytics_token: cfToken } = typeof site === 'string' ? { name: site } as SiteTags : site
   const tags = [
     `<link rel="canonical" href="${escapeHtml(meta.canonical)}" />`,
     meta.noindex ? `<meta name="robots" content="noindex" />` : null,
@@ -31,8 +31,14 @@ export function headTags(meta: PageMeta, site: string | SiteTags, jsonLd: JsonLd
     `<meta name="twitter:image" content="${escapeHtml(meta.image)}" />`,
     `<meta name="twitter:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
     ...jsonLd.map(d => `<script type="application/ld+json">${jsonLdScript(d)}</script>`),
+    cfToken ? cloudflareBeacon(cfToken) : null,
   ]
   return tags.filter(Boolean).map(t => `    ${t}`).join('\n')
+}
+
+/** Cloudflare Web Analytics' beacon, as the dashboard's JS snippet writes it (a module script, so it never blocks rendering). */
+export function cloudflareBeacon(token: string): string {
+  return `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${escapeHtml(JSON.stringify({ token }))}"></script>`
 }
 
 /**

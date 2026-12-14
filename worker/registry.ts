@@ -15,7 +15,13 @@ const parse = <T>(doc: unknown): T => (typeof doc === 'string' ? (load(doc) as T
 export function buildRegistry(site: SeoSite, theaters: TheaterEntry[], areas: SeoArea[], sources: SourceEntry[]): SeoRegistry {
   const live = new Set(sources.filter(s => s.enabled).map(s => s.key))
   return {
-    site: { name: site.name, url: site.url, tagline: site.tagline, facebook_app_id: (site.facebook_app_id ?? '').trim() || undefined },
+    site: {
+      name: site.name,
+      url: site.url,
+      tagline: site.tagline,
+      facebook_app_id: (site.facebook_app_id ?? '').trim() || undefined,
+      cloudflare_analytics_token: (site.cloudflare_analytics_token ?? '').trim() || undefined,
+    },
     theaters: theaters
       .filter(t => t.enabled && t.source && live.has(t.source))
       .sort((a, b) => a.short_name.localeCompare(b.short_name)),

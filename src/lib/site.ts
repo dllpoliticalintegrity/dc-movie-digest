@@ -6,6 +6,8 @@ export type Site = {
   url: string
   /** Facebook App ID for the fb:app_id tag; '' leaves it out */
   facebook_app_id?: string
+  /** Cloudflare Web Analytics site token, used by the Worker; '' leaves the beacon out */
+  cloudflare_analytics_token?: string
   newsletter?: {
     /** Buttondown username, '' until the newsletter exists */
     username?: string

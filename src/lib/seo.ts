@@ -11,7 +11,7 @@
 import type { ScreeningRow } from './supabase-types'
 import { formatLabel } from './formats'
 
-export type SeoSite = { name: string; url: string; tagline: string; facebook_app_id?: string }
+export type SeoSite = { name: string; url: string; tagline: string; facebook_app_id?: string; cloudflare_analytics_token?: string }
 export type SeoTheater = {
   slug: string
   name: string
