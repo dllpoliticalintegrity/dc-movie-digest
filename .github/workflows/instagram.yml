@@ -20,6 +20,14 @@ on:
         description: "Title to feature as Pick of the Day (default: the rule in scripts/instagram/config.yaml)"
         required: false
         default: ""
+      include:
+        description: "Week/weekend: films that must get a slide (titles separated by ;)"
+        required: false
+        default: ""
+      exclude:
+        description: "Week/weekend: films that get no slide (titles separated by ;)"
+        required: false
+        default: ""
 
 jobs:
   export:
@@ -31,6 +39,8 @@ jobs:
       TMDB_API_KEY:      ${{ secrets.TMDB_API_KEY }}
       POST_DATE:         ${{ github.event.inputs.date }}
       POST_PICK:         ${{ github.event.inputs.pick }}
+      POST_INCLUDE:      ${{ github.event.inputs.include }}
+      POST_EXCLUDE:      ${{ github.event.inputs.exclude }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,7 +50,7 @@ jobs:
       - name: Poster cache
         uses: actions/cache@v4
         with:
-          path: .cache/instagram
+          path: .cache/instagram   # posters and synopses
           key: instagram-posters-${{ github.run_id }}
           restore-keys: instagram-posters-
       - name: Build the images and caption
@@ -48,6 +58,8 @@ jobs:
           ARGS=()
           if [ -n "$POST_DATE" ]; then ARGS+=(--date "$POST_DATE"); fi
           if [ -n "$POST_PICK" ]; then ARGS+=(--pick "$POST_PICK"); fi
+          if [ -n "$POST_INCLUDE" ]; then ARGS+=(--include "$POST_INCLUDE"); fi
+          if [ -n "$POST_EXCLUDE" ]; then ARGS+=(--exclude "$POST_EXCLUDE"); fi
           python -m scripts.instagram.generate --out out/instagram --week --weekend "${ARGS[@]}"
       - name: Build the next day's images and caption
         # for getting a post ready the evening before; a pick chosen by hand applies to the day itself only

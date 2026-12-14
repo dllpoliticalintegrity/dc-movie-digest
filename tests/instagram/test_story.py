@@ -183,3 +183,52 @@ def test_headlines_and_the_mark_share_the_dc_red():
     cfg = load_config()
     cfg["story"]["dc_red"] = "#E91436"
     assert "--dc-red: #E91436;" in story.cover_html("This week", DAY, DAY, 1, cfg)
+
+
+def test_title_patterns():
+    from scripts.instagram.lineup import title_matches
+    assert title_matches("It's A Wonderful Life", ["its a wonderful life"])
+    assert title_matches("It's A Wonderful Life", ["*wonderful*"]) and not title_matches("It's A Wonderful Life", ["wonderful"])
+    assert title_matches("$5 Secret Movie 12/14/26", ["*secret movie*"]) and title_matches("Carol", ["Carol"])
+    assert not title_matches("A Christmas Carol", ["Carol"])                    # a whole title unless * says otherwise
+    assert title_matches("Dune: Part Three", ["dune*"]) and title_matches("Hundreds of Beavers", ["*beavers"])
+    assert not title_matches("Dune", []) and not title_matches("Dune", ["*"])
+
+
+SELECT_ROWS = [
+    row("t1", "Touch of Evil", at(1, 19), theater="bethesda-row", film_year=1958),
+    row("t2", "The Third Man", at(2, 19), film_year=1949, format="35mm"),
+    row("t3", "Gilda", at(3, 19), film_year=1946),
+    *[row(f"w{i}", "Wild Horse Nine", at(i, 20), theater="avalon", film_year=2026) for i in range(7)],   # a new release: not listed by the rule
+    *[row(f"r{i}", "Blade II", at(i, 12), theater=t, film_year=2002, series="Repertory")
+      for i in range(2) for t in ("regal-laurel", "regal-majestic", "regal-kingstowne")],             # a weekly special (three theaters)
+    row("s1", "$5 Secret Movie 12/15/26", at(1, 19), theater="atlantic-plumbing"),
+]
+
+
+def test_include_and_exclude_choose_the_slides():
+    cfg = load_config()
+    cfg["week"]["max_films"] = 2
+    week = build_week(SELECT_ROWS, DAY, cfg)
+    assert [h.entry.title for h in week.highlights] == ["Touch of Evil", "The Third Man"] and [s.title for s in week.specials] == ["Blade II"]
+    assert [h.entry.title for h in week.runners_up] == ["Gilda"]                # qualified, did not fit
+    assert "$5 Secret Movie" not in str([h.entry.title for h in week.highlights + week.runners_up])   # config: never featured
+
+    week = build_week(SELECT_ROWS, DAY, cfg, include=["Wild Horse Nine", "*blade*", "Casablanca"], exclude=["Touch of Evil"])
+    titles = [h.entry.title for h in week.highlights]
+    assert "Wild Horse Nine" in titles and "Blade II" in titles                 # chosen by hand: in, ahead of the rule
+    assert "Touch of Evil" not in titles + [h.entry.title for h in week.runners_up]
+    assert [s.title for s in week.specials] == ["Blade II"]                     # an included special stays on the cover too
+    assert any("Casablanca" in n for n in week.notes)
+    assert len(week.highlights) == 2                                            # the included films take the places
+
+    assert build_week(SELECT_ROWS, DAY, cfg, exclude=["Blade II"]).specials == []   # excluded: off the cover as well
+
+
+def test_span_overrides_file(tmp_path):
+    from scripts.instagram.lineup import load_span_overrides
+    f = tmp_path / "overrides.yaml"
+    f.write_text('week:\n  "2026-12-14":\n    include: ["Network"]\n    exclude: ["Krampus"]\nweekend: {}\n')
+    assert load_span_overrides("week", DAY, f) == {"include": ["Network"], "exclude": ["Krampus"]}
+    assert load_span_overrides("weekend", DAY, f) == {"include": [], "exclude": []}
+    assert load_span_overrides("week", DAY, tmp_path / "missing.yaml") == {"include": [], "exclude": []}

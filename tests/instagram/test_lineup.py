@@ -138,7 +138,7 @@ def test_caption_has_films_theaters_link_tags_and_credit():
     assert text.startswith("Today in DC · Tuesday, November 24")
     assert "Pick of the day: Touch of Evil (1958, dir. Orson Welles)" in text
     assert "7:15 PM · I Play Rocky (2026) @ Angelika Mosaic · 35mm" in text
-    assert "damovies.org" in text and "Posters: TMDB" in text and "#dcmovies" in text
+    assert "damovies.org" in text and "Posters and synopses: TMDB" in text and "#dcmovies" in text
     assert "Wild Horse Nine" not in text and "The Garden" not in text
     assert len(text) <= LIMIT
 
@@ -192,7 +192,7 @@ def test_week_image_and_caption():
     text = build_week_caption(week, CONFIG)
     assert text.startswith("This week in DC · November 24–30")
     assert "Tue 11/24, 3:30 PM · Touch of Evil (1958) @ Bethesda Row · One day only" in text
-    assert "damovies.org" in text and "Posters: TMDB" in text and len(text) <= LIMIT
+    assert "damovies.org" in text and "Posters and synopses: TMDB" in text and len(text) <= LIMIT
 
 
 def test_weekend_is_friday_through_sunday():
