@@ -75,6 +75,9 @@ story:
   cream: "#F1F2D2"      # its outline and the date pill
   band: "#C1121F"       # the day | theater | time band's text
   excerpt_chars: {feed: 300, tall: 460}
+  # The text on each film slide: tmdb = TMDB's synopsis, falling back to the
+  # theater's own description when TMDB has none | theater = the theater's only
+  synopsis: tmdb
   palette:
     - {bg: "#3E4D40", ink: "#F6F1E4"}
     - {bg: "#DCD6AE", ink: "#1E1C16"}
@@ -89,7 +92,7 @@ caption:
   max_films: 12            # the rest become "…and N more"
   # Instagram shows at most five hashtags per post.
   hashtags: ["#dcmovies", "#washingtondc", "#repertorycinema", "#arthousecinema", "#35mm"]
-  credit: "Posters: TMDB"
+  credit: "Posters and synopses: TMDB"
 
 # The site's data refreshes every morning. A post for today is skipped when
 # today's showtimes were last refreshed longer ago than this.

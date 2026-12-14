@@ -89,15 +89,18 @@ def brand(config: dict[str, Any]) -> str:
     return f'<div class="brand">{flag_svg(small=True, red=red, css_class="flag")}<span class="handle">{esc(handle(config))}</span></div>'
 
 
-def excerpt(text: str | None, limit: int = 300) -> str:
-    """The theater's description without its ticketing notes, cut at a sentence or word near `limit`."""
+def excerpt(text: str | None, limit: int = 300, notes: bool = True) -> str:
+    """The theater's description without its ticketing notes, cut at a sentence or word near `limit`.
+
+    notes=False is for text that has none (a TMDB synopsis): only cut, nothing left out.
+    """
     if not text:
         return ""
     text = re.sub(r"\s+", " ", html_mod.unescape(text)).strip()
     text = re.sub(r"^(\[[^\]]*\]\s*)+", "", text)      # [ORIGINAL TITLE] [ROMANIZED TITLE] before the synopsis
     parts = []
     for p in (p.strip() for p in _SPLIT_RE.split(text) if p and p.strip()):
-        if _NOTE_RE.search(p):
+        if notes and _NOTE_RE.search(p):
             # keep what follows the note's last date, if anything does
             tail = _AFTER_DATE_RE.split(p)[-1].strip() if _AFTER_DATE_RE.search(p) else ""
             if tail and not _NOTE_RE.search(tail):
@@ -202,7 +205,7 @@ def cover_html(label: str, start: date, end: date, films: int, config: dict[str,
 
 
 def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], poster: Path | None = None, fmt: str = "feed",
-              seed: str = "", kicker: str | None = None) -> str:
+              seed: str = "", kicker: str | None = None, synopsis: str | None = None) -> str:
     """Slide `index` (1-based, after the cover) of `total` film slides; `seed` picks the shuffled colour order."""
     e, stop = h.entry, h.entry.best_stop
     colors = slide_colors(config, total, seed)[index - 1]
@@ -214,8 +217,11 @@ def film_html(h: Highlight, index: int, total: int, config: dict[str, Any], post
     meta = " · ".join(x for x in (str(e.year) if e.year else "", f"Dir. {e.director}" if e.director else "",
                                   f"{e.rows[0]['runtime_min']} min" if e.rows and e.rows[0].get("runtime_min") else "") if x)
     limits = (config.get("story") or {}).get("excerpt_chars") or {}
-    words = excerpt(next((r.get("description") for r in e.rows if r.get("description")), None),
-                    int(limits.get(fmt) or (460 if fmt == "tall" else 300)))
+    limit = int(limits.get(fmt) or (460 if fmt == "tall" else 300))
+    # TMDB's synopsis when there is one (story.synopsis: tmdb); else the theater's own text, its ticketing notes left out
+    use_tmdb = ((config.get("story") or {}).get("synopsis") or "tmdb") == "tmdb"
+    words = excerpt(synopsis, limit, notes=False) if (synopsis and use_tmdb) else \
+        excerpt(next((r.get("description") for r in e.rows if r.get("description")), None), limit)
     facts = _facts(h)
     body_parts = []
     if meta:

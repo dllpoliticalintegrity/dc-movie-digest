@@ -50,7 +50,7 @@ jobs:
       - name: Poster cache
         uses: actions/cache@v4
         with:
-          path: .cache/instagram
+          path: .cache/instagram   # posters and synopses
           key: instagram-posters-${{ github.run_id }}
           restore-keys: instagram-posters-
       - name: Build the images and caption

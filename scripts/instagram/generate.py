@@ -16,11 +16,12 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import shutil
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from scripts.instagram import data, posters, render, story
+from scripts.instagram import data, posters, render, story, synopsis
 from scripts.instagram.caption import build_caption, build_week_caption
 from scripts.instagram.lineup import (DayPost, Highlight, build_day, build_week, build_weekend, load_config, load_overrides,
                                       load_span_overrides, weekend_of)
@@ -69,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="week/weekend: films that get no slide and are left off the cover (titles separated by ';')")
     p.add_argument("--no-posters", action="store_true", help="skip TMDB and use the typographic layout")
     p.add_argument("--poster-cache", type=Path, default=posters.DEFAULT_CACHE)
+    p.add_argument("--synopsis-cache", type=Path, default=synopsis.DEFAULT_CACHE)
     p.add_argument("--config", type=Path, help="another config.yaml")
     p.add_argument("--rows", type=Path, help="read screenings from a JSON file instead of Supabase")
     p.add_argument("--save-rows", type=Path, help="also write the fetched screenings to this JSON file")
@@ -153,6 +155,12 @@ def main(argv: list[str] | None = None) -> int:
                                             for span in spans if story_style[span.kind] for h in span.highlights}
     if not a.no_posters:
         span_posters.update({e.key: posters.poster_file(e, a.poster_cache) for e in day_films if e.key not in span_posters})
+    # TMDB synopses for every film that gets a slide (none without TMDB_API_KEY: the theaters' text is used)
+    slide_films = day_films + [h.entry for span in spans if story_style[span.kind] for h in span.highlights]
+    texts = synopsis.synopses(slide_films, a.synopsis_cache)
+    if slide_films:
+        log.info("instagram: TMDB synopses for %d of %d slides%s", len(texts), len({e.key for e in slide_films}),
+                 "" if os.environ.get("TMDB_API_KEY") else " (TMDB_API_KEY not set: the theaters' descriptions are used)")
 
     def batches_for(fmt: str) -> list[list[tuple[str, str]]]:
         """The pages of each set, as (name, html): the day's post first, then each span."""
@@ -162,7 +170,8 @@ def main(argv: list[str] | None = None) -> int:
             day_pages = [("01-cover", story.day_cover_html(day, sorted(day_films, key=lambda e: (e.first, e.title)), config, fmt=fmt,
                                                            ahead=ahead, pick=post.pick))]
             day_pages += [(f"{i + 1:02d}-film", story.film_html(Highlight(entry=e, day=day), i, n, config, span_posters.get(e.key), fmt=fmt,
-                                                                seed=seed, kicker="Pick of the day" if e is post.pick else None))
+                                                                seed=seed, kicker="Pick of the day" if e is post.pick else None,
+                                                                synopsis=texts.get(e.key)))
                           for i, e in enumerate(day_films, start=1)]
         else:
             day_pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster, ahead=ahead, fmt=fmt))]
@@ -175,7 +184,8 @@ def main(argv: list[str] | None = None) -> int:
                 n = len(span.highlights)
                 pages = [(f"{span.kind}-01", story.cover_html(span.label, span.start, span.end, n, config, fmt=fmt, specials=span.specials))]
                 seed = f"{span.kind}-{span.start.isoformat()}"   # the shuffled colours: the same for the same week
-                pages += [(f"{span.kind}-{i + 1:02d}", story.film_html(h, i, n, config, span_posters.get(h.entry.key), fmt=fmt, seed=seed))
+                pages += [(f"{span.kind}-{i + 1:02d}", story.film_html(h, i, n, config, span_posters.get(h.entry.key), fmt=fmt, seed=seed,
+                                                                       synopsis=texts.get(h.entry.key)))
                           for i, h in enumerate(span.highlights, start=1)]
                 out.append(pages)
             else:
