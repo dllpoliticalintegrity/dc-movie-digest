@@ -18,6 +18,23 @@ import { renderSitemap, sitemapUrls } from './sitemap'
 /** Paths with a file extension are assets; anything the asset worker has not already served gets index.html. */
 const looksLikeFile = (pathname: string) => /\.[a-z0-9]{1,8}$/i.test(pathname)
 
+/**
+ * The site's old addresses (custom domains in wrangler.jsonc). Every request
+ * to them is sent permanently to the same path and query on the site address,
+ * so old links and search results land on damovies.org. Asset paths that skip
+ * the Worker (run_worker_first) are still served as is on these hosts; only
+ * pages link to them, and pages redirect.
+ */
+const REDIRECT_HOSTS = new Set(['dcmoviedigest.com', 'www.dcmoviedigest.com'])
+
+function redirectToSite(url: URL): Response {
+  const target = new URL(url.pathname + url.search, REGISTRY.site.url)
+  return new Response(null, {
+    status: 301,
+    headers: { location: target.toString(), 'cache-control': 'public, max-age=86400' },
+  })
+}
+
 async function pageMeta(url: URL, env: Env): Promise<{ meta: PageMeta; jsonLd: JsonLd[] }> {
   const meta = routeMeta(url.pathname, REGISTRY)
   const db = dbFromEnv(env)
@@ -47,6 +64,7 @@ async function sitemap(env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (REDIRECT_HOSTS.has(url.hostname)) return redirectToSite(url)
     if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
     if (url.pathname === '/sitemap.xml') return sitemap(env)
     if (looksLikeFile(url.pathname)) return env.ASSETS.fetch(request)

@@ -25,6 +25,10 @@
   // records). The zone must be in the same account as CLOUDFLARE_ACCOUNT_ID.
   "routes": [
     { "pattern": "damovies.org", "custom_domain": true },
-    { "pattern": "www.damovies.org", "custom_domain": true }
+    { "pattern": "www.damovies.org", "custom_domain": true },
+    // The old name: the Worker answers it with a permanent redirect to
+    // damovies.org (worker/index.ts → REDIRECT_HOSTS).
+    { "pattern": "dcmoviedigest.com", "custom_domain": true },
+    { "pattern": "www.dcmoviedigest.com", "custom_domain": true }
   ]
 }
