@@ -22,7 +22,8 @@ from pathlib import Path
 from typing import Any
 from scripts.instagram import data, posters, render, story
 from scripts.instagram.caption import build_caption, build_week_caption
-from scripts.instagram.lineup import DayPost, Highlight, build_day, build_week, build_weekend, load_config, load_overrides, weekend_of
+from scripts.instagram.lineup import (DayPost, Highlight, build_day, build_week, build_weekend, load_config, load_overrides,
+                                      load_span_overrides, weekend_of)
 from scripts.newsletter.build import ET
 
 log = logging.getLogger(__name__)
@@ -62,6 +63,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, default=Path("out/instagram"), help="output folder; a folder per date is made inside it")
     p.add_argument("--pick", help="title to feature as Pick of the Day (must be in the day's lineup)")
     p.add_argument("--pick-theater", help="theater slug for --pick, when the film plays at several")
+    p.add_argument("--include", action="append", default=[], metavar="TITLES",
+                   help="week/weekend: films that get a slide whatever the rule says (titles separated by ';'; *word* matches part of a title)")
+    p.add_argument("--exclude", action="append", default=[], metavar="TITLES",
+                   help="week/weekend: films that get no slide and are left off the cover (titles separated by ';')")
     p.add_argument("--no-posters", action="store_true", help="skip TMDB and use the typographic layout")
     p.add_argument("--poster-cache", type=Path, default=posters.DEFAULT_CACHE)
     p.add_argument("--config", type=Path, help="another config.yaml")
@@ -109,9 +114,17 @@ def main(argv: list[str] | None = None) -> int:
 
     poster = None if a.no_posters else posters.poster_file(post.pick, a.poster_cache)
     spans = []
-    for wanted, build in ((a.weekend, build_weekend), (a.week, build_week)):
+    split = lambda values: [t.strip() for v in values for t in v.split(";") if t.strip()]   # noqa: E731
+    for wanted, build, kind in ((a.weekend, build_weekend, "weekend"), (a.week, build_week, "week")):
         if wanted:
-            span = build(rows, day, config)
+            first_day = weekend_of(day)[0] if kind == "weekend" else day
+            chosen = load_span_overrides(kind, first_day)          # overrides.yaml, for this carousel's first day
+            span = build(rows, day, config, include=chosen["include"] + split(a.include), exclude=chosen["exclude"] + split(a.exclude))
+            for note in span.notes:
+                log.warning("instagram: %s", note)
+            if span.runners_up:
+                log.info("instagram: %s runners-up (score): %s", kind,
+                         "; ".join(f"{h.entry.title} ({h.entry.score})" for h in span.runners_up[:12]))
             if span.skipped:
                 log.warning("instagram: no %s images: %s", span.kind, span.skipped)
             else:
@@ -203,6 +216,9 @@ def main(argv: list[str] | None = None) -> int:
             "films": [{"title": h.entry.title, "year": h.entry.year, "day": h.day.isoformat(), "first": h.entry.first.isoformat(),
                        "theaters": [s.slug for s in h.entry.stops], "tag": h.tag, "score": h.entry.score, "more_days": h.more_days}
                       for h in span.highlights],
+            # films that qualified but did not fit, best first: the ones to name in include
+            "runners_up": [{"title": h.entry.title, "year": h.entry.year, "day": h.day.isoformat(), "score": h.entry.score,
+                            "theaters": [s.slug for s in h.entry.stops]} for h in span.runners_up],
         }
         if "tall" in image_names:
             record[span.kind]["tiktok"] = image_names["tall"][n]

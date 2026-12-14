@@ -17,6 +17,9 @@ colors:
 #   free            the theater lists it as free (repertory houses only)
 lineup:
   include: [older_film, film_print, restoration, one_night_only, free]
+  # Never featured, in any set (the daily lineup, the week and the weekend).
+  # Whole titles, or *part* of a title; case and punctuation are ignored.
+  exclude: ["*secret movie*", "*sneak peek*"]
   older_film_years: 2
   min_runtime_min: 60      # shorter films (the museum IMAX documentaries) are left out
   style: story             # story: a cover with the lineup, then one film per slide (pick first) | list: the older cards

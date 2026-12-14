@@ -46,6 +46,34 @@ def load_overrides(path: Path | None = None) -> dict[str, Any]:
     return {str(k): v for k, v in (data.get("picks") or {}).items()}
 
 
+def title_matches(title: str | None, patterns: Iterable[str] | None) -> bool:
+    """Whether a film title matches any pattern. Case, spaces and punctuation are ignored;
+    a pattern is the whole title ("The Third Man"), or, with * at either end, part of it ("*sneak peek*")."""
+    t = norm(title)
+    for p in patterns or []:
+        p = (p or "").strip()
+        core = norm(p.strip("*"))
+        if not core:
+            continue
+        if p.startswith("*") and p.endswith("*") and core in t:
+            return True
+        if p.startswith("*") and not p.endswith("*") and t.endswith(core):
+            return True
+        if p.endswith("*") and not p.startswith("*") and t.startswith(core):
+            return True
+        if t == core:
+            return True
+    return False
+
+
+def load_span_overrides(kind: str, start: date, path: Path | None = None) -> dict[str, list[str]]:
+    """include / exclude for one week or weekend carousel, from overrides.yaml (keyed by its first day)."""
+    p = path or HERE / "overrides.yaml"
+    data = (yaml.safe_load(p.read_text()) or {}) if p.exists() else {}
+    entry = ((data.get(kind) or {}).get(start.isoformat())) or {}
+    return {"include": list(entry.get("include") or []), "exclude": list(entry.get("exclude") or [])}
+
+
 def norm(s: str | None) -> str:
     return _NORM_RE.sub("", (s or "").lower())
 
@@ -241,9 +269,12 @@ def _entry(film: Film, day: date, cfg: dict[str, Any]) -> Entry | None:
     if not today:
         return None
     lineup_cfg, pick_cfg = cfg.get("lineup") or {}, cfg.get("pick") or {}
+    if title_matches(film.title, lineup_cfg.get("exclude")):
+        return None
+    forced = title_matches(film.title, lineup_cfg.get("_force"))   # chosen by hand: listed whatever the rule says
     include = set(lineup_cfg.get("include") or [])
     min_runtime = lineup_cfg.get("min_runtime_min") or 0
-    if film.runtime_min and film.runtime_min < min_runtime:
+    if film.runtime_min and film.runtime_min < min_runtime and not forced:
         return None
     stops = _stops(today)
     repertory = any(not s.multiplex for s in stops)
@@ -254,7 +285,7 @@ def _entry(film: Film, day: date, cfg: dict[str, Any]) -> Entry | None:
     if film.days == [day] and repertory:
         film_flags.add("one_night_only")
 
-    if not (film_flags & include):
+    if not (film_flags & include) and not forced:
         # Listed only for what some theaters offer (a print, a restoration, a free show): keep those theaters.
         stops = [s for s in stops if s.flags & include]
         if not stops:
@@ -300,7 +331,7 @@ def build_day(rows: Iterable[dict[str, Any]], day: date, config: dict[str, Any] 
             continue
         if not (first <= local_dt(r["start_at"]).date() <= last):
             continue
-        if t.get("multiplex") and not is_special(r, day.year):
+        if t.get("multiplex") and not is_special(r, day.year) and not title_matches(r["title"], lineup_cfg.get("_force")):
             continue
         kept.append(r)
 
@@ -373,42 +404,65 @@ class WeekPost:
     skipped: str | None = None
     kind: str = "week"      # "week" or "weekend"; also the prefix of its files
     specials: list[Special] = field(default_factory=list)
+    runners_up: list[Highlight] = field(default_factory=list)   # qualified, but not in the carousel (best first)
+    notes: list[str] = field(default_factory=list)
 
     @property
     def label(self) -> str:
         return "This weekend" if self.kind == "weekend" else "This week"
 
 
-def _span(rows: Iterable[dict[str, Any]], start: date, end: date, cfg: dict[str, Any], kind: str) -> WeekPost:
+def _span(rows: Iterable[dict[str, Any]], start: date, end: date, cfg: dict[str, Any], kind: str,
+          include: Iterable[str] = (), exclude: Iterable[str] = ()) -> WeekPost:
     """The best-scoring films from `start` through `end`, each on its best day, in date order.
 
     Every day is chosen with the same lineup rule as the daily post; a film
     listed on several days appears once, on the day it scores highest (the
     earliest of those), with a note of how many other days it plays.
+
+    `include`: titles that get a slide whatever the rule says, ahead of the
+    rest (as long as they play in the span). `exclude`: titles that get no
+    slide and are left off the cover. Both are matched with title_matches.
     """
     rows = list(rows)
-    specials = weekly_specials(rows, start, end, cfg, kind)
-    taken = {f"{norm(s.title)}|{s.year or ''}" for s in specials}   # on the cover; not again as a film slide
-    best: dict[str, Highlight] = {}
-    for offset in range((end - start).days + 1):
-        day = start + timedelta(days=offset)
-        for e in build_day(rows, day, cfg).entries:
-            if e.key in taken:
-                continue
-            h = best.get(e.key)
-            if h is None:
-                best[e.key] = Highlight(entry=e, day=day)
-            else:
-                h.more_days += 1
-                if e.score > h.entry.score:
-                    h.entry, h.day = e, day
-    if not best and not specials:
-        return WeekPost(start=start, end=end, highlights=[], kind=kind,
+    include, exclude = [p for p in include if p], [p for p in exclude if p]
+    notes: list[str] = []
+    specials = [s for s in weekly_specials(rows, start, end, cfg, kind) if not title_matches(s.title, exclude)]
+    taken = {f"{norm(s.title)}|{s.year or ''}" for s in specials if not title_matches(s.title, include)}   # on the cover only
+
+    def collect(day_cfg: dict[str, Any], keep) -> dict[str, Highlight]:
+        found: dict[str, Highlight] = {}
+        for offset in range((end - start).days + 1):
+            day = start + timedelta(days=offset)
+            for e in build_day(rows, day, day_cfg).entries:
+                if not keep(e):
+                    continue
+                h = found.get(e.key)
+                if h is None:
+                    found[e.key] = Highlight(entry=e, day=day)
+                else:
+                    h.more_days += 1
+                    if e.score > h.entry.score:
+                        h.entry, h.day = e, day
+        return found
+
+    chosen: dict[str, Highlight] = {}
+    if include:
+        forced_cfg = {**cfg, "lineup": {**(cfg.get("lineup") or {}), "_force": include}}
+        chosen = collect(forced_cfg, lambda e: title_matches(e.title, include) and not title_matches(e.title, exclude))
+        for p in include:
+            if not any(title_matches(h.entry.title, [p]) for h in chosen.values()):
+                notes.append(f"{kind}: include {p!r} matches no film from {start.isoformat()} through {end.isoformat()}")
+    best = collect(cfg, lambda e: e.key not in taken and e.key not in chosen and not title_matches(e.title, exclude))
+    if not best and not specials and not chosen:
+        return WeekPost(start=start, end=end, highlights=[], kind=kind, notes=notes,
                         skipped=f"no film from {start.isoformat()} through {end.isoformat()} meets the lineup rule")
-    limit = int((cfg.get(kind) or {}).get("max_films") or 12)
-    top = sorted(best.values(), key=lambda h: (-h.entry.score, h.entry.first, h.entry.title))[:limit]
+    limit = max(int((cfg.get(kind) or {}).get("max_films") or 12), len(chosen))
+    ranked = sorted(best.values(), key=lambda h: (-h.entry.score, h.entry.first, h.entry.title))
+    top = list(chosen.values()) + ranked[:max(0, limit - len(chosen))]
     top.sort(key=lambda h: (h.entry.first, h.entry.title))
-    return WeekPost(start=start, end=end, highlights=top, kind=kind, specials=specials)
+    return WeekPost(start=start, end=end, highlights=top, kind=kind, specials=specials,
+                    runners_up=ranked[max(0, limit - len(chosen)):], notes=notes)
 
 
 def weekly_specials(rows: list[dict[str, Any]], start: date, end: date, cfg: dict[str, Any], kind: str) -> list[Special]:
@@ -433,11 +487,12 @@ def weekly_specials(rows: list[dict[str, Any]], start: date, end: date, cfg: dic
     return out[:limit]
 
 
-def build_week(rows: Iterable[dict[str, Any]], start: date, config: dict[str, Any] | None = None) -> WeekPost:
+def build_week(rows: Iterable[dict[str, Any]], start: date, config: dict[str, Any] | None = None,
+               include: Iterable[str] = (), exclude: Iterable[str] = ()) -> WeekPost:
     """Highlights of the week from `start` (week.days days, `start` included)."""
     cfg = config if config is not None else load_config()
     days = int((cfg.get("week") or {}).get("days") or 7)
-    return _span(rows, start, start + timedelta(days=days - 1), cfg, "week")
+    return _span(rows, start, start + timedelta(days=days - 1), cfg, "week", include, exclude)
 
 
 def weekend_of(day: date) -> tuple[date, date]:
@@ -450,8 +505,9 @@ def weekend_of(day: date) -> tuple[date, date]:
     return friday, friday + timedelta(days=2)
 
 
-def build_weekend(rows: Iterable[dict[str, Any]], day: date, config: dict[str, Any] | None = None) -> WeekPost:
+def build_weekend(rows: Iterable[dict[str, Any]], day: date, config: dict[str, Any] | None = None,
+                  include: Iterable[str] = (), exclude: Iterable[str] = ()) -> WeekPost:
     """Highlights of the weekend (Friday, Saturday, Sunday) on or after `day`."""
     cfg = config if config is not None else load_config()
     start, end = weekend_of(day)
-    return _span(rows, start, end, cfg, "weekend")
+    return _span(rows, start, end, cfg, "weekend", include, exclude)
