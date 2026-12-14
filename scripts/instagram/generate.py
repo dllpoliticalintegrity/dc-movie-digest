@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 from scripts.instagram import data, posters, render, story
 from scripts.instagram.caption import build_caption, build_week_caption
-from scripts.instagram.lineup import DayPost, build_day, build_week, build_weekend, load_config, load_overrides, weekend_of
+from scripts.instagram.lineup import DayPost, Highlight, build_day, build_week, build_weekend, load_config, load_overrides, weekend_of
 from scripts.newsletter.build import ET
 
 log = logging.getLogger(__name__)
@@ -116,8 +116,20 @@ def main(argv: list[str] | None = None) -> int:
                 log.warning("instagram: no %s images: %s", span.kind, span.skipped)
             else:
                 spans.append(span)
-    # small list posters: the day's lineup, and any weekly carousel in the "list" style
-    listed = post.entries + [h.entry for span in spans if (config.get(span.kind) or {}).get("style") == "list" for h in span.highlights]
+    lineup_cfg = config.get("lineup") or {}
+    day_story = (lineup_cfg.get("style") or "story") == "story"
+    # The day's carousel in the story style: the pick first, then the rest of the lineup in time order,
+    # as many as a carousel holds after its cover.
+    day_films = []
+    if day_story:
+        room = int(lineup_cfg.get("max_films") or 19)
+        keep = sorted(post.entries, key=lambda e: (e is not post.pick, -e.score, e.first, e.title))[:room]
+        day_films = [post.pick] + sorted((e for e in keep if e is not post.pick), key=lambda e: (e.first, e.title))
+        if len(post.entries) > room:
+            log.info("instagram: %d films today; the carousel keeps the %d with the highest score", len(post.entries), room)
+    # small list posters: the day's lineup and any weekly carousel in the "list" style
+    listed = ([] if day_story else post.entries) + [h.entry for span in spans if (config.get(span.kind) or {}).get("style") == "list"
+                                                    for h in span.highlights]
     thumbs = {} if a.no_posters else posters.thumbnails(listed, a.poster_cache)
 
     lineup_slides = render.slides(post.entries, int((config.get("lineup") or {}).get("per_slide") or 6))
@@ -126,13 +138,24 @@ def main(argv: list[str] | None = None) -> int:
     # the story style puts each film's poster on its own slide, at the larger size
     span_posters = {} if a.no_posters else {h.entry.key: posters.poster_file(h.entry, a.poster_cache)
                                             for span in spans if story_style[span.kind] for h in span.highlights}
+    if not a.no_posters:
+        span_posters.update({e.key: posters.poster_file(e, a.poster_cache) for e in day_films if e.key not in span_posters})
 
     def batches_for(fmt: str) -> list[list[tuple[str, str]]]:
         """The pages of each set, as (name, html): the day's post first, then each span."""
-        day_pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster, ahead=ahead, fmt=fmt))]
-        for i, group in enumerate(lineup_slides, start=1):
-            day_pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(lineup_slides),
-                                                                      thumbs=thumbs, ahead=ahead, fmt=fmt)))
+        if day_story:
+            n = len(day_films)
+            seed = f"day-{day.isoformat()}"
+            day_pages = [("01-cover", story.day_cover_html(day, sorted(day_films, key=lambda e: (e.first, e.title)), config, fmt=fmt,
+                                                           ahead=ahead, pick=post.pick))]
+            day_pages += [(f"{i + 1:02d}-film", story.film_html(Highlight(entry=e, day=day), i, n, config, span_posters.get(e.key), fmt=fmt,
+                                                                seed=seed, kicker="Pick of the day" if e is post.pick else None))
+                          for i, e in enumerate(day_films, start=1)]
+        else:
+            day_pages = [("01-pick", render.pick_html(post.pick, post.pick_stop, day, config, poster, ahead=ahead, fmt=fmt))]
+            for i, group in enumerate(lineup_slides, start=1):
+                day_pages.append((f"{i + 1:02d}-today", render.today_html(group, day, config, page=i, pages=len(lineup_slides),
+                                                                          thumbs=thumbs, ahead=ahead, fmt=fmt)))
         out = [day_pages]
         for span, groups in zip(spans, span_slides):
             if story_style[span.kind]:

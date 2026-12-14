@@ -26,6 +26,12 @@
 <script>
 // Shrink each [data-fit] text until it fits its box (width, and height when the box has one).
 document.fonts.ready.then(() => {
+  // a list that does not fit its box is scaled down as a whole (no item cut off), to 70% at most;
+  // before the per-line fitting below, so a long title is fitted at the list's final size
+  for (const box of document.querySelectorAll('.specials')) {
+    let s = 1
+    while (box.scrollHeight > box.clientHeight + 1 && s > 0.7) { s -= 0.03; box.style.setProperty('--s', s.toFixed(2)) }
+  }
   for (const el of document.querySelectorAll('[data-fit]')) {
     const box = el.closest('[data-fit-box]') || el
     const min = Number(el.dataset.min) || 24
@@ -34,11 +40,6 @@ document.fonts.ready.then(() => {
     const over = () => el.scrollWidth > el.clientWidth + 6 ||
       (box === el ? el.scrollHeight > el.clientHeight + 2 : el.offsetHeight > box.clientHeight)
     while (over() && size > min) { size -= 2; el.style.fontSize = size + 'px' }
-  }
-  // a list that does not fit its box is scaled down as a whole (no item cut off), to 70% at most
-  for (const box of document.querySelectorAll('.specials')) {
-    let s = 1
-    while (box.scrollHeight > box.clientHeight + 1 && s > 0.7) { s -= 0.03; box.style.setProperty('--s', s.toFixed(2)) }
   }
   document.documentElement.dataset.ready = '1'
 })

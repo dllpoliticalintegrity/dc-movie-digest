@@ -19,8 +19,10 @@ lineup:
   include: [older_film, film_print, restoration, one_night_only, free]
   older_film_years: 2
   min_runtime_min: 60      # shorter films (the museum IMAX documentaries) are left out
-  per_slide: 6
-  max_images: 10           # Instagram's carousel limit; the pick is the first image
+  style: story             # story: a cover with the lineup, then one film per slide (pick first) | list: the older cards
+  max_films: 19            # story: films after the cover (Instagram's carousel holds 20 images)
+  per_slide: 6             # list: films per image
+  max_images: 10           # list: images in the carousel, the pick first
 
 # Pick of the Day: the listed film with the highest total. Ties go to the film
 # with a poster, then a repertory house, then an evening show, then the title.

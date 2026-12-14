@@ -142,3 +142,39 @@ def test_a_special_is_tagged_only_when_every_showing_qualifies():
     week = build_week(rows, DAY, CONFIG)
     tags = {s.title: s.tag for s in week.specials}
     assert tags == {"Dune: Part Three": None, "A Christmas Story": "Free"}
+
+
+def test_daily_cover_lists_the_best_of_the_day_with_the_pick():
+    from scripts.instagram.lineup import build_day
+    rows = [row("a", "Matinee Thing", at(0, 10), theater="amc-georgetown", film_year=2001),
+            row("b", "Touch of Evil", at(0, 19), theater="bethesda-row", film_year=1958),
+            row("c", "The Third Man", at(0, 13), film_year=1949, format="35mm")]
+    post = build_day(rows, DAY, CONFIG)
+    entries = sorted(post.entries, key=lambda e: e.first)
+    html = story.day_cover_html(DAY, entries, CONFIG, pick=post.pick)
+    assert "Movies " in html and "Today" in html and "<div class=\"pill\">Monday, Dec 14</div>" in html
+    assert "Playing today" in html and html.count('class="lineup-row"') == len(entries)
+    assert f">{post.pick.title}<span class=\"sp-pick\">" in html and "1:00 PM" in html
+    ahead = story.day_cover_html(DAY, entries, CONFIG, ahead=True, pick=post.pick)
+    assert "Now Playing" in ahead and "Dec 14" in ahead and "Playing Monday" in ahead and "Today" not in ahead
+    assert "<div class=\"pill\">Monday</div>" in ahead                     # the headline already has the date
+
+    cfg = load_config()
+    cfg["story"]["cover_rows"] = 2
+    small = story.day_cover_html(DAY, entries, cfg, pick=post.pick)
+    assert small.count('class="lineup-row"') == 1 and "+2 more inside" in small and f">{post.pick.title}<" in small
+
+
+def test_pick_slide_is_labelled():
+    week = build_week(ROWS, DAY, CONFIG)
+    html = story.film_html(week.highlights[0], 1, 1, CONFIG, kicker="Pick of the day")
+    assert 'class="top has-kicker"' in html and "Pick of the day</div>" in html
+    assert 'class="top has-kicker"' not in story.film_html(week.highlights[0], 1, 1, CONFIG)
+
+
+def test_brand_pages():
+    from scripts.instagram import brand
+    for name, (w, h) in brand.SIZES.items():
+        html = brand.page(name, w, h, CONFIG)
+        assert f"width:{w}px;height:{h}px" in html and ">Da MoVies<" in html and 'class="flag"' in html
+    assert "damovies.org" in brand.page("banner-x-1500x500", 1500, 500, CONFIG)

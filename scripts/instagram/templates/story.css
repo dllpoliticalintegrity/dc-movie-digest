@@ -38,10 +38,27 @@ html, body { margin: 0; width: var(--w); height: var(--h); background: var(--bg)
           font-family: "Nunito", sans-serif; font-weight: 900; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; vertical-align: 3px; }
 .with-specials .follow-line { margin-top: 26px; font-size: 30px; }
 
+/* the daily cover: time | title over theater */
+.lineup .lineup-row { display: grid; grid-template-columns: calc(var(--s) * 150px) minmax(0, 1fr); column-gap: 18px; align-items: baseline; }
+.sp-time { font-family: "Nunito", sans-serif; font-weight: 900; font-size: calc(var(--s) * 28px); color: var(--band); white-space: nowrap; }
+.sp-main { min-width: 0; }
+.sp-pick { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; vertical-align: middle; font-family: "Nunito", sans-serif;
+           font-weight: 900; font-size: calc(var(--s) * 18px); letter-spacing: .1em; text-transform: uppercase; color: var(--band); }
+.sp-pick .star { width: 1.1em; height: 1.1em; }
+.sp-pick .star path { fill: var(--band); stroke: none; }
+.lineup-more { padding-top: calc(var(--s) * 14px); border-top: 2px solid rgba(30,28,22,.12); font-family: "Nunito", sans-serif; font-weight: 900;
+               font-size: calc(var(--s) * 24px); color: var(--band); }
+
 /* ---- film ---- */
 .film { padding: 0; }
 .film .top { position: relative; padding: 92px 96px 0; height: 470px; }
 .film .brand { margin-top: -12px; }
+.kicker-line { margin-top: 26px; display: flex; align-items: center; gap: 10px; font-family: "Nunito", sans-serif; font-weight: 900;
+               font-size: 26px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.kicker-line .star { width: 30px; height: 30px; }
+.kicker-line .star path { fill: var(--accent); stroke: none; }
+.has-kicker .title-box { margin-top: 10px; height: 250px; }
+.tall .has-kicker .title-box { height: 330px; }
 .title-box { margin-top: 46px; width: 600px; height: 290px; display: flex; align-items: flex-end; }
 .title { margin: 0; font-family: "Fraunces", serif; font-weight: 600; font-size: 104px; line-height: 1; letter-spacing: -.015em;
          font-variation-settings: "opsz" 144; width: 100%; }
