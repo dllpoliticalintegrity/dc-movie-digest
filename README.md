@@ -46,7 +46,7 @@ Known gaps, all documented in `theaters.yaml` notes: the Hirshhorn's site blocks
 
 ## Newsletter
 
-`.github/workflows/newsletter.yml` runs every Thursday at 6pm Eastern (22:00 UTC in summer, 23:00 UTC in winter: both are scheduled, and the one that is not 6pm in New York that week skips itself). `python -m scripts.newsletter.publish` reads the screenings from Friday through the Sunday after next and builds a short issue in the format of the original DC Movie Digest: one line per film, "Title @ Theater" linked to the theater's page, under **Weekly Specials** (runs of three or more days, or films at three or more theaters), **This Weekend** and **Next Week**, one list per day, at most eight films a day and two from any one theater. Only repertory screenings are listed (older films, film prints, series and special events, free shows); AMC and Regal only through their special screenings. The scheduled run **sends it** through [Buttondown](https://buttondown.com) (an issue with no screenings in its window is not sent). Copies of the issue (`.md` and `.html`) are attached to the run as an artifact. Buttondown's API takes Markdown and is included on every plan (free to 100 subscribers, then from $9/month).
+`.github/workflows/newsletter.yml` sends two issues a week, both at 6pm Eastern (22:00 UTC in summer, 23:00 UTC in winter: both are scheduled, and the one that is not 6pm in New York that week skips itself): on **Sunday** the week edition, Monday through Sunday (**Weekly Specials**, then **This Week**), and on **Thursday** the weekend edition, Friday through Sunday (**Weekend Specials**, then **This Weekend**). `python -m scripts.newsletter.publish --edition week|weekend` reads those days' screenings and builds a short issue in the format of the original DC Movie Digest: one line per film, "Title @ Theater" linked to the theater's page, specials first (runs of four or more days, every day of the weekend in the weekend edition, or films at three or more theaters), then one list per day, at most eight films a day and two from any one theater. `--edition digest` still builds the older ten-day issue (Friday through the Sunday after next, **This Weekend** and **Next Week**); a manual run of the workflow picks the edition. Only repertory screenings are listed (older films, film prints, series and special events, free shows); AMC and Regal only through their special screenings. The scheduled run **sends it** through [Buttondown](https://buttondown.com) (an issue with no screenings in its window is not sent). Copies of the issue (`.md` and `.html`) are attached to the run as an artifact. Buttondown's API takes Markdown and is included on every plan (free to 100 subscribers, then from $9/month).
 
 Setup:
 
@@ -112,6 +112,7 @@ python -m scripts.data_import.suns.run --dry-run            # fetch + parse, wri
 python -m scripts.data_import.afisilver.run --dry-run --limit 10
 python -m scripts.enrich.tmdb --dry-run                     # needs TMDB_API_KEY
 python -m scripts.newsletter.publish --start 2026-10-16 --out out --no-send   # write the issue, don't post
+python -m scripts.newsletter.publish --edition week --start 2026-10-19 --out out --no-send   # the Sunday issue
 ```
 
 Dry runs need no Supabase credentials. Real runs need `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.

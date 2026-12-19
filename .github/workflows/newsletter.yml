@@ -1,14 +1,24 @@
 name: newsletter
 on:
   schedule:
-    # Thursdays at 6pm Eastern. GitHub's schedules are UTC only, so both offsets are
-    # scheduled and the run whose hour is not 6pm in New York that week skips itself.
-    - cron: "0 22 * * 4"   # 6pm EDT (summer)
-    - cron: "0 23 * * 4"   # 6pm EST (winter)
+    # Two issues a week, both at 6pm Eastern: Sunday's covers the week ahead (Monday to
+    # Sunday), Thursday's the weekend (Friday to Sunday). GitHub's schedules are UTC only,
+    # so both offsets are scheduled and the run whose hour is not 6pm in New York that
+    # week skips itself.
+    - cron: "0 22 * * 0"   # Sunday, 6pm EDT (summer): the week edition
+    - cron: "0 23 * * 0"   # Sunday, 6pm EST (winter): the week edition
+    - cron: "0 22 * * 4"   # Thursday, 6pm EDT (summer): the weekend edition
+    - cron: "0 23 * * 4"   # Thursday, 6pm EST (winter): the weekend edition
   workflow_dispatch:
     inputs:
+      edition:
+        description: "weekend (Friday to Sunday) | week (Monday to Sunday) | digest (the older ten-day issue)"
+        type: choice
+        options: [weekend, week, digest]
+        required: false
+        default: "weekend"
       week:
-        description: "First day the issue covers (YYYY-MM-DD; default tomorrow, a Friday on the scheduled run)"
+        description: "First day the issue covers (YYYY-MM-DD; default the next Friday for weekend, the next Monday for week)"
         required: false
         default: ""
       mode:
@@ -36,7 +46,9 @@ jobs:
           # Decided by which schedule fired, not the clock, so a run GitHub starts late still sends.
           zone=$(TZ=America/New_York date +%Z)
           case "${{ github.event_name }}|${{ github.event.schedule }}|$zone" in
-            "schedule|0 22 * * 4|EDT"|"schedule|0 23 * * 4|EST"|workflow_dispatch*) echo "go=true" >> "$GITHUB_OUTPUT" ;;
+            "schedule|0 22 * * 0|EDT"|"schedule|0 23 * * 0|EST") echo "go=true" >> "$GITHUB_OUTPUT"; echo "edition=week" >> "$GITHUB_OUTPUT" ;;
+            "schedule|0 22 * * 4|EDT"|"schedule|0 23 * * 4|EST") echo "go=true" >> "$GITHUB_OUTPUT"; echo "edition=weekend" >> "$GITHUB_OUTPUT" ;;
+            workflow_dispatch*) echo "go=true" >> "$GITHUB_OUTPUT"; echo "edition=${{ github.event.inputs.edition || 'weekend' }}" >> "$GITHUB_OUTPUT" ;;
             *) echo "go=false" >> "$GITHUB_OUTPUT"; echo "::notice::newsletter: not 6pm in New York on this schedule ($zone); the other schedule sends" ;;
           esac
       - uses: actions/checkout@v4
@@ -49,7 +61,7 @@ jobs:
       - name: Build the issue and send it through Buttondown
         if: steps.gate.outputs.go == 'true'
         run: |
-          ARGS="--out out"
+          ARGS="--out out --edition ${{ steps.gate.outputs.edition }}"
           if [ -n "${{ github.event.inputs.week }}" ]; then ARGS="$ARGS --start ${{ github.event.inputs.week }}"; fi
           # The scheduled run has no inputs: it sends. A manual run can ask for a draft or files only.
           case "${{ github.event.inputs.mode }}" in

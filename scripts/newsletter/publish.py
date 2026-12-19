@@ -1,8 +1,13 @@
 """Build the issue and put it in Buttondown as a draft.
 
-    python -m scripts.newsletter.publish                      # tomorrow (ET) through the Sunday after next
+    python -m scripts.newsletter.publish                      # the coming weekend, Friday to Sunday
+    python -m scripts.newsletter.publish --edition week       # the coming week, Monday to Sunday
+    python -m scripts.newsletter.publish --edition digest     # the older ten-day issue, from tomorrow
     python -m scripts.newsletter.publish --start 2026-10-16 --out out --no-send   # files only
     python -m scripts.newsletter.publish --publish            # send it instead of drafting
+
+The workflow sends the week edition on Sunday evening and the weekend edition
+on Thursday evening.
 
 Buttondown's API (POST https://api.buttondown.com/v1/emails, available on
 every plan) takes the issue as Markdown. With BUTTONDOWN_API_KEY set the issue
@@ -18,7 +23,7 @@ from pathlib import Path
 from typing import Any
 import requests
 import yaml
-from scripts.newsletter.build import DAYS, ET, Issue, build_issue, render_email_html, render_html, render_markdown
+from scripts.newsletter.build import EDITIONS, ET, Issue, build_issue, render_email_html, render_html, render_markdown
 from scripts.shared.supabase import execute, get_supabase_client
 from scripts.shared.theaters import ROOT
 
@@ -31,12 +36,23 @@ def site_settings() -> dict[str, Any]:
     return yaml.safe_load((ROOT / "site.yaml").read_text()) or {}
 
 
-def default_start(today: date | None = None) -> date:
-    """Sent on Thursday, the issue covers Friday through the Sunday after next."""
-    return (today or datetime.now(ET).date()) + timedelta(days=1)
+# the weekday each edition starts on (Monday 0); the digest starts the day after the run
+FIRST_WEEKDAY = {"week": 0, "weekend": 4}
+SLUGS = {"week": "week-of", "weekend": "weekend-of", "digest": "week-of"}
 
 
-def fetch_rows(first_day: date, days: int = DAYS) -> list[dict[str, Any]]:
+def default_start(today: date | None = None, edition: str = "weekend") -> date:
+    """The first day the issue covers: the next Friday for the weekend edition
+    (tomorrow, on the Thursday run), the next Monday for the week edition
+    (tomorrow, on the Sunday run), tomorrow for the digest."""
+    tomorrow = (today or datetime.now(ET).date()) + timedelta(days=1)
+    weekday = FIRST_WEEKDAY.get(edition)
+    if weekday is None:
+        return tomorrow
+    return tomorrow + timedelta(days=(weekday - tomorrow.weekday()) % 7)
+
+
+def fetch_rows(first_day: date, days: int = 10) -> list[dict[str, Any]]:
     sb = get_supabase_client()
     start = ET.localize(datetime.combine(first_day, datetime.min.time()))
     end = start + timedelta(days=days)
@@ -71,9 +87,9 @@ def create_email(issue: Issue, body_html: str, api_key: str, publish: bool = Fal
         "body": "<!-- buttondown-editor-mode: plaintext -->\n" + body_html,
         "status": "about_to_send" if publish else "draft",
         "email_type": "public",
-        "slug": f"week-of-{issue.start.isoformat()}",
+        "slug": f"{SLUGS.get(issue.edition, 'week-of')}-{issue.start.isoformat()}",
         "description": issue.subtitle,
-        "metadata": {"start": issue.start.isoformat(), "films": str(len(issue.films))},
+        "metadata": {"start": issue.start.isoformat(), "films": str(len(issue.films)), "edition": issue.edition},
     }
     headers = {"Authorization": f"Token {api_key}", "Content-Type": "application/json"}
     if publish:
@@ -88,8 +104,11 @@ def create_email(issue: Issue, body_html: str, api_key: str, publish: bool = Fal
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser()
-    p.add_argument("--start", "--week", dest="start", type=date.fromisoformat, help="first day the issue covers (default: tomorrow, ET)")
-    p.add_argument("--days", type=int, default=DAYS)
+    p.add_argument("--edition", choices=sorted(EDITIONS), default="weekend",
+                   help="weekend (Friday to Sunday, the default), week (Monday to Sunday) or digest (ten days)")
+    p.add_argument("--start", "--week", dest="start", type=date.fromisoformat,
+                   help="first day the issue covers (default: the next Friday for weekend, the next Monday for week, tomorrow for digest)")
+    p.add_argument("--days", type=int, help="days the issue covers (default: 3 for weekend, 7 for week, 10 for digest)")
     p.add_argument("--out", type=Path, default=Path("out"), help="where to write the .md / .html copies")
     p.add_argument("--publish", action="store_true", help="send instead of leaving a draft")
     p.add_argument("--no-send", action="store_true", help="only write the files")
@@ -98,9 +117,10 @@ def main(argv: list[str] | None = None) -> int:
     settings = site_settings()
     site = settings.get("url") or "https://damovies.org"
     contact = ((settings.get("newsletter") or {}).get("contact_email") or "").strip() or None
-    start = a.start or default_start()
-    rows = fetch_rows(start, a.days)
-    issue = build_issue(rows, start, a.days)
+    start = a.start or default_start(edition=a.edition)
+    days = a.days or EDITIONS[a.edition]["days"]
+    rows = fetch_rows(start, days)
+    issue = build_issue(rows, start, days, edition=a.edition)
     md_path, _ = write_files(issue, a.out, site, contact)
     log.info("newsletter: %s · %d films, %d showtimes → %s", issue.title, len(issue.films), issue.showtime_count, md_path)
     if not issue.films:
