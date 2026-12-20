@@ -189,3 +189,52 @@ def test_a_day_lists_at_most_eight_films_and_two_per_theater():
     picked = [f.title for f in pick_for_day(ranked, day)]
     assert (PER_DAY, PER_THEATER) == (8, 2)
     assert picked == ["AFI 0", "AFI 1", "Suns 0", "Suns 1", "Shared", "Greenbelt", "Alamo 0", "Alamo 1"]
+
+
+def test_weekend_edition_covers_friday_to_sunday():
+    issue = build_issue(ROWS, START, 3, edition="weekend")
+    assert issue.end == date(2026, 10, 18)
+    assert issue.title == "Movies in DC this weekend: October 16–18"
+    # a special plays every day of the weekend (The Devils) or at three theaters;
+    # Pan's Labyrinth reaches its third theater only on Monday, so it is a Friday entry
+    assert [f.title for f in issue.specials] == ["The Devils"]
+    assert "Pan's Labyrinth" in {f.title for f in issue.weekend[date(2026, 10, 16)]}
+    [(heading, days)] = issue.sections()
+    assert heading == "This Weekend" and [d.day for d in days] == [16, 17, 18]
+    md = render_markdown(issue, "https://damovies.org", "dcmoviedigest@gmail.com")
+    assert md.startswith("# Weekend Specials\n\n- [The Devils (35mm)]")
+    assert "# This Weekend:\n\n## Friday, 10/16\n\n- [Gilda]" in md and "Next Week" not in md
+    assert "Monday" not in md and "Halloween" not in md
+    html = render_email_html(issue)
+    assert 'color:#c1121f;">Weekend Specials</p>' in html and 'color:#c1121f;">This Weekend</p>' in html
+    assert html.count('background:#f2b134;margin:4px 0 12px 0') == 2
+
+
+def test_week_edition_covers_monday_to_sunday_in_one_section():
+    monday = START + timedelta(days=3)
+    issue = build_issue(ROWS, monday, 7, edition="week")
+    assert issue.end == date(2026, 10, 25)
+    assert issue.title == "Movies in DC this week: October 19–25"
+    assert [f.title for f in issue.specials] == ["The Devils"]          # a run of 4+ days
+    [(heading, days)] = issue.sections()
+    assert heading == "This Week" and [d.day for d in days] == [19, 21, 25]
+    md = render_markdown(issue)
+    assert md.startswith("# Weekly Specials\n")
+    assert "# This Week:\n\n## Monday, 10/19\n\n- [King Creole]" in md
+    assert "## Sunday, 10/25\n\n- [The Thing]" in md
+    assert "This Weekend" not in md and "Next Week" not in md
+
+
+def test_week_edition_started_on_a_sunday_still_has_one_section():
+    issue = build_issue(ROWS, START + timedelta(days=2), 7, edition="week")
+    [(heading, days)] = issue.sections()
+    assert heading == "This Week" and min(days).day == 18
+
+
+def test_unknown_edition_is_refused():
+    try:
+        build_issue(ROWS, START, edition="monthly")
+    except ValueError as e:
+        assert "monthly" in str(e)
+    else:
+        raise AssertionError("expected ValueError")

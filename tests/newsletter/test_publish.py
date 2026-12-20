@@ -8,7 +8,16 @@ SETTINGS = {"url": "https://damovies.org", "newsletter": {"username": "damovies"
 
 
 def test_default_start_is_the_day_after_the_send():
-    assert pub.default_start(date(2026, 10, 15)) == date(2026, 10, 16)
+    assert pub.default_start(date(2026, 10, 15)) == date(2026, 10, 16)                      # Thursday → Friday
+    assert pub.default_start(date(2026, 10, 18), edition="week") == date(2026, 10, 19)      # Sunday → Monday
+    assert pub.default_start(date(2026, 10, 15), edition="digest") == date(2026, 10, 16)
+
+
+def test_default_start_finds_the_next_friday_or_monday_on_other_days():
+    assert pub.default_start(date(2026, 10, 13)) == date(2026, 10, 16)                      # Tuesday → Friday
+    assert pub.default_start(date(2026, 10, 16)) == date(2026, 10, 23)                      # Friday → next Friday
+    assert pub.default_start(date(2026, 10, 15), edition="week") == date(2026, 10, 19)      # Thursday → Monday
+    assert pub.default_start(date(2026, 10, 19), edition="week") == date(2026, 10, 26)      # Monday → next Monday
 
 
 def test_files_only_without_an_api_key(monkeypatch, tmp_path, capsys):
@@ -16,7 +25,7 @@ def test_files_only_without_an_api_key(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(pub, "site_settings", lambda: SETTINGS)
     monkeypatch.delenv("BUTTONDOWN_API_KEY", raising=False)
     monkeypatch.setattr(pub, "create_email", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not be called")))
-    assert pub.main(["--start", "2026-10-16", "--out", str(tmp_path)]) == 0
+    assert pub.main(["--start", "2026-10-16", "--out", str(tmp_path), "--edition", "digest"]) == 0
     md = tmp_path / "newsletter-2026-10-16.md"
     assert md.exists() and (tmp_path / "newsletter-2026-10-16.html").exists()
     assert md.read_text().startswith("Movies in DC: October 16–25\nThe Devils, Pan's Labyrinth, Gilda, and much more...\n\n# Weekly Specials")
@@ -36,7 +45,7 @@ def test_creates_a_draft_or_sends(monkeypatch, tmp_path, capsys):
 
     monkeypatch.setattr(pub, "create_email", fake_create)
     assert pub.main(["--start", "2026-10-16", "--out", str(tmp_path)]) == 0
-    assert calls == [("Movies in DC: October 16–25", "k-123", False, "<div style=\"backgr")]
+    assert calls == [("Movies in DC this weekend: October 16–18", "k-123", False, "<div style=\"backgr")]
     assert "draft ready — https://buttondown.com/emails/em_42" in capsys.readouterr().out
     assert pub.main(["--week", "2026-10-16", "--out", str(tmp_path), "--publish"]) == 0   # --week still accepted
     assert calls[-1][2] is True
@@ -78,3 +87,25 @@ def test_create_email_reports_api_errors():
         raise AssertionError("expected RuntimeError")
     assert json.loads(responses.calls[0].request.body)["status"] == "about_to_send"
     assert responses.calls[0].request.headers["X-Buttondown-Live-Dangerously"] == "true"
+
+
+def test_each_edition_asks_for_its_own_days(monkeypatch, tmp_path):
+    asked = []
+    monkeypatch.setattr(pub, "fetch_rows", lambda start, days=10: asked.append((start, days)) or ROWS)
+    monkeypatch.setattr(pub, "site_settings", lambda: SETTINGS)
+    monkeypatch.delenv("BUTTONDOWN_API_KEY", raising=False)
+    assert pub.main(["--edition", "weekend", "--start", "2026-10-16", "--out", str(tmp_path)]) == 0
+    assert pub.main(["--edition", "week", "--start", "2026-10-19", "--out", str(tmp_path)]) == 0
+    assert pub.main(["--edition", "digest", "--start", "2026-10-16", "--out", str(tmp_path)]) == 0
+    assert asked == [(date(2026, 10, 16), 3), (date(2026, 10, 19), 7), (date(2026, 10, 16), 10)]
+    assert (tmp_path / "newsletter-2026-10-19.md").read_text().startswith("Movies in DC this week: October 19–25\n")
+
+
+@responses.activate
+def test_each_edition_has_its_own_slug():
+    responses.post(f"{pub.BUTTONDOWN_API}/emails", json={"id": "em_1", "status": "draft"}, status=201)
+    pub.create_email(pub.build_issue(ROWS, date(2026, 10, 16), 3, edition="weekend"), "x", "k")
+    pub.create_email(pub.build_issue(ROWS, date(2026, 10, 19), 7, edition="week"), "x", "k")
+    slugs = [json.loads(c.request.body)["slug"] for c in responses.calls]
+    editions = [json.loads(c.request.body)["metadata"]["edition"] for c in responses.calls]
+    assert slugs == ["weekend-of-2026-10-16", "week-of-2026-10-19"] and editions == ["weekend", "week"]

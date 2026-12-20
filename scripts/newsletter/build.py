@@ -1,18 +1,21 @@
 """Turn the coming days' screenings into the newsletter issue (pure functions, no I/O).
 
 The format follows the original DC Movie Digest on Substack: short. One line
-per film, "Title @ Theater", linked to the theater's own page, in three
-sections:
+per film, "Title @ Theater", linked to the theater's own page. Two editions go
+out each week (EDITIONS below), plus the older ten-day digest:
 
-    # Weekly Specials          films running several days or at several theaters
-    # This Weekend:            Friday / Saturday / Sunday, one list per day
-    # Next Week:               Monday … Sunday, one list per day
+    week     (sent Sunday)     # Weekly Specials   # This Week:     Monday … Sunday
+    weekend  (sent Thursday)   # Weekend Specials  # This Weekend:  Friday … Sunday
+    digest   (by hand)         # Weekly Specials   # This Weekend:  # Next Week:  (ten days)
+
+Specials are films running several days or at several theaters; the daily
+sections have one list per day.
 
 No showtimes, posters or blurbs: those are on the site. Only repertory
 screenings make the daily lists (older films, film prints, series and special
 events, free shows); multiplexes appear only through their special screenings.
 
-    issue = build_issue(rows, start=date(2026, 10, 16))   # a Friday, 10 days
+    issue = build_issue(rows, start=date(2026, 10, 16), days=3, edition="weekend")
     markdown = render_markdown(issue)                      # what goes to Buttondown
 """
 from __future__ import annotations
@@ -38,6 +41,13 @@ MIN_RUNTIME = 60          # shorter films (the museum IMAX documentaries) are le
 LOTS = 3                  # "Lots of Theaters" from this many distinct names
 # Labels theaters or our scrapers use as catch-alls, not programmes.
 GENERIC_SERIES = {"new releases", "special engagements", "repertory", "re-release", "fathom events"}
+# The issues: how many days each covers, its subject, its specials heading and
+# the heading of its daily lists (None: the digest's This Weekend / Next Week split).
+EDITIONS: dict[str, dict[str, Any]] = {
+    "week":    {"days": 7,    "title": "Movies in DC this week",    "specials": "Weekly Specials",  "daily": "This Week"},
+    "weekend": {"days": 3,    "title": "Movies in DC this weekend", "specials": "Weekend Specials", "daily": "This Weekend"},
+    "digest":  {"days": DAYS, "title": "Movies in DC",              "specials": "Weekly Specials",  "daily": None},
+}
 _NORM_RE = re.compile(r"[^a-z0-9]+")
 
 
@@ -114,16 +124,30 @@ class Issue:
     weekend: dict[date, list[Film]]
     next_week: dict[date, list[Film]]
     showtime_count: int
+    edition: str = "digest"
 
     @property
     def title(self) -> str:
-        return f"Movies in DC: {_range(self.start, self.end)}"
+        return f"{EDITIONS[self.edition]['title']}: {_range(self.start, self.end)}"
+
+    @property
+    def specials_heading(self) -> str:
+        return EDITIONS[self.edition]["specials"]
+
+    def sections(self) -> list[tuple[str, dict[date, list[Film]]]]:
+        """The daily sections in order: one for the week and weekend editions, two for the digest."""
+        daily = EDITIONS[self.edition]["daily"]
+        if daily is None:
+            return [("This Weekend", self.weekend), ("Next Week", self.next_week)]
+        merged = {**self.weekend, **self.next_week}
+        return [(daily, {d: merged[d] for d in sorted(merged)})]
 
     @property
     def subtitle(self) -> str:
         names = [f.title for f in self.specials]
-        for films in list(self.weekend.values()) + list(self.next_week.values()):
-            names.extend(f.title for f in films)
+        for _, days in self.sections():
+            for films in days.values():
+                names.extend(f.title for f in films)
         top: list[str] = []
         for n in names:
             if n not in top:
@@ -190,7 +214,9 @@ def pick_for_day(ranked: list[Film], day: date) -> list[Film]:
     return picked
 
 
-def build_issue(rows: Iterable[dict[str, Any]], start: date, days: int = DAYS) -> Issue:
+def build_issue(rows: Iterable[dict[str, Any]], start: date, days: int = DAYS, edition: str = "digest") -> Issue:
+    if edition not in EDITIONS:
+        raise ValueError(f"unknown edition {edition!r} (one of {', '.join(EDITIONS)})")
     theaters = load_theaters()
     end = start + timedelta(days=days - 1)
     year_now = start.year
@@ -209,7 +235,9 @@ def build_issue(rows: Iterable[dict[str, Any]], start: date, days: int = DAYS) -
 
     # repertory only: an older film, a print, a programme, or a free show; no shorts
     listed = [f for f in films if f.score(year_now) >= 2 and not (f.runtime_min and f.runtime_min < MIN_RUNTIME)]
-    candidates = [f for f in listed if len(f.days) >= SPECIAL_DAYS or len(f.theaters) >= SPECIAL_THEATERS]
+    # in a short issue a film playing every day of it is a special (all three days of a weekend)
+    run_days = min(SPECIAL_DAYS, days)
+    candidates = [f for f in listed if len(f.days) >= run_days or len(f.theaters) >= SPECIAL_THEATERS]
     candidates.sort(key=lambda f: (-f.score(year_now), -len(f.days), f.title))
     specials = candidates[:MAX_SPECIALS]
     daily = [f for f in listed if f not in specials]
@@ -227,7 +255,7 @@ def build_issue(rows: Iterable[dict[str, Any]], start: date, days: int = DAYS) -
     next_week = {d: by_day[d] for d in sorted(by_day) if first_monday is not None and d >= first_monday}
 
     return Issue(start=start, end=end, films=films, specials=specials, weekend=weekend, next_week=next_week,
-                 showtime_count=sum(len(f.showtimes) for f in films))
+                 showtime_count=sum(len(f.showtimes) for f in films), edition=edition)
 
 
 # ---- rendering -------------------------------------------------------------
@@ -280,16 +308,16 @@ def film_line(f: Film, day: date | None = None, site: str = "https://damovies.or
 def render_markdown(issue: Issue, site: str = "https://damovies.org", contact: str | None = None) -> str:
     out: list[str] = []
     if issue.specials:
-        out.append("# Weekly Specials")
+        out.append(f"# {issue.specials_heading}")
         out.append("")
         out.extend(film_line(f, None, site) for f in issue.specials)
         out.append("")
         out.append("---")
         out.append("")
-    for heading, days in (("This Weekend:", issue.weekend), ("Next Week:", issue.next_week)):
+    for heading, days in issue.sections():
         if not days:
             continue
-        out.append(f"# {heading}")
+        out.append(f"# {heading}:")
         out.append("")
         for d, films in days.items():
             if not films:
@@ -361,9 +389,9 @@ def render_email_html(issue: Issue, site: str = "https://damovies.org", contact:
 
     out: list[str] = []
     if issue.specials:
-        out.append(section("Weekly Specials"))
+        out.append(section(issue.specials_heading))
         out.extend(f"<p {FILM}>{_film_html(f, None, site)}</p>" for f in issue.specials)
-    for heading, days in (("This Weekend", issue.weekend), ("Next Week", issue.next_week)):
+    for heading, days in issue.sections():
         if not days:
             continue
         out.append(section(heading))
