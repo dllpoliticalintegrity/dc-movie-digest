@@ -6,7 +6,7 @@ import { formatTime, isoDateString, monthGrid, todayStamp } from '@/lib/dates'
 import { groupByDay, groupByFilm, topFilms, type FilmDay } from '@/lib/films'
 import { theaterCode } from '@/lib/theaters'
 import { FILM_GAUGES } from '@/lib/formats'
-import { ScreeningLink } from './ScreeningLink'
+import { FilmLink } from './ScreeningLink'
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -107,20 +107,19 @@ function CellFilm({ film, onSelect, onExpand }: {
   onSelect: (s: ScreeningRow) => void
   onExpand?: (film: FilmDay) => void
 }) {
-  const first = film.showtimes[0]
   const gauge = film.showtimes.some(s => s.format && FILM_GAUGES.has(s.format))
   const where = Array.from(new Set(film.showtimes.map(s => theaterCode(s.theater)))).join(', ')
   return (
     <li className="calendar_showlink">
-      <ScreeningLink
-        s={first}
-        onOpen={onExpand ? () => onExpand(film) : onSelect}
+      <FilmLink
+        showtimes={film.showtimes}
+        onOpen={() => (onExpand ? onExpand(film) : onSelect(film.showtimes[0]))}
         className="block text-left w-full leading-tight hover:text-marquee"
         title={`${film.film_year ? `${film.title} (${film.film_year})` : film.title} · ${film.showtimes.map(s => formatTime(s.start_at)).join(', ')}`}
       >
         <span className={`font-serif text-[12px] line-clamp-2 ${gauge ? 'text-marquee' : 'text-cream'}`}>{film.title}</span>
         <span className="block font-mono text-[9px] text-muted truncate">{where}</span>
-      </ScreeningLink>
+      </FilmLink>
     </li>
   )
 }

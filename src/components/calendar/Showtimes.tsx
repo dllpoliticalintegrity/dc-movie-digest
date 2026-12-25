@@ -19,15 +19,17 @@ const FOLD_AT = 2
  * stubs, so a film at six theaters does not become twenty chips to read.
  * `fold` shows the first two theaters there and the rest on request.
  */
-export function Showtimes({ showtimes, onSelect, showTheater = true, fold = false }: {
+export function Showtimes({ showtimes, onSelect, showTheater = true, fold = false, note }: {
   showtimes: ScreeningRow[]; onSelect: (s: ScreeningRow) => void; showTheater?: boolean; fold?: boolean
+  /** what sets a showtime apart from the film's others: "subtitled", "open captions" */
+  note?: (s: ScreeningRow) => string | null
 }) {
   const phone = useIsPhone()
   const [unfolded, setUnfolded] = useState(false)
   if (!phone) {
     return (
       <div className="flex flex-wrap gap-1.5">
-        {showtimes.map(s => <ShowtimeChip key={s.id} s={s} onClick={() => onSelect(s)} showTheater={showTheater} />)}
+        {showtimes.map(s => <ShowtimeChip key={s.id} s={s} onClick={() => onSelect(s)} showTheater={showTheater} note={note?.(s)} />)}
       </div>
     )
   }
@@ -48,11 +50,12 @@ export function Showtimes({ showtimes, onSelect, showTheater = true, fold = fals
                 key={s.id}
                 s={s}
                 onOpen={onSelect}
-                label={[formatTime(s.start_at), theaterName(theater), worthNaming(s.format) ? formatLabel(s.format) : null].filter(Boolean).join(', ')}
+                label={[formatTime(s.start_at), theaterName(theater), worthNaming(s.format) ? formatLabel(s.format) : null, note?.(s)].filter(Boolean).join(', ')}
                 className={`inline-flex min-h-11 min-w-[4.5rem] items-center justify-center gap-1.5 border border-dashed border-marquee/50 bg-screen px-3 font-mono text-sm text-marquee active:bg-marquee active:text-screen ${isPast(s.start_at) ? 'opacity-50' : ''}`}
               >
                 {formatTime(s.start_at)}
                 {worthNaming(s.format) && <FormatBadge format={s.format} />}
+                {note?.(s) && <span className="text-xs text-muted">{note(s)}</span>}
               </ScreeningLink>
             ))}
           </div>

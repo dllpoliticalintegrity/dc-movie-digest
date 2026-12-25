@@ -10,14 +10,15 @@
  * It also answers /sitemap.xml from the registry and the upcoming screenings,
  * and sends www.damovies.org to the bare domain.
  */
-import { routeMeta, screeningMeta, type PageMeta } from '../src/lib/seo'
-import { isOnlineOnly, movieTheaterLd, screeningEventLd, siteLd, type JsonLd } from '../src/lib/jsonld'
-import { specialsOrFilter } from '../src/lib/specials'
+import { filmMeta, routeMeta, screeningMeta, type PageMeta } from '../src/lib/seo'
+import { isOnlineOnly, movieLd, movieTheaterLd, screeningEventLd, siteLd, type JsonLd } from '../src/lib/jsonld'
+import { isListedByDefault, specialsOrFilter } from '../src/lib/specials'
+import { FEW_SHOWTIMES, LISTED_DAYS, filmFacts, filmPath, resolveFilm, type Film } from '../src/lib/filmPages'
 import { REGISTRY, SOURCES } from './registry'
 import { applyBody, applyMeta } from './html'
 import { renderBody, type BodyInput } from './body'
 import { dcMidnight, isoDateString, localDateKey, startOfIsoWeek, todayStamp } from '../src/lib/dates'
-import { dbFromEnv, fetchBetween, fetchScreening, fetchUpcomingAt, fetchUpcomingStubs, type Db, type ScreeningLd } from './supabase'
+import { dbFromEnv, fetchBetween, fetchScreening, fetchUpcomingAt, fetchUpcomingStubs, filmFetcher, type Db, type ScreeningLd } from './supabase'
 import { renderSitemap, sitemapUrls } from './sitemap'
 
 /** Paths with a file extension are assets; anything the asset worker has not already served gets index.html. */
@@ -69,6 +70,51 @@ function nextMonth(yyyymm: string): string {
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
 }
 
+/** Theaters whose schedule runs to hundreds of showtimes send this many as events: enough to say what is on. */
+const MAX_EVENTS = 50
+
+/** The film at /films/<slug>: undefined when the database could not be read, null when there is no such film. */
+async function findFilm(db: Db | null, slug: string, now: Date): Promise<Film<ScreeningLd> | null | undefined> {
+  if (!db) return undefined
+  try {
+    return await resolveFilm(slug, filmFetcher(db), now)
+  } catch {
+    return undefined
+  }
+}
+
+async function filmPage(meta: PageMeta, slug: string, db: Db | null, now: Date): Promise<Page> {
+  const film = await findFilm(db, slug, now)
+  if (!film) {
+    // a failed lookup says nothing about the film: ask crawlers to come back
+    const m: PageMeta = film === null
+      ? { ...meta, title: `Film not found | ${REGISTRY.site.name}`, description: 'No showtimes for a film by that name around Washington, DC in the last month or coming up.', noindex: true, status: 404 }
+      : { ...meta, status: db ? 503 : 200 }
+    return { meta: m, jsonLd: [], body: { kind: 'text', meta: m } }
+  }
+  const facts = filmFacts(film, now)
+  const m = filmMeta(film, facts, REGISTRY)
+  return { meta: m, jsonLd: [movieLd(film, facts, REGISTRY)], body: { kind: 'film', meta: m, film, facts } }
+}
+
+/**
+ * Whether an upcoming screening's page should name its film's page as
+ * canonical, and so stay out of the index: it is one of many showtimes of the
+ * film, or an ordinary showtime at a chain. The sitemap goes by the same count.
+ */
+async function canonicalFilm(row: ScreeningLd, db: Db, now: Date): Promise<string | null> {
+  const slug = filmPath([row])?.slice('/films/'.length)
+  const film = slug ? await findFilm(db, slug, now) : null
+  if (!film?.slug) return null
+  const until = now.getTime() + LISTED_DAYS * DAY
+  const listedByDefault = film.rows.filter(r => {
+    const t = new Date(r.start_at).getTime()
+    return t >= now.getTime() && t < until && isListedByDefault(r, multiplexes(), now)
+  })
+  const many = listedByDefault.length > FEW_SHOWTIMES || !isListedByDefault(row, multiplexes(), now)
+  return many ? `/films/${film.slug}` : null
+}
+
 async function page(url: URL, env: Env): Promise<Page> {
   const meta = routeMeta(url.pathname, REGISTRY)
   const db = dbFromEnv(env)
@@ -84,9 +130,13 @@ async function page(url: URL, env: Env): Promise<Page> {
     }
     // once its day is over a screening stays readable for old links, but out of the index and no longer an event
     const past = localDateKey(row.start_at) < localDateKey(now.toISOString())
-    const m: PageMeta = past ? { ...screeningMeta(row, REGISTRY), noindex: true } : screeningMeta(row, REGISTRY)
+    const own = screeningMeta(row, REGISTRY)
+    const filmsPage = past || !db ? null : await canonicalFilm(row, db, now)
+    const m: PageMeta = past ? { ...own, noindex: true } : filmsPage ? canonicalAt(own, filmsPage) : own
     return { meta: m, jsonLd: past || isOnlineOnly(row) ? [] : [screeningEventLd(row, REGISTRY)], body: { kind: 'screening', meta: m, screening: row } }
   }
+
+  if (meta.filmSlug) return filmPage(meta, meta.filmSlug, db, now)
 
   const [, head, arg] = url.pathname.replace(/\/+$/, '').split('/')
   switch (head ?? '') {
@@ -116,7 +166,7 @@ async function page(url: URL, env: Env): Promise<Page> {
       const theater = arg ? REGISTRY.theaters.find(t => t.slug === arg) : undefined
       if (!theater) return { meta, jsonLd: [], body: { kind: 'theaters', meta } }
       const upcoming = db ? await fetchUpcomingAt(db, theater.slug, now) : []
-      return { meta, jsonLd: [movieTheaterLd(theater, upcoming, REGISTRY)], body: { kind: 'theater', meta, theater, upcoming } }
+      return { meta, jsonLd: [movieTheaterLd(theater, upcoming.slice(0, MAX_EVENTS), REGISTRY)], body: { kind: 'theater', meta, theater, upcoming } }
     }
     case 'areas': {
       const area = arg ? REGISTRY.areas.find(a => a.slug === arg) : undefined
@@ -134,7 +184,7 @@ async function page(url: URL, env: Env): Promise<Page> {
 
 async function sitemap(env: Env): Promise<Response> {
   const db = dbFromEnv(env)
-  const stubs = db ? await fetchUpcomingStubs(db, specialsOrFilter(multiplexes()), new Date()) : []
+  const stubs = db ? await fetchUpcomingStubs(db, specialsOrFilter(multiplexes()), new Date(), LISTED_DAYS) : []
   return new Response(renderSitemap(sitemapUrls(REGISTRY, stubs)), {
     headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
   })
@@ -163,6 +213,7 @@ export default {
       return Response.redirect(url.toString(), 301)
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
+    if (/^\/films\/?$/.test(url.pathname)) return redirectToSite(new URL('/', url))   // the poster wall is the list of films
     if (url.pathname === '/sitemap.xml') return sitemap(env)
     if (looksLikeFile(url.pathname)) return file(request, env)
 

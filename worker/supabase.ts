@@ -4,11 +4,15 @@
  * level security makes the table read-only for it).
  */
 import type { SeoScreening } from '../src/lib/seo'
+import type { FilmFetcher, FilmFields } from '../src/lib/filmPages'
 
-export type ScreeningLd = SeoScreening & { url: string | null; end_at: string | null }
-export type ScreeningStub = { id: string }
+export type ScreeningLd = SeoScreening & FilmFields & { url: string | null; end_at: string | null }
+export type ScreeningStub = FilmFields & { id: string }
 
-export const SCREENING_FIELDS = 'id,title,film_year,director,runtime_min,format,series,description,start_at,end_at,theater,url,cost_text,poster_url,tmdb_poster'
+export const SCREENING_FIELDS = 'id,title,film_year,director,runtime_min,format,series,description,start_at,end_at,theater,url,cost_text,poster_url,tmdb_poster,tmdb_id'
+
+/** Supabase returns at most this many rows at a time. */
+const PAGE = 1000
 
 export type Db = { url: string; key: string }
 
@@ -38,22 +42,20 @@ export async function fetchScreening(db: Db, id: string): Promise<ScreeningLd | 
   return rows?.[0] ?? null
 }
 
-/** Upcoming screenings at one theater, soonest first. */
-export async function fetchUpcomingAt(db: Db, theater: string, now: Date, days = 30, limit = 50): Promise<ScreeningLd[]> {
+/** Upcoming screenings at one theater, soonest first: a chain theater has some twenty a day. */
+export async function fetchUpcomingAt(db: Db, theater: string, now: Date, days = 30, limit = PAGE): Promise<ScreeningLd[]> {
   const to = new Date(now.getTime() + days * 86_400_000)
   const q = `select=${SCREENING_FIELDS}&theater=eq.${encodeURIComponent(theater)}&start_at=gte.${now.toISOString()}&start_at=lt.${to.toISOString()}&order=start_at.asc,id.asc&limit=${limit}`
   return (await restGet<ScreeningLd>(db, q, 600)) ?? []
 }
 
-const PAGE = 1000
-
-/** ids of the upcoming screenings the site lists by default (multiplexes only through their specials). */
+/** The upcoming screenings the site lists by default (multiplexes only through their specials). */
 export async function fetchUpcomingStubs(db: Db, specialsOr: string | null, now: Date, days = 30, max = 5000): Promise<ScreeningStub[]> {
   const to = new Date(now.getTime() + days * 86_400_000)
   const out: ScreeningStub[] = []
   for (let offset = 0; offset < max; offset += PAGE) {
     const q = [
-      'select=id',
+      'select=id,title,film_year,tmdb_id',
       `start_at=gte.${now.toISOString()}`,
       `start_at=lt.${to.toISOString()}`,
       specialsOr ? `or=(${specialsOr})` : null,
@@ -100,6 +102,31 @@ export async function fetchBetween(
       if (offset === 0) return null
       break
     }
+    out.push(...rows)
+    if (rows.length < PAGE) break
+  }
+  return out
+}
+
+/** The most screenings of one film to read: a blockbuster's fortnight at every chain theater. */
+const MAX_FILM_ROWS = 5000
+
+/** One film's screenings by title or TMDB id (see resolveFilm). Throws when the database could not be read. */
+export const filmFetcher = (db: Db): FilmFetcher<ScreeningLd> => async ({ pattern, tmdbId, from, to }) => {
+  const match = encodeURIComponent(pattern)
+  const out: ScreeningLd[] = []
+  for (let offset = 0; offset < MAX_FILM_ROWS; offset += PAGE) {
+    const q = [
+      `select=${SCREENING_FIELDS}`,
+      tmdbId ? `tmdb_id=eq.${tmdbId}&title=not.imatch.${match}` : `title=imatch.${match}`,
+      `start_at=gte.${from.toISOString()}`,
+      to ? `start_at=lt.${to.toISOString()}` : null,
+      'order=start_at.asc,id.asc',
+      `limit=${PAGE}`,
+      `offset=${offset}`,
+    ].filter(Boolean).join('&')
+    const rows = await restGet<ScreeningLd>(db, q, 600)
+    if (!rows) throw new Error('screenings could not be read')
     out.push(...rows)
     if (rows.length < PAGE) break
   }

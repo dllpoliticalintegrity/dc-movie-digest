@@ -9,7 +9,7 @@ import { FormatBadge } from '@/components/calendar/FormatBadge'
 import { PosterArt } from '@/components/posters/PosterArt'
 import { sharedImages } from '@/lib/posters'
 import { FilmPopout } from '@/components/posters/FilmPopout'
-import { ScreeningLink } from '@/components/calendar/ScreeningLink'
+import { FilmLink } from '@/components/calendar/ScreeningLink'
 import { useFilterState } from '@/hooks/useFilterState'
 import { useWeekNavigation } from '@/hooks/useWeekNavigation'
 import { useScreeningsForWeek } from '@/hooks/useScreenings'
@@ -128,8 +128,8 @@ function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlyS
   const count = `${film.showtimes.length} showtime${film.showtimes.length === 1 ? '' : 's'}`
   return (
     <li data-over={over || undefined}>
-      <ScreeningLink
-        s={film.showtimes[0]}
+      <FilmLink
+        showtimes={film.showtimes}
         onOpen={onOpen}
         label={`${film.title}${film.film_year ? ` (${film.film_year})` : ''}: ${count} this week${over ? ', all passed' : ''}`}
         className="group block w-full text-left"
@@ -142,7 +142,7 @@ function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlyS
         <div className="font-mono text-[10px] text-muted max-sm:text-[11px]">
           {film.film_year ? `${film.film_year} · ` : ''}{over ? 'no more showtimes this week' : `${count} · ${theaters} theater${theaters === 1 ? '' : 's'}`}
         </div>
-      </ScreeningLink>
+      </FilmLink>
     </li>
   )
 }

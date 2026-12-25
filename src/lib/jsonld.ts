@@ -8,6 +8,8 @@
 import type { SeoRegistry, SeoScreening, SeoTheater } from './seo'
 import { formatLabel } from './formats'
 import { dcIso } from './dates'
+import type { Film, FilmDetails, FilmFacts } from './filmPages'
+import { theaterAbout } from './theaterInfo'
 
 export type JsonLd = Record<string, unknown>
 
@@ -50,7 +52,7 @@ export function directorLd(director: string): JsonLd | JsonLd[] {
 }
 
 /** The poster, from TMDB at 780 pixels wide: search engines want event images of at least 720, and the site's own are 342. */
-function posterUrl(s: SeoScreening): string | null {
+function posterUrl(s: Pick<SeoScreening, 'tmdb_poster' | 'poster_url'>): string | null {
   const url = s.tmdb_poster || s.poster_url
   return url ? url.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+\//, '$1w780/') : null
 }
@@ -68,7 +70,7 @@ function offerFacts(cost: string | null): JsonLd {
   return price === undefined ? {} : { price, priceCurrency: 'USD' }
 }
 
-function movieNode(s: SeoScreening): JsonLd {
+function movieNode(s: Pick<SeoScreening, 'title' | 'film_year' | 'director' | 'runtime_min' | 'tmdb_poster' | 'poster_url'>): JsonLd {
   const movie: JsonLd = { '@type': 'Movie', name: s.title }
   if (s.film_year) movie.dateCreated = String(s.film_year)
   if (s.director) movie.director = directorLd(s.director)
@@ -76,6 +78,17 @@ function movieNode(s: SeoScreening): JsonLd {
   const poster = posterUrl(s)
   if (poster) movie.image = poster
   return movie
+}
+
+/** The film a film page is about. Its screenings are events on their own pages. */
+export function movieLd(film: Film<FilmDetails>, facts: FilmFacts<FilmDetails>, reg: SeoRegistry): JsonLd {
+  const node: JsonLd = {
+    '@context': 'https://schema.org',
+    ...movieNode({ title: film.title, film_year: film.film_year, director: facts.director, runtime_min: facts.runtime_min, tmdb_poster: facts.poster, poster_url: null }),
+    url: `${site(reg)}/films/${film.slug}`,
+  }
+  if (facts.description) node.description = facts.description
+  return node
 }
 
 /** One screening as a ScreeningEvent. `theater` may be missing for a slug the registry no longer has. */
@@ -107,7 +120,8 @@ export function screeningEventLd(s: SeoScreening & { url?: string | null; end_at
 /** A theater with its upcoming screenings as events. */
 export function movieTheaterLd(t: SeoTheater, upcoming: Array<SeoScreening & { url?: string | null; end_at?: string | null }>, reg: SeoRegistry): JsonLd {
   const node: JsonLd = { '@context': 'https://schema.org', ...theaterNode(t, reg) }
-  if (t.notes) node.description = t.notes
+  const about = theaterAbout(t)
+  if (about) node.description = about
   const events = upcoming.filter(s => !isOnlineOnly(s))
   if (events.length) node.event = events.map(s => screeningEventLd(s, reg, false))
   return node

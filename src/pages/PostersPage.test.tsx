@@ -60,7 +60,7 @@ describe('PostersPage', () => {
   it('a poster opens the film\'s showtimes for the week, grouped by day', () => {
     renderAt('/posters/2026-11-16')
     const poster = screen.getByRole('link', { name: /^Chinatown \(1974\): 2 showtimes this week/ })
-    expect(poster).toHaveAttribute('href', expect.stringMatching(/^\/screening\//))
+    expect(poster).toHaveAttribute('href', expect.stringMatching(/^\/films\//))
     fireEvent.click(poster)
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveTextContent('Chinatown (1974)')

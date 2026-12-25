@@ -19,7 +19,6 @@ export function AreaPage() {
           <li key={t.slug}><Link to={`/theaters/${t.slug}`} className="underline text-muted hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:border max-sm:border-line max-sm:bg-card max-sm:px-3 max-sm:text-sm max-sm:text-cream max-sm:no-underline">{t.short_name}</Link></li>
         ))}
       </ul>
-      <h2 className="font-mono text-[10px] uppercase tracking-widest text-marquee border-b border-line pb-1 max-sm:font-display max-sm:text-xl max-sm:normal-case max-sm:tracking-wide mt-6">Upcoming</h2>
       {theaters.length === 0
         ? <EmptyState message="NO THEATERS YET" hint="No covered theater in this area." />
         : <UpcomingAt theaters={theaters.map(t => t.slug)} showTheater multiplex="specials" />}

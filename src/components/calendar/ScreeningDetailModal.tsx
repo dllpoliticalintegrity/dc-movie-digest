@@ -3,6 +3,7 @@ import type { ScreeningRow } from '@/lib/supabase-types'
 import { directionsUrl, theaterBySlug } from '@/lib/theaters'
 import { formatLabel } from '@/lib/formats'
 import { filmTitle } from '@/lib/films'
+import { filmPath } from '@/lib/filmPages'
 import { formatDateline } from '@/lib/dates'
 import { Dialog } from '@/components/layout/Dialog'
 
@@ -16,6 +17,7 @@ export function ScreeningDetailModal({ screening, onClose }: { screening: Screen
     formatLabel(screening.format),
     screening.cost_text,
   ].filter(Boolean).join(' · ')
+  const page = filmPath([screening])
   const cta = 'underline text-marquee hover:text-cream max-sm:flex max-sm:min-h-12 max-sm:flex-1 max-sm:items-center max-sm:justify-center max-sm:bg-marquee max-sm:text-base max-sm:font-semibold max-sm:text-screen max-sm:no-underline max-sm:active:bg-cream'
 
   return (
@@ -47,6 +49,9 @@ export function ScreeningDetailModal({ screening, onClose }: { screening: Screen
         </div>
       )}
       {screening.description && <p className="font-serif text-base mt-4 leading-relaxed text-cream/90 max-sm:mt-2">{screening.description}</p>}
+      {page && (
+        <Link to={page} className="mt-4 inline-block font-mono text-xs underline text-muted hover:text-marquee max-sm:mt-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:text-sm">all showtimes for this film →</Link>
+      )}
     </Dialog>
   )
 }

@@ -14,7 +14,7 @@ const env: Env = { ASSETS, SUPABASE_URL: 'https://db.example.supabase.co', SUPAB
 const row = {
   id: '11111111-2222-3333-4444-555555555555', title: 'Chinatown', film_year: 1974, director: 'Roman Polanski', runtime_min: 130, format: '35mm',
   series: null, description: 'Jake takes a case.', start_at: '2026-10-17T23:30:00Z', end_at: null, theater: 'afi-silver', url: 'https://silver.afi.com/x',
-  cost_text: '$13', poster_url: null, tmdb_poster: 'https://image.tmdb.org/t/p/w342/x.jpg',
+  cost_text: '$13', poster_url: null, tmdb_poster: 'https://image.tmdb.org/t/p/w342/x.jpg', tmdb_id: 829,
 }
 
 const get = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://damovies.org${path}`, init), env)
@@ -78,11 +78,12 @@ describe('worker', () => {
     rest.mockResolvedValueOnce(new Response(JSON.stringify([row])))
     const res = await get(`/screening/${row.id}`)
     const html = await res.text()
-    expect(rest).toHaveBeenCalledTimes(1)
     const [url, init] = rest.mock.calls[0] as [string, RequestInit & { headers: Record<string, string> }]
-    expect(url).toBe(`https://db.example.supabase.co/rest/v1/screenings?select=id,title,film_year,director,runtime_min,format,series,description,start_at,end_at,theater,url,cost_text,poster_url,tmdb_poster&id=eq.${row.id}&limit=1`)
+    expect(url).toBe(`https://db.example.supabase.co/rest/v1/screenings?select=id,title,film_year,director,runtime_min,format,series,description,start_at,end_at,theater,url,cost_text,poster_url,tmdb_poster,tmdb_id&id=eq.${row.id}&limit=1`)
     expect(init.headers.apikey).toBe('anon')
     expect(res.status).toBe(200)
+    expect(html).toContain(`<link rel="canonical" href="https://damovies.org/screening/${row.id}" />`)
+    expect(html).toContain('<a href="/films/chinatown-1974" class="underline">All showtimes for Chinatown</a>')
     expect(html).toContain('<title>Chinatown (1974) at AFI Silver, Sat, Oct 17, 7:30pm | Da MoVies</title>')
     expect(html).toContain('<meta property="og:image" content="https://image.tmdb.org/t/p/w342/x.jpg" />')
     expect(html).toContain('"@type":"ScreeningEvent","name":"Chinatown (1974)"')
@@ -93,17 +94,81 @@ describe('worker', () => {
     expect(html).toContain('<a href="https://silver.afi.com/x" rel="noreferrer" class="underline">Tickets &amp; details →</a>')
   })
 
-  it('lists the coming week\'s films on the home page, linked to their screenings', async () => {
-    rest.mockResolvedValueOnce(new Response(JSON.stringify([row, { ...row, id: 'b2', start_at: '2026-10-18T23:30:00Z' }, { ...row, id: 'c3', title: 'Vertigo <1958>', film_year: 1958 }])))
+  it('lists the coming week\'s films on the home page, linked to their pages', async () => {
+    rest.mockResolvedValueOnce(new Response(JSON.stringify([row, { ...row, id: 'b2', start_at: '2026-10-18T23:30:00Z' }, { ...row, id: 'c3', title: 'Vertigo <1958>', film_year: 1958, tmdb_id: 426 }])))
     const html = await (await get('/')).text()
     const q = decodeURIComponent(String(rest.mock.calls[0][0]))
     expect(q).toContain('select=id,title,')
     expect(q).toContain('&or=(theater.not.in.(')
     expect(html).toContain('<h1 class="border-y-4')
-    expect(html).toContain('<a href="/screening/11111111-2222-3333-4444-555555555555" class="underline text-cream">Chinatown (1974)</a>')
+    expect(html).toContain('<a href="/films/chinatown-1974" class="underline text-cream">Chinatown (1974)</a>')
     expect(html).toContain('2 showtimes at AFI Silver')
     expect(html).toContain('Vertigo &lt;1958&gt; (1958)')
     expect(html).not.toContain('Vertigo <1958>')
+  })
+
+  describe('film pages', () => {
+    /** Answers title lookups with `rows` that start in the span asked for; TMDB lookups find nothing more. */
+    const serve = (rows: Array<typeof row>) => rest.mockImplementation(async (input: string) => {
+      const q = new URL(input).searchParams
+      const [from, to] = ['gte', 'lt'].map(op => q.getAll('start_at').find(v => v.startsWith(`${op}.`))?.slice(op.length + 1))
+      if (q.get('id')) return new Response(JSON.stringify(rows.slice(0, 1)))
+      const found = q.get('tmdb_id') ? [] : rows.filter(r => r.start_at >= from! && (!to || r.start_at < to))
+      return new Response(JSON.stringify(found))
+    })
+    const run = (n: number, extra: Partial<typeof row> = {}) =>
+      Array.from({ length: n }, (_, i) => ({ ...row, ...extra, id: i ? `s${i}` : row.id, start_at: `2026-10-${17 + i}T23:30:00Z` }))
+    const canonical = (html: string) => /rel="canonical" href="([^"]*)"/.exec(html)?.[1]
+
+    it('describes the film and lists its showtimes and theaters', async () => {
+      serve([...run(2), { ...row, id: 'x', theater: 'suns-cinema', title: 'Chinatown (Subtitled)', start_at: '2026-10-19T23:30:00Z' }])
+      const res = await get('/films/chinatown-1974')
+      const html = await res.text()
+      expect(res.status).toBe(200)
+      expect(res.headers.get('x-robots-tag')).toBeNull()
+      expect(html).toContain('<title>Chinatown (1974) showtimes in Washington, DC | Da MoVies</title>')
+      expect(canonical(html)).toBe('https://damovies.org/films/chinatown-1974')
+      expect(html).toContain('"@type":"Movie","name":"Chinatown","dateCreated":"1974"')
+      expect(html).toContain('Chinatown (1974)</h1>')
+      expect(html).toContain('3 showtimes at 2 DC-area theaters, Sat, Oct 17 to Mon, Oct 19')
+      expect(html).toContain('<a href="/theaters/suns-cinema"')
+      expect(html).toContain('· Suns Cinema · 35mm · subtitled')
+      expect(String(rest.mock.calls[1][0])).toContain('tmdb_id=eq.829&title=not.imatch.')
+    })
+
+    it('names the film\'s main address as canonical under its other spellings', async () => {
+      serve([...run(1), ...run(1, { title: 'Roman Polanski\'s Chinatown' })])
+      expect(canonical(await (await get('/films/chinatown')).text())).toBe('https://damovies.org/films/chinatown-1974')
+    })
+
+    it('stays up but out of the index when the film is not showing, and is 404 when unknown', async () => {
+      serve([{ ...row, start_at: '2026-10-01T23:30:00Z' }])
+      const res = await get('/films/chinatown-1974')
+      expect([res.status, res.headers.get('x-robots-tag')]).toEqual([200, 'noindex'])
+      expect(await res.text()).toContain('No showtimes right now. Last shown in the DC area on Thu, Oct 1.')
+      serve([])
+      for (const path of ['/films/chinatown-1974', '/films/a.*b', '/films/Chinatown']) expect((await get(path)).status, path).toBe(404)
+    })
+
+    it('asks crawlers to come back when the database fails', async () => {
+      rest.mockImplementation(async () => new Response('timeout', { status: 500 }))
+      const res = await get('/films/chinatown-1974')
+      expect([res.status, res.headers.get('x-robots-tag')]).toEqual([503, null])
+    })
+
+    it('is canonical for the screenings of a film with many, and for ordinary showtimes at a chain', async () => {
+      const of = async (rows: Array<typeof row>) => { serve(rows); return canonical(await (await get(`/screening/${row.id}`)).text()) }
+      const own = `https://damovies.org/screening/${row.id}`
+      expect(await of(run(3))).toBe(own)
+      expect(await of(run(4))).toBe('https://damovies.org/films/chinatown-1974')
+      expect(await of(run(1, { theater: 'amc-georgetown', film_year: 2026, format: 'digital' }))).toBe('https://damovies.org/films/chinatown-2026')
+      expect(await of(run(1, { theater: 'amc-georgetown' }))).toBe(own)
+    })
+
+    it('sends /films to the poster wall', async () => {
+      const res = await get('/films')
+      expect([res.status, res.headers.get('location')]).toEqual([301, 'https://damovies.org/'])
+    })
   })
 
   it('writes the About text and every source', async () => {
@@ -139,15 +204,16 @@ describe('worker', () => {
   })
 
   it('builds the sitemap from the registry and the default-visible upcoming screenings', async () => {
-    rest.mockResolvedValueOnce(new Response(JSON.stringify([{ id: 'e1' }])))
+    rest.mockResolvedValueOnce(new Response(JSON.stringify([{ id: 'e1', title: 'Chinatown', film_year: 1974, tmdb_id: null }])))
     const res = await get('/sitemap.xml')
     expect(res.headers.get('content-type')).toBe('application/xml; charset=utf-8')
     const xml = await res.text()
     expect(xml).toContain('<loc>https://damovies.org/theaters/afi-silver</loc>')
     expect(xml).toContain('<loc>https://damovies.org/areas/northwest-dc</loc>')
     expect(xml).toContain('<loc>https://damovies.org/screening/e1</loc>')
+    expect(xml).toContain('<loc>https://damovies.org/films/chinatown-1974</loc>')
     const q = decodeURIComponent(String(rest.mock.calls[0][0]))
-    expect(q).toContain('select=id&start_at=gte.')
+    expect(q).toContain('select=id,title,film_year,tmdb_id&start_at=gte.')
     expect(q).toContain('&or=(theater.not.in.(')
     expect(q).toContain('series.not.is.null,format.in.(35mm,70mm,16mm,imax70),film_year.lte.')
     expect(ASSETS.fetch).not.toHaveBeenCalled()
