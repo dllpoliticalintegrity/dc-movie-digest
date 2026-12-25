@@ -23,7 +23,7 @@ export function ListingsPage() {
 
   return (
     <Page headline>
-      <div className="mb-4"><StatusLine /></div>
+      <div className="mb-4 max-sm:mb-3"><StatusLine /></div>
       <FilterPanel
         theaters={f.theaters}
         formats={f.formats}
@@ -41,10 +41,10 @@ export function ListingsPage() {
         onSetKids={f.kidsAvailable ? f.setKids : undefined}
       />
 
-      <div className="mt-6">
+      <div className="mt-6 max-sm:mt-3">
         <WeekPager {...pagerProps} />
       </div>
-      <div className="font-mono text-[10px] text-muted mt-2 flex gap-4">
+      <div className="font-mono text-[10px] text-muted mt-2 flex gap-4 max-sm:hidden">
         <Link to={{ pathname: '/calendar', search }} className="underline hover:text-marquee">◂ month calendar</Link>
         <Link to={{ pathname: `/posters/${isoDateString(weekStart)}`, search }} className="underline hover:text-marquee">posters for this week</Link>
       </div>

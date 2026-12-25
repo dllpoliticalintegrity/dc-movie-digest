@@ -7,6 +7,53 @@
 html, body { background: #141210; color: #f3ecd8; font-family: Georgia, serif; }
 ::selection { background: #f2b134; color: #141210; }
 
+@layer base {
+  button, a, select { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid #f2b134; outline-offset: 2px; }
+}
+
+@layer components {
+  /* A row of marquee bulbs, lit alternately. */
+  .bulbs { position: relative; height: 12px; background: #0d0b0a; }
+  .bulbs::before, .bulbs::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #ffe3a3 0 1.5px, #f2b134 2px 2.75px, rgba(242, 177, 52, 0.28) 3.25px, transparent 6px) 0 0 / 24px 12px repeat-x;
+    animation: bulbs-chase 2.4s steps(1, end) infinite;
+  }
+  .bulbs::after { background-position: 12px 0; animation-delay: -1.2s; }
+
+  /* A paper ticket's perforation: a dashed tear line with a notch punched at each edge. */
+  .ticket-tear { position: relative; border-top: 2px dashed #4a4336; }
+  .ticket-tear::before, .ticket-tear::after {
+    content: '';
+    position: absolute;
+    top: -9px;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #0d0b0a;
+  }
+  .ticket-tear::before { left: -8px; }
+  .ticket-tear::after { right: -8px; }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes bulbs-chase { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* Phones: the page behind an open sheet stays put. */
+@media (max-width: 639.98px) {
+  html.dialog-open { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulbs::before, .bulbs::after { animation: none; }
+  .animate-sheet-up, .animate-fade-in, .max-sm\:animate-sheet-up, .max-sm\:animate-fade-in { animation: none !important; }
+}
+
 /* Leaflet, restyled for the dark marquee theme */
 .leaflet-container { background: #141210; font-family: "JetBrains Mono", ui-monospace, monospace; }
 .leaflet-control-attribution { background: rgba(20, 18, 16, 0.8) !important; color: #9a927f; font-size: 10px; }

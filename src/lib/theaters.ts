@@ -125,3 +125,8 @@ export function areaBySlug(slug: string): Area | undefined {
 export function theatersInArea(areaSlug: string): Theater[] {
   return THEATERS.filter(t => t.area === areaSlug)
 }
+
+/** A map search for the theater: phones open it in their maps app. */
+export function directionsUrl(t: Pick<Theater, 'name' | 'address'>): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${t.name}, ${t.address}`)}`
+}
