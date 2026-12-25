@@ -22,10 +22,11 @@ let rest: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   ASSETS.fetch.mockClear()
+  vi.useFakeTimers({ now: new Date('2026-10-14T16:00:00Z'), toFake: ['Date'] })   // Wednesday noon in DC
   rest = vi.fn(async () => new Response('[]', { headers: { 'content-type': 'application/json' } }))
   vi.stubGlobal('fetch', rest)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('worker', () => {
   it('serves the shell with the route\'s title, description and canonical', async () => {
@@ -138,7 +139,7 @@ describe('worker', () => {
   })
 
   it('builds the sitemap from the registry and the default-visible upcoming screenings', async () => {
-    rest.mockResolvedValueOnce(new Response(JSON.stringify([{ id: 'e1', updated_at: '2026-10-09T09:12:00Z' }])))
+    rest.mockResolvedValueOnce(new Response(JSON.stringify([{ id: 'e1' }])))
     const res = await get('/sitemap.xml')
     expect(res.headers.get('content-type')).toBe('application/xml; charset=utf-8')
     const xml = await res.text()
@@ -146,10 +147,61 @@ describe('worker', () => {
     expect(xml).toContain('<loc>https://damovies.org/areas/northwest-dc</loc>')
     expect(xml).toContain('<loc>https://damovies.org/screening/e1</loc>')
     const q = decodeURIComponent(String(rest.mock.calls[0][0]))
-    expect(q).toContain('select=id,updated_at&start_at=gte.')
+    expect(q).toContain('select=id&start_at=gte.')
     expect(q).toContain('&or=(theater.not.in.(')
     expect(q).toContain('series.not.is.null,format.in.(35mm,70mm,16mm,imax70),film_year.lte.')
     expect(ASSETS.fetch).not.toHaveBeenCalled()
+  })
+
+  it('keeps a past screening readable but out of the index, from the day after it plays', async () => {
+    const at = async (now: string) => {
+      vi.setSystemTime(new Date(now))
+      rest.mockResolvedValueOnce(new Response(JSON.stringify([row])))
+      const res = await get(`/screening/${row.id}`)
+      return { status: res.status, robots: res.headers.get('x-robots-tag'), html: await res.text() }
+    }
+    const sameNight = await at('2026-10-18T03:30:00Z')   // 11:30pm that evening in DC
+    expect(sameNight.robots).toBeNull()
+    expect(sameNight.html).toContain('ScreeningEvent')
+    const nextDay = await at('2026-10-18T12:00:00Z')
+    expect(nextDay).toMatchObject({ status: 200, robots: 'noindex' })
+    expect(nextDay.html).toContain('Chinatown (1974)</h1>')
+    expect(nextDay.html).not.toContain('ScreeningEvent')
+  })
+
+  it('leaves dated pages with no listings out of the index, but not when the database fails', async () => {
+    for (const path of ['/week/1950-01-02', '/month/1999-01', '/posters/2031-01-01']) {
+      expect((await get(path)).headers.get('x-robots-tag'), path).toBe('noindex')
+      rest.mockResolvedValueOnce(new Response('timeout', { status: 500 }))
+      expect((await get(path)).headers.get('x-robots-tag'), path).toBeNull()
+      rest.mockResolvedValueOnce(new Response(JSON.stringify([row])))
+      expect((await get(path)).headers.get('x-robots-tag'), path).toBeNull()
+    }
+    for (const path of ['/', '/week', '/calendar']) expect((await get(path)).headers.get('x-robots-tag'), path).toBeNull()
+  })
+
+  it('points the current week and month at their undated pages', async () => {
+    const canonical = async (path: string) => /rel="canonical" href="([^"]*)"/.exec(await (await get(path)).text())?.[1]
+    expect(await canonical('/week/2026-10-12')).toBe('https://damovies.org/week')
+    expect(await canonical('/posters/2026-10-12')).toBe('https://damovies.org')
+    expect(await canonical('/month/2026-10')).toBe('https://damovies.org/calendar')
+    expect(await canonical('/week/2026-10-19')).toBe('https://damovies.org/week/2026-10-19')
+    expect(await canonical('/month/2026-11')).toBe('https://damovies.org/month/2026-11')
+  })
+
+  it('describes the site and its publisher on the home page only', async () => {
+    const home = await (await get('/')).text()
+    expect(home).toContain('"@type":"WebSite","name":"Da MoVies"')
+    expect(home).toContain('"sameAs":["https://www.instagram.com/damovies202/"')
+    expect(await (await get('/week')).text()).not.toContain('"@type":"WebSite"')
+  })
+
+  it('answers 404 for a file the build does not have', async () => {
+    for (const path of ['/llms.txt', '/feed.xml', '/favicon.ico']) {
+      const res = await get(path)
+      expect(res.status, path).toBe(404)
+      expect(await res.text()).toBe('Not found\n')
+    }
   })
 
   it('hands files and non-GET requests to the static assets untouched', async () => {

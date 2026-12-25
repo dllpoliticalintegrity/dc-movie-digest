@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { directorLd, postalAddress, screeningEventLd, movieTheaterLd, jsonLdScript } from './jsonld'
+import { directorLd, isOnlineOnly, siteLd, postalAddress, screeningEventLd, movieTheaterLd, jsonLdScript } from './jsonld'
 import type { SeoRegistry } from './seo'
 
 const reg: SeoRegistry = {
@@ -32,14 +32,15 @@ describe('screeningEventLd', () => {
       '@context': 'https://schema.org',
       '@type': 'ScreeningEvent',
       name: 'Chinatown (1974)',
-      startDate: '2026-10-17T23:30:00Z',
+      startDate: '2026-10-17T19:30:00-04:00',
+      image: 'https://image.tmdb.org/t/p/w780/x.jpg',
       url: 'https://damovies.org/screening/e1',
       videoFormat: '35mm',
       isAccessibleForFree: true,
       superEvent: { '@type': 'EventSeries', name: 'Noir City DC' },
-      workPresented: { '@type': 'Movie', name: 'Chinatown', dateCreated: '1974', duration: 'PT130M', director: { '@type': 'Person', name: 'Roman Polanski' }, image: 'https://image.tmdb.org/t/p/w342/x.jpg' },
+      workPresented: { '@type': 'Movie', name: 'Chinatown', dateCreated: '1974', duration: 'PT130M', director: { '@type': 'Person', name: 'Roman Polanski' }, image: 'https://image.tmdb.org/t/p/w780/x.jpg' },
       location: { '@type': 'MovieTheater', name: 'AFI Silver Theatre and Cultural Center', url: 'https://damovies.org/theaters/afi-silver', sameAs: 'https://silver.afi.com/', geo: { '@type': 'GeoCoordinates', latitude: 38.996588, longitude: -77.027706 } },
-      offers: { '@type': 'Offer', url: 'https://silver.afi.com/x', description: 'Free' },
+      offers: { '@type': 'Offer', url: 'https://silver.afi.com/x', description: 'Free', price: '0', priceCurrency: 'USD' },
     })
     expect(ld).not.toHaveProperty('endDate')
   })
@@ -47,10 +48,37 @@ describe('screeningEventLd', () => {
   it('leaves out what the row lacks and names an unknown theater by slug', () => {
     const ld = screeningEventLd({ ...row, theater: 'gone', film_year: null, director: null, runtime_min: null, format: null, series: null, cost_text: '$13', url: null, description: null, tmdb_poster: null, end_at: '2026-10-18T01:40:00Z' }, reg)
     expect(ld.name).toBe('Chinatown')
-    expect(ld.endDate).toBe('2026-10-18T01:40:00Z')
+    expect(ld.endDate).toBe('2026-10-17T21:40:00-04:00')
     expect(ld.location).toEqual({ '@type': 'MovieTheater', name: 'gone' })
     expect(ld.workPresented).toEqual({ '@type': 'Movie', name: 'Chinatown' })
-    for (const k of ['videoFormat', 'isAccessibleForFree', 'superEvent', 'offers', 'description']) expect(ld).not.toHaveProperty(k)
+    for (const k of ['videoFormat', 'isAccessibleForFree', 'superEvent', 'offers', 'description', 'image']) expect(ld).not.toHaveProperty(k)
+  })
+})
+
+describe('offers', () => {
+  const offer = (cost_text: string | null) => screeningEventLd({ ...row, cost_text }, reg).offers
+  it('gives a price only when the theater states one, and says when a show is sold out', () => {
+    expect(offer('Free. Register in advance (required)')).toMatchObject({ price: '0', priceCurrency: 'USD' })
+    expect(offer('$13.50')).toMatchObject({ price: '13.50', priceCurrency: 'USD' })
+    expect(offer('Sold out')).toMatchObject({ availability: 'https://schema.org/SoldOut' })
+    for (const cost of ['Sold out', '$10-$15', 'Members $12', null]) expect(offer(cost)).not.toHaveProperty('price')
+  })
+})
+
+describe('isOnlineOnly', () => {
+  it('recognises an online program and leaves films alone', () => {
+    expect(isOnlineOnly({ title: 'Virtual Artist Talk: Japanese Women in Animation' })).toBe(true)
+    expect(isOnlineOnly({ title: 'Virtual Sexuality' })).toBe(false)
+    expect(isOnlineOnly({ title: 'Artist Talk: Virtual Worlds' })).toBe(false)
+  })
+})
+
+describe('siteLd', () => {
+  it('names the site and its publisher, with other names and accounts when set', () => {
+    const [web, org] = siteLd({ ...reg, site: { ...reg.site, alternate_names: ['DaMovies'], profiles: ['https://www.instagram.com/damovies202/'] } })
+    expect(web).toEqual({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Da MoVies', alternateName: ['DaMovies'], url: 'https://damovies.org/' })
+    expect(org).toMatchObject({ '@type': 'Organization', logo: 'https://damovies.org/icon-512.png', sameAs: ['https://www.instagram.com/damovies202/'] })
+    expect(siteLd(reg)[1]).not.toHaveProperty('sameAs')
   })
 })
 
@@ -72,6 +100,7 @@ describe('movieTheaterLd', () => {
     expect(events).toHaveLength(1)
     expect(events[0]['@type']).toBe('ScreeningEvent')
     expect(events[0]).not.toHaveProperty('@context')
+    expect(movieTheaterLd(reg.theaters[0], [{ ...row, title: 'Virtual Artist Talk' }], reg)).not.toHaveProperty('event')
     expect(movieTheaterLd(reg.theaters[0], [], reg)).not.toHaveProperty('event')
   })
 })

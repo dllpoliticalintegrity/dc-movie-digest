@@ -2,6 +2,12 @@
 name: "Da MoVies"
 tagline: "Repertory · art house · museum screenings around Washington, updated daily"
 url: "https://damovies.org"
+# For search engines (the home page's WebSite and Organization data): other
+# names the site goes by, most used first, and its own pages elsewhere.
+alternate_names: ["DaMovies", "DC Movie Digest", "damovies.org"]
+profiles:
+  - "https://www.instagram.com/damovies202/"
+  - "https://buttondown.com/damovies"
 # Facebook App ID (Meta for Developers → My Apps → App ID), emitted as
 # <meta property="fb:app_id">. Only needed to clear the warning in Facebook's
 # Sharing Debugger and to see share stats there; blank leaves the tag out.

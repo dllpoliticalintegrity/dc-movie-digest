@@ -39,10 +39,10 @@ export function NewsletterPrompt() {
   if (!open) return null
   return (
     <Dialog labelledBy="newsletter-prompt-title" onClose={dismiss} testId="newsletter-prompt">
-      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Every Thursday evening</div>
+      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Sunday and Thursday evenings</div>
       <h2 id="newsletter-prompt-title" className="font-serif text-2xl font-bold text-cream mt-1">The week's films, in your inbox</h2>
       <p className="font-serif text-sm text-cream/85 mt-2">
-        One short email a week: the re-releases, repertory screenings and special showings around DC, day by day. Free, no spam.
+        Two short emails a week, the week ahead on Sunday and the weekend on Thursday: the re-releases, repertory screenings and special showings around DC. Free, no spam.
       </p>
       {done && <p role="status" className="font-mono text-xs text-marquee mt-2">Thanks! Check your inbox for the confirmation email.</p>}
       <div className="mt-4"><SignupForm compact onSubmitted={subscribed} /></div>

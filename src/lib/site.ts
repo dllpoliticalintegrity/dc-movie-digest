@@ -4,6 +4,10 @@ export type Site = {
   name: string
   tagline: string
   url: string
+  /** other names the site goes by, for search engines */
+  alternate_names?: string[]
+  /** the site's pages elsewhere (Instagram, the newsletter), for search engines */
+  profiles?: string[]
   /** Facebook App ID for the fb:app_id tag; '' leaves it out */
   facebook_app_id?: string
   /** Cloudflare Web Analytics site token, used by the Worker; '' leaves the beacon out */

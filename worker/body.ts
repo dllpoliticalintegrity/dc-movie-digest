@@ -58,7 +58,7 @@ export function frame(reg: SeoRegistry, main: string, { headline = false, wide =
     '</header>',
     `<main>${main}</main>`,
     '<footer class="mt-12 pt-4 border-t border-line font-mono text-[10px] text-muted text-center">',
-    '<div class="mb-2"><a href="/newsletter" class="underline">Get the week\'s films by email every Thursday evening</a></div>',
+    '<div class="mb-2"><a href="/newsletter" class="underline">Get DC\'s films by email, Sunday and Thursday evenings</a></div>',
     "<div>Showtimes come straight from each theater's own listings; always confirm with the box office.</div>",
     '<div class="mt-1">Posters and film details may come from <a href="https://www.themoviedb.org/" rel="noreferrer" class="underline">TMDB</a>. This site uses the TMDB API but is not endorsed or certified by TMDB.</div>',
     '</footer>',

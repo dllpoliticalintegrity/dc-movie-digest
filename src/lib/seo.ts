@@ -12,7 +12,7 @@ import type { ScreeningRow } from './supabase-types'
 import { formatLabel } from './formats'
 import { DC_TIMEZONE } from './dates'
 
-export type SeoSite = { name: string; url: string; tagline: string; facebook_app_id?: string; cloudflare_analytics_token?: string }
+export type SeoSite = { name: string; url: string; tagline: string; alternate_names?: string[]; profiles?: string[]; facebook_app_id?: string; cloudflare_analytics_token?: string }
 export type SeoTheater = {
   slug: string
   name: string
@@ -149,7 +149,7 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
     case 'newsletter':
       if (arg === 'thanks') return titled('Check your inbox', 'You signed up for the newsletter; a confirmation email is on its way.', { noindex: true })
       if (arg) return missing('page')
-      return titled('The weekly newsletter', `One short email every Thursday evening: the re-releases, repertory screenings and special showings around Washington, DC for the coming week, day by day. Free.`)
+      return titled('The newsletter: DC repertory films by email', `Two short, free emails: the week ahead on Sunday evening and the weekend on Thursday, with the re-releases, repertory and special screenings around DC.`)
     case 'instagram':
       if (arg) return missing('page')
       return titled('Instagram posts', "The Instagram images and captions for today, tomorrow and the week, to download.", { noindex: true })
