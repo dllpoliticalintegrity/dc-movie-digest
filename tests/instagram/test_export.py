@@ -1,6 +1,6 @@
 import json
 import re
-from datetime import date
+from datetime import date, datetime
 import responses
 from scripts.instagram import export
 from scripts.instagram.post import Storage
@@ -9,7 +9,15 @@ SB = "https://x.supabase.co"
 OBJ = f"{SB}/storage/v1/object"
 
 
+class Clock(datetime):
+    """Noon on the fixtures' day, so their folders never age past the 30 days that pruning keeps."""
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 11, 24, 12, 0, tzinfo=tz)
+
+
 def make_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(export, "datetime", Clock)
     monkeypatch.setattr(export.data, "load_dotenv", lambda: None)
     monkeypatch.setenv("SUPABASE_URL", SB)
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "svc")
