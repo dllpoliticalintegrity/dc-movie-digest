@@ -13,6 +13,8 @@ export const DC_TIMEZONE = 'America/New_York'
 const DC_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: DC_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
 const DC_CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: DC_TIMEZONE, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
 
+const DC_STAMP = new Intl.DateTimeFormat('en-US', { timeZone: DC_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+
 /** DC wall-clock hour (0–23) and minute of an instant. */
 function dcClock(instant: Date): { h: number; m: number } {
   const parts = DC_CLOCK.formatToParts(instant)
@@ -57,6 +59,15 @@ export function todayStamp(now: Date = new Date()): Date {
 /** 'YYYY-MM-DD' of an instant on DC's calendar. */
 export function localDateKey(iso: string): string {
   return DC_DATE.format(new Date(iso))
+}
+
+/** "2026-10-17T19:30:00-04:00": an instant as DC clocks show it, with DC's UTC offset. */
+export function dcIso(iso: string): string {
+  const t = new Date(iso)
+  const p = Object.fromEntries(DC_STAMP.formatToParts(t).map(({ type, value }) => [type, value]))
+  const local = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`
+  const hours = Math.round((t.getTime() - new Date(`${local}Z`).getTime()) / 3_600_000)
+  return `${local}-0${hours}:00`
 }
 
 /** The instant DC clocks read midnight at the start of a day stamp (5:00 UTC in winter, 4:00 in summer). */

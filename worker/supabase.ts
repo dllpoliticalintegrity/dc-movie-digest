@@ -6,7 +6,7 @@
 import type { SeoScreening } from '../src/lib/seo'
 
 export type ScreeningLd = SeoScreening & { url: string | null; end_at: string | null }
-export type ScreeningStub = { id: string; updated_at: string }
+export type ScreeningStub = { id: string }
 
 export const SCREENING_FIELDS = 'id,title,film_year,director,runtime_min,format,series,description,start_at,end_at,theater,url,cost_text,poster_url,tmdb_poster'
 
@@ -47,13 +47,13 @@ export async function fetchUpcomingAt(db: Db, theater: string, now: Date, days =
 
 const PAGE = 1000
 
-/** ids and update times of the upcoming screenings the site lists by default (multiplexes only through their specials). */
+/** ids of the upcoming screenings the site lists by default (multiplexes only through their specials). */
 export async function fetchUpcomingStubs(db: Db, specialsOr: string | null, now: Date, days = 30, max = 5000): Promise<ScreeningStub[]> {
   const to = new Date(now.getTime() + days * 86_400_000)
   const out: ScreeningStub[] = []
   for (let offset = 0; offset < max; offset += PAGE) {
     const q = [
-      'select=id,updated_at',
+      'select=id',
       `start_at=gte.${now.toISOString()}`,
       `start_at=lt.${to.toISOString()}`,
       specialsOr ? `or=(${specialsOr})` : null,
@@ -73,13 +73,15 @@ export async function fetchUpcomingStubs(db: Db, specialsOr: string | null, now:
  * Screenings starting in [from, to), soonest first, for the page body the
  * Worker writes: optionally only at `theaters`, and only the specials at
  * multiplexes (`specialsOr`, as the site lists by default). At most `max`.
+ * Null when the database could not be read, so an outage is not taken for an
+ * empty week.
  */
 export async function fetchBetween(
   db: Db,
   from: Date,
   to: Date,
   { theaters, specialsOr = null, max = 3000 }: { theaters?: string[]; specialsOr?: string | null; max?: number } = {},
-): Promise<ScreeningLd[]> {
+): Promise<ScreeningLd[] | null> {
   if (theaters && theaters.length === 0) return []
   const out: ScreeningLd[] = []
   for (let offset = 0; offset < max; offset += PAGE) {
@@ -94,7 +96,10 @@ export async function fetchBetween(
       `offset=${offset}`,
     ].filter(Boolean).join('&')
     const rows = await restGet<ScreeningLd>(db, q, 600)
-    if (!rows) break
+    if (!rows) {
+      if (offset === 0) return null
+      break
+    }
     out.push(...rows)
     if (rows.length < PAGE) break
   }

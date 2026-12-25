@@ -23,7 +23,7 @@ export function Page({ children, wide = false, title, headline = false }: { chil
       {children}
       <footer className="mt-12 pt-4 border-t border-line font-mono text-[10px] text-muted text-center max-sm:text-xs max-sm:leading-relaxed">
         <div className="mb-2">
-          <Link to="/newsletter" className="underline hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">Get the week's films by email every Thursday evening</Link>
+          <Link to="/newsletter" className="underline hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">Get DC's films by email, Sunday and Thursday evenings</Link>
         </div>
         <div>Showtimes come straight from each theater's own listings; always confirm with the box office.</div>
         <div className="mt-1">

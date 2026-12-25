@@ -19,6 +19,8 @@ export function buildRegistry(site: SeoSite, theaters: TheaterEntry[], areas: Se
       name: site.name,
       url: site.url,
       tagline: site.tagline,
+      alternate_names: site.alternate_names,
+      profiles: site.profiles,
       facebook_app_id: (site.facebook_app_id ?? '').trim() || undefined,
       cloudflare_analytics_token: (site.cloudflare_analytics_token ?? '').trim() || undefined,
     },
