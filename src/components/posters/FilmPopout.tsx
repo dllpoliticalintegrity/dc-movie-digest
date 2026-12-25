@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { ScreeningRow } from '@/lib/supabase-types'
 import type { FilmDay } from '@/lib/films'
 import { groupByDay } from '@/lib/films'
 import { formatDayLong, isPast } from '@/lib/dates'
+import { filmPath } from '@/lib/filmPages'
 import { useIsPhone } from '@/hooks/useIsPhone'
 import { Dialog } from '@/components/layout/Dialog'
 import { Showtimes } from '@/components/calendar/Showtimes'
@@ -31,6 +33,7 @@ export function FilmPopout({ film, shared, period = 'this week', onClose, onSele
   const theaters = new Set(film.showtimes.map(s => s.theater)).size
   const description = film.showtimes.find(s => s.description)?.description
   const series = film.showtimes.find(s => s.series)?.series
+  const page = filmPath(film.showtimes)
   const facts = [
     film.director ? `dir. ${film.director}` : null,
     film.runtime_min ? `${film.runtime_min} min` : null,
@@ -43,7 +46,8 @@ export function FilmPopout({ film, shared, period = 'this week', onClose, onSele
         <div className="min-w-0 pr-6 max-sm:pr-10">
           {series && <div className="font-mono text-[10px] uppercase tracking-widest text-marquee max-sm:text-xs max-sm:normal-case max-sm:tracking-normal">{series}</div>}
           <h2 id="film-popout-title" className="font-serif text-xl font-bold text-cream">
-            {film.title}{film.film_year ? <span className="text-muted font-normal"> ({film.film_year})</span> : null}
+            {page ? <Link to={page} className="hover:text-marquee">{film.title}</Link> : film.title}
+            {film.film_year ? <span className="text-muted font-normal"> ({film.film_year})</span> : null}
           </h2>
           {facts && <div className="font-mono text-xs text-muted mt-1">{facts}</div>}
           <div className="font-mono text-[10px] text-muted tracking-widest mt-1 max-sm:text-[11px] max-sm:tracking-normal">
@@ -66,6 +70,11 @@ export function FilmPopout({ film, shared, period = 'this week', onClose, onSele
           </li>
         ))}
       </ol>
+      {page && (
+        <div className="mt-4 pt-3 border-t border-line font-mono text-xs max-sm:text-sm">
+          <Link to={page} className="underline text-muted hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">every date and theater for this film →</Link>
+        </div>
+      )}
     </Dialog>
   )
 }

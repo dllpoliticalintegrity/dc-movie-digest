@@ -13,6 +13,8 @@ import { DC_TIMEZONE, whenInDC, type PageMeta, type SeoArea, type SeoRegistry, t
 import { formatLabel } from '../src/lib/formats'
 import { ABOUT_ADD_THEATER, ABOUT_METHOD, ABOUT_REVIVAL_HOUSES_URL, aboutLead } from '../src/lib/about'
 import { formatTime, localDateKey } from '../src/lib/dates'
+import { FEW_SHOWTIMES, filmPath, filmRun, groupFilms, shortDay, splitTitle, type Film, type FilmFacts } from '../src/lib/filmPages'
+import { formatMiles, nearbyTheaters, theaterAbout } from '../src/lib/theaterInfo'
 import type { ScreeningLd } from './supabase'
 
 const esc = escapeHtml
@@ -27,7 +29,6 @@ const NAV: Array<[string, string]> = [
 
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: DC_TIMEZONE, ...opts })
 const DAY_LABEL = fmt({ weekday: 'long', month: 'long', day: 'numeric' })
-const SHORT_DAY = fmt({ weekday: 'short', month: 'short', day: 'numeric' })
 
 // ---------- pieces ----------
 
@@ -66,43 +67,58 @@ export function frame(reg: SeoRegistry, main: string, { headline = false, wide =
   ].join('')
 }
 
-/** One line of a day's listing: time, film, theater, format, linking to the screening page. */
-function screeningLine(s: ScreeningLd, reg: SeoRegistry, withTheater: boolean): string {
+/** One line of a day's listing: time, film, theater, format. The film links to its page; the time, when `link` is set, to the screening. */
+function screeningLine(s: ScreeningLd, film: string | null, link: boolean, reg: SeoRegistry, withTheater: boolean): string {
   const extras = [withTheater ? shortName(reg, s.theater) : null, formatLabel(s.format), s.series].filter(Boolean) as string[]
-  return `${esc(formatTime(s.start_at))} · <a href="/screening/${esc(s.id)}" class="underline text-cream">${esc(filmName(s))}</a>` +
+  const time = esc(formatTime(s.start_at))
+  const screening = `/screening/${esc(s.id)}`
+  return `${film && link ? `<a href="${screening}" class="underline text-marquee">${time}</a>` : time} · ` +
+    `<a href="${film ?? screening}" class="underline text-cream">${esc(filmName(s))}</a>` +
     (s.director ? ` <span class="text-muted">dir. ${esc(s.director)}</span>` : '') +
     (extras.length ? ` · ${esc(extras.join(' · '))}` : '')
 }
 
-/** Screenings grouped under a heading per DC day, soonest first. */
-export function byDay(screenings: ScreeningLd[], reg: SeoRegistry, { withTheater = true } = {}): string {
-  if (!screenings.length) return p('Nothing listed yet.', 'font-mono text-xs text-muted mt-3')
+const bySoonest = (screenings: ScreeningLd[]) => [...screenings].sort((a, b) => a.start_at.localeCompare(b.start_at))
+
+function dayHeadings(screenings: ScreeningLd[], line: (s: ScreeningLd) => string): string {
   const days = new Map<string, ScreeningLd[]>()
-  for (const s of [...screenings].sort((a, b) => a.start_at.localeCompare(b.start_at))) {
+  for (const s of bySoonest(screenings)) {
     const key = localDateKey(s.start_at)
     days.set(key, [...(days.get(key) ?? []), s])
   }
   return [...days.values()].map(list =>
-    `<section>${h3(DAY_LABEL.format(new Date(list[0].start_at)))}${ul(list.map(s => screeningLine(s, reg, withTheater)))}</section>`).join('')
+    `<section>${h3(DAY_LABEL.format(new Date(list[0].start_at)))}${ul(list.map(line))}</section>`).join('')
 }
 
-/** One entry per film: its soonest screening, director, how many showtimes and where. Most showtimes first. */
-export function byFilm(screenings: ScreeningLd[], reg: SeoRegistry): string {
-  if (!screenings.length) return p('Nothing listed yet.', 'font-mono text-xs text-muted mt-3')
-  const films = new Map<string, ScreeningLd[]>()
-  for (const s of [...screenings].sort((a, b) => a.start_at.localeCompare(b.start_at))) {
-    const key = `${s.title.trim().toLowerCase()}|${s.film_year ?? ''}`
-    films.set(key, [...(films.get(key) ?? []), s])
+const NOTHING = p('Nothing listed yet.', 'font-mono text-xs text-muted mt-3')
+
+/**
+ * Screenings grouped under a heading per DC day, soonest first. The first
+ * `max` of them; a film's own screenings are linked only when it has few, as
+ * they are the ones with pages worth finding (FEW_SHOWTIMES).
+ */
+export function byDay(screenings: ScreeningLd[], reg: SeoRegistry, { withTheater = true, max = Infinity } = {}): string {
+  if (!screenings.length) return NOTHING
+  const films = new Map<ScreeningLd, { path: string | null; few: boolean }>()
+  for (const f of groupFilms(screenings)) {
+    for (const s of f.rows) films.set(s, { path: f.slug ? `/films/${f.slug}` : null, few: f.rows.length <= FEW_SHOWTIMES })
   }
-  const sorted = [...films.values()].sort((a, b) => b.length - a.length || a[0].title.localeCompare(b[0].title))
-  return p(`${sorted.length} film${sorted.length === 1 ? '' : 's'}, ${screenings.length} showtime${screenings.length === 1 ? '' : 's'}.`, 'font-mono text-xs text-muted mt-3') +
-    ul(sorted.map(list => {
-      const first = list[0]
+  return dayHeadings(bySoonest(screenings).slice(0, max), s => screeningLine(s, films.get(s)!.path, films.get(s)!.few, reg, withTheater))
+}
+
+/** One entry per film, linked to its page: director, how many showtimes, where and when. Most showtimes first. */
+export function byFilm(screenings: ScreeningLd[], reg: SeoRegistry, { withTheater = true } = {}): string {
+  if (!screenings.length) return NOTHING
+  const films = groupFilms(screenings)
+  return p(`${films.length} film${films.length === 1 ? '' : 's'}, ${screenings.length} showtime${screenings.length === 1 ? '' : 's'}.`, 'font-mono text-xs text-muted mt-3') +
+    ul(films.map(f => {
+      const list = bySoonest(f.rows)
       const theaters = [...new Set(list.map(s => shortName(reg, s.theater)))]
-      const days = [...new Set(list.map(s => SHORT_DAY.format(new Date(s.start_at))))]
-      return `<a href="/screening/${esc(first.id)}" class="underline text-cream">${esc(filmName(first))}</a>` +
-        (first.director ? ` <span class="text-muted">dir. ${esc(first.director)}</span>` : '') +
-        ` · ${list.length} showtime${list.length === 1 ? '' : 's'} at ${esc(theaters.join(', '))}` +
+      const days = [...new Set(list.map(s => shortDay(s.start_at)))]
+      const director = list.find(s => s.director)?.director
+      return `<a href="${f.slug ? `/films/${f.slug}` : `/screening/${esc(list[0].id)}`}" class="underline text-cream">${esc(filmName(f))}</a>` +
+        (director ? ` <span class="text-muted">dir. ${esc(director)}</span>` : '') +
+        ` · ${list.length} showtime${list.length === 1 ? '' : 's'}${withTheater ? ` at ${esc(theaters.join(', '))}` : ''}` +
         ` · ${esc(days.length > 3 ? `${days[0]} to ${days[days.length - 1]}` : days.join(', '))}`
     }))
 }
@@ -128,9 +144,14 @@ export type BodyInput =
   | { kind: 'theater'; meta: PageMeta; theater: SeoTheater; upcoming: ScreeningLd[] }
   | { kind: 'areas'; meta: PageMeta }
   | { kind: 'area'; meta: PageMeta; area: SeoArea; upcoming: ScreeningLd[] }
+  | { kind: 'film'; meta: PageMeta; film: Film<ScreeningLd>; facts: FilmFacts<ScreeningLd> }
   | { kind: 'screening'; meta: PageMeta; screening: ScreeningLd }
   | { kind: 'about'; meta: PageMeta; sources: Array<{ name: string; url: string }> }
   | { kind: 'text'; meta: PageMeta }
+
+/** A chain theater's month runs to hundreds of showtimes: its films are all listed, its days only this far. */
+const MAX_DAY_LINES = 100
+const MAX_FILM_LINES = 200
 
 /** The HTML that goes inside <div id="root"> for a page. */
 export function renderBody(input: BodyInput, reg: SeoRegistry): string {
@@ -148,13 +169,16 @@ export function renderBody(input: BodyInput, reg: SeoRegistry): string {
     case 'theater': {
       const t = input.theater
       const area = reg.areas.find(a => a.slug === t.area)
+      const nearby = nearbyTheaters(t, reg.theaters)
       return frame(reg, [
         '<p class="font-mono text-xs"><a href="/theaters" class="underline text-muted">← all theaters</a></p>',
         h1(t.name),
         p(`${esc(t.address)} · ${esc(t.neighborhood)}${area ? ` · <a href="/areas/${esc(area.slug)}" class="underline">${esc(area.name)}</a>` : ''}${isWeb(t.url) ? ` · ${external(t.url, 'website')}` : ''}`, 'font-mono text-xs text-muted mt-2'),
-        t.notes ? p(esc(t.notes)) : '',
-        h2('Upcoming'),
-        byDay(input.upcoming, reg, { withTheater: false }),
+        theaterAbout(t) ? p(esc(theaterAbout(t))) : '',
+        h2('Now showing'),
+        byFilm(input.upcoming, reg, { withTheater: false }),
+        input.upcoming.length ? h2('Showtimes by day') + byDay(input.upcoming, reg, { withTheater: false, max: MAX_DAY_LINES }) : '',
+        nearby.length ? h2('Nearby theaters') + ul(nearby.map(n => `${theaterLink(n.theater)} <span class="text-muted">${formatMiles(n.miles)}</span>`)) : '',
       ].join(''))
     }
     case 'areas':
@@ -174,9 +198,29 @@ export function renderBody(input: BodyInput, reg: SeoRegistry): string {
         byDay(input.upcoming, reg),
       ].join(''))
     }
+    case 'film': {
+      const { film, facts } = input
+      const line = [facts.director ? `dir. ${facts.director}` : null, facts.runtime_min ? `${facts.runtime_min} min` : null, ...facts.formats].filter(Boolean) as string[]
+      return frame(reg, [
+        '<p class="font-mono text-xs"><a href="/" class="underline text-muted">← all films</a></p>',
+        h1(facts.name),
+        line.length ? p(esc(line.join(' · ')), 'font-mono text-xs text-muted mt-2') : '',
+        p(esc(filmRun(film, facts)), 'font-mono text-sm mt-3 text-marquee'),
+        facts.description ? p(esc(facts.description)) : '',
+        facts.theaters.length ? h2(`Where to see ${film.title}`) + ul(facts.theaters.map(({ slug, count }) => {
+          const t = theaterOf(reg, slug)
+          return `${t ? theaterLink(t) : esc(slug)} · ${count} showtime${count === 1 ? '' : 's'}, next ${esc(whenInDC(facts.upcoming.find(s => s.theater === slug)!.start_at))}`
+        })) : '',
+        facts.upcoming.length ? h2('Showtimes') + dayHeadings(facts.upcoming.slice(0, MAX_FILM_LINES), s => {
+          const extras = [formatLabel(s.format), splitTitle(s.title).note, s.series].filter(Boolean) as string[]
+          return `<a href="/screening/${esc(s.id)}" class="underline text-cream">${esc(formatTime(s.start_at))}</a> · ${esc([shortName(reg, s.theater), ...extras].join(' · '))}`
+        }) : '',
+      ].join(''))
+    }
     case 'screening': {
       const s = input.screening
       const t = theaterOf(reg, s.theater)
+      const filmHref = filmPath([s])
       const facts = [s.director ? `dir. ${s.director}` : null, s.runtime_min ? `${s.runtime_min} min` : null, formatLabel(s.format), s.series, s.cost_text].filter(Boolean) as string[]
       return frame(reg, [
         '<p class="font-mono text-xs"><a href="/week" class="underline text-muted">← listings</a></p>',
@@ -185,6 +229,7 @@ export function renderBody(input: BodyInput, reg: SeoRegistry): string {
         p(`<time datetime="${esc(s.start_at)}">${esc(whenInDC(s.start_at))}</time> (Washington, DC time)`, 'font-serif text-lg mt-3 text-cream'),
         p(t ? `<a href="/theaters/${esc(t.slug)}" class="underline">${esc(t.name)}</a> · ${esc(t.address)}` : esc(s.theater), 'font-mono text-xs mt-1'),
         s.description ? p(esc(s.description)) : '',
+        filmHref ? p(`<a href="${filmHref}" class="underline">All showtimes for ${esc(splitTitle(s.title).title)}</a>`, 'font-mono text-sm mt-4') : '',
         isWeb(s.url) ? p(external(s.url, 'Tickets & details →'), 'font-mono text-sm mt-4') : '',
       ].join(''))
     }

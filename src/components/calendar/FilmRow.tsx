@@ -1,11 +1,12 @@
+import { Link } from 'react-router-dom'
 import type { FilmDay } from '@/lib/films'
 import type { ScreeningRow } from '@/lib/supabase-types'
 import { PosterThumb } from '@/components/posters/PosterThumb'
+import { filmHref } from '@/lib/filmPages'
 import { useIsPhone } from '@/hooks/useIsPhone'
 import { Showtimes } from './Showtimes'
-import { ScreeningLink } from './ScreeningLink'
 
-/** A film on one day with all of its showtimes across theaters. */
+/** A film on one day with all of its showtimes across theaters. The title goes to the film's page, a time opens that screening. */
 export function FilmRow({ film, onSelect, showTheater = true }: { film: FilmDay; onSelect: (s: ScreeningRow) => void; showTheater?: boolean }) {
   const phone = useIsPhone()
   const meta = [
@@ -18,7 +19,7 @@ export function FilmRow({ film, onSelect, showTheater = true }: { film: FilmDay;
   if (phone) {
     return (
       <li className="py-4">
-        <ScreeningLink s={film.showtimes[0]} onOpen={onSelect} className="flex gap-3 text-cream">
+        <Link to={filmHref(film.showtimes)} className="flex gap-3 text-cream">
           <PosterThumb film={film} />
           <span className="min-w-0 self-center">
             <span className="block font-serif text-lg leading-snug">{film.title}</span>
@@ -28,7 +29,7 @@ export function FilmRow({ film, onSelect, showTheater = true }: { film: FilmDay;
               </span>
             )}
           </span>
-        </ScreeningLink>
+        </Link>
         <div className="mt-3">{showtimes}</div>
       </li>
     )
@@ -36,7 +37,7 @@ export function FilmRow({ film, onSelect, showTheater = true }: { film: FilmDay;
   return (
     <li className="py-2">
       <div className="flex items-baseline gap-2 flex-wrap">
-        <ScreeningLink s={film.showtimes[0]} onOpen={onSelect} className="font-serif text-base text-cream hover:text-marquee">{film.title}</ScreeningLink>
+        <Link to={filmHref(film.showtimes)} className="font-serif text-base text-cream hover:text-marquee">{film.title}</Link>
         {film.film_year && <span className="font-mono text-xs text-muted">{film.film_year}</span>}
         {meta && <span className="font-mono text-[10px] text-muted truncate">{meta}</span>}
       </div>

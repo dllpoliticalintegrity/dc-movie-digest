@@ -14,10 +14,10 @@ export const links: NavItem[] = [
   { to: '/about', label: 'About' },
 ]
 
-/** The section a path belongs to: /month/… is the calendar, /posters/… the poster wall. */
+/** The section a path belongs to: /month/… is the calendar, /posters/… and /films/… the poster wall. */
 export function currentSection(pathname: string): string | null {
   if (pathname.startsWith('/month')) return '/calendar'
-  if (pathname.startsWith('/posters')) return '/'
+  if (pathname.startsWith('/posters') || pathname.startsWith('/films')) return '/'
   return links.find(l => matchPath({ path: l.to, end: l.end ?? false }, pathname))?.to ?? null
 }
 

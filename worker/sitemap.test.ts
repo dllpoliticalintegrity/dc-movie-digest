@@ -9,12 +9,15 @@ const reg: SeoRegistry = {
 }
 
 describe('sitemap', () => {
-  it('lists the fixed pages, every theater and area, then the screenings', () => {
-    const urls = sitemapUrls(reg, [{ id: 'e1' }])
+  it('lists the fixed pages, every theater and area, then the films and the screenings of those with only a few', () => {
+    const stub = (id: string, title: string) => ({ id, title, film_year: 1974, tmdb_id: null })
+    const urls = sitemapUrls(reg, [stub('e1', 'Chinatown'), ...['f1', 'f2', 'f3', 'f4'].map(id => stub(id, 'Zardoz')), stub('g1', '千と千尋')])
     expect(urls.map(u => u.loc)).toEqual([
       'https://damovies.org/', 'https://damovies.org/calendar', 'https://damovies.org/week', 'https://damovies.org/theaters',
       'https://damovies.org/areas', 'https://damovies.org/map', 'https://damovies.org/newsletter', 'https://damovies.org/about',
-      'https://damovies.org/theaters/afi-silver', 'https://damovies.org/areas/a', 'https://damovies.org/screening/e1',
+      'https://damovies.org/theaters/afi-silver', 'https://damovies.org/areas/a',
+      'https://damovies.org/films/zardoz-1974', 'https://damovies.org/films/chinatown-1974',
+      'https://damovies.org/screening/e1', 'https://damovies.org/screening/g1',
     ])
   })
 

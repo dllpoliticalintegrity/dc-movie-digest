@@ -11,6 +11,8 @@
 import type { ScreeningRow } from './supabase-types'
 import { formatLabel } from './formats'
 import { DC_TIMEZONE } from './dates'
+import { filmRun, isFilmSlug, type Film, type FilmDetails, type FilmFacts } from './filmPages'
+import { theaterAbout } from './theaterInfo'
 
 export type SeoSite = { name: string; url: string; tagline: string; alternate_names?: string[]; profiles?: string[]; facebook_app_id?: string; cloudflare_analytics_token?: string }
 export type SeoTheater = {
@@ -49,6 +51,8 @@ export type PageMeta = {
   status: number
   /** the route needs a screening row from the database before the title is known */
   screeningId?: string
+  /** the route is a film's page: its title needs the film's screenings from the database */
+  filmSlug?: string
 }
 
 /** Everything the home page and the fallbacks say about the site. */
@@ -140,6 +144,9 @@ export function routeMeta(pathname: string, reg: SeoRegistry): PageMeta {
     case 'screening':
       if (!arg) return missing('page')
       return titled('Screening', DEFAULT_DESCRIPTION, { screeningId: arg, type: 'article' })
+    case 'films':
+      if (!arg || !isFilmSlug(arg)) return missing('film')
+      return titled('Film showtimes', DEFAULT_DESCRIPTION, { filmSlug: arg })
     case 'map':
       if (arg) return missing('page')
       return titled('Theater map', `Every repertory, art-house, museum and chain theater covered by ${reg.site.name} on a map of Washington, DC and its suburbs, by neighborhood.`)
@@ -162,10 +169,11 @@ function theaterMeta(slug: string, reg: SeoRegistry): PageMeta | null {
   const t = reg.theaters.find(x => x.slug === slug)
   if (!t) return null
   const m = routeMeta('/', reg)
+  const about = theaterAbout(t)
   return {
     ...m,
     title: `${t.name}: showtimes and upcoming films | ${reg.site.name}`,
-    description: clip(`Showtimes at ${t.name}, ${t.address}, updated daily.${t.notes ? ` ${t.notes.replace(/\.?$/, '.')}` : ''}`),
+    description: clip(`Showtimes at ${t.name}, ${t.address}, updated daily.${about ? ` ${about.replace(/\.?$/, '.')}` : ''}`),
     canonical: `${trimSlash(reg.site.url)}/theaters/${t.slug}`,
   }
 }
@@ -208,17 +216,36 @@ export function screeningMeta(s: SeoScreening, reg: SeoRegistry): PageMeta {
     s.cost_text,
   ].filter(Boolean).join(' · ')
   const lead = `${film} at ${theater?.name ?? where} on ${whenInDC(s.start_at)}${facts ? ` (${facts})` : ''}.`
-  const poster = s.tmdb_poster || s.poster_url
-  const hasPoster = !!poster && /^https?:\/\//.test(poster)
   return {
     title: `${film} at ${where}, ${whenInDC(s.start_at)} | ${reg.site.name}`,
     description: clip(`${lead} ${s.description ?? ''}`),
     canonical: `${trimSlash(reg.site.url)}/screening/${s.id}`,
-    // the poster when there is one (its size is not known here), else the logo
-    ...(hasPoster
-      ? { image: poster, imageAlt: `Poster for ${film}` }
-      : { image: `${trimSlash(reg.site.url)}${OG_IMAGE_PATH}`, imageAlt: `${reg.site.name}: ${reg.site.tagline}`, imageWidth: OG_IMAGE_WIDTH, imageHeight: OG_IMAGE_HEIGHT }),
+    ...previewImage(s.tmdb_poster || s.poster_url, film, reg),
     type: 'article',
     status: 200,
+  }
+}
+
+/** The poster when there is one (its size is not known here), else the logo. */
+function previewImage(poster: string | null, film: string, reg: SeoRegistry): Pick<PageMeta, 'image' | 'imageAlt' | 'imageWidth' | 'imageHeight'> {
+  return poster && /^https?:\/\//.test(poster)
+    ? { image: poster, imageAlt: `Poster for ${film}` }
+    : { image: `${trimSlash(reg.site.url)}${OG_IMAGE_PATH}`, imageAlt: `${reg.site.name}: ${reg.site.tagline}`, imageWidth: OG_IMAGE_WIDTH, imageHeight: OG_IMAGE_HEIGHT }
+}
+
+/** Metadata for a film's page, once its screenings are known. Out of the index while the film is not showing. */
+export function filmMeta(film: Film<FilmDetails>, facts: FilmFacts<FilmDetails>, reg: SeoRegistry): PageMeta {
+  const at = facts.theaters.slice(0, 3).map(t => reg.theaters.find(x => x.slug === t.slug)?.short_name ?? t.slug)
+  const more = facts.theaters.length - at.length
+  const where = at.length ? ` Playing at ${at.join(', ')}${more > 0 ? ` and ${more} more` : ''}.` : ''
+  const run = filmRun(film, facts)
+  return {
+    title: `${facts.name} showtimes in Washington, DC | ${reg.site.name}`,
+    description: clip(`${facts.name}${facts.director ? `, directed by ${facts.director}` : ''}: ${run.replace(/\.?$/, '.')}${where} ${facts.description ?? ''}`),
+    canonical: `${trimSlash(reg.site.url)}/films/${film.slug}`,
+    ...previewImage(facts.poster, facts.name, reg),
+    type: 'website',
+    status: 200,
+    ...(facts.upcoming.length ? {} : { noindex: true }),
   }
 }

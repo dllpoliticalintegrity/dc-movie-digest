@@ -8,6 +8,7 @@ import { TheaterPage } from './pages/TheaterPage'
 import { AreasPage } from './pages/AreasPage'
 import { AreaPage } from './pages/AreaPage'
 import { ScreeningPage } from './pages/ScreeningPage'
+import { FilmPage } from './pages/FilmPage'
 import { AboutPage } from './pages/AboutPage'
 import { NewsletterPage } from './pages/NewsletterPage'
 import { NewsletterThanksPage } from './pages/NewsletterThanksPage'
@@ -35,6 +36,8 @@ export default function App() {
       <Route path="/theaters/:slug" element={<TheaterPage />} />
       <Route path="/areas" element={<AreasPage />} />
       <Route path="/areas/:slug" element={<AreaPage />} />
+      <Route path="/films" element={<Navigate to="/" replace />} />
+      <Route path="/films/:slug" element={<FilmPage />} />
       <Route path="/screening/:id" element={<ScreeningPage />} />
       <Route path="/map" element={<Suspense fallback={<div className="font-mono text-xs text-muted p-6">Loading map…</div>}><MapPage /></Suspense>} />
       <Route path="/about" element={<AboutPage />} />

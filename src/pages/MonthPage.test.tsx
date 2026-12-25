@@ -54,7 +54,7 @@ describe('MonthPage', () => {
     expect(within(cell).queryByText(/^\d{1,2}(:\d{2})?[ap]m/)).toBeNull()
     expect(within(cell).queryByText('Noir City DC')).toBeNull()
     // each film is a real link to its first screening's page (for crawlers and new tabs)
-    expect(within(cell).getByText('Chinatown').closest('a')).toHaveAttribute('href', '/screening/a')
+    expect(within(cell).getByText('Chinatown').closest('a')).toHaveAttribute('href', '/films/chinatown-1974')
   })
 
   it('shows the top five films of a crowded day, film prints first, in time order', () => {

@@ -7,6 +7,7 @@ import type { ScreeningRow } from '@/lib/supabase-types'
 import { theaterBySlug } from '@/lib/theaters'
 import { formatLabel } from '@/lib/formats'
 import { filmTitle } from '@/lib/films'
+import { filmPath, splitTitle } from '@/lib/filmPages'
 import { formatDateline } from '@/lib/dates'
 import { screeningMeta } from '@/lib/seo'
 import { REGISTRY } from '@/lib/seoRegistry'
@@ -31,6 +32,7 @@ export function ScreeningPage() {
   if (loading) return <Page><div className="font-mono text-sm text-muted">Loading…</div></Page>
   if (error || !s) return <Page><EmptyState message="NOT FOUND" hint="Screening missing or unavailable." /></Page>
 
+  const film = filmPath([s])
   const theater = theaterBySlug(s.theater)
   const facts = [s.director ? `dir. ${s.director}` : null, s.runtime_min ? `${s.runtime_min} min` : null, formatLabel(s.format), s.cost_text].filter(Boolean).join(' · ')
   return (
@@ -52,6 +54,11 @@ export function ScreeningPage() {
         <a href={s.url ?? theater!.url} target="_blank" rel="noreferrer" className="font-mono text-xs underline text-marquee mt-6 inline-block max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:bg-marquee max-sm:text-base max-sm:font-semibold max-sm:text-screen max-sm:no-underline">
           {s.url ? 'Tickets & details →' : 'Theater website →'}
         </a>
+      )}
+      {film && (
+        <div className="mt-4 font-mono text-xs max-sm:mt-2 max-sm:text-sm">
+          <Link to={film} className="underline text-muted hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">All showtimes for {splitTitle(s.title).title} →</Link>
+        </div>
       )}
     </Page>
   )
