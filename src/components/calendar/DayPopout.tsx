@@ -32,7 +32,7 @@ export function DayPopout({ day, screenings, onClose, onSelect, suspended = fals
         {films.map(f => <FilmRow key={f.key} film={f} onSelect={onSelect} />)}
       </ul>
       <div className="mt-4 pt-3 border-t border-line font-mono text-xs">
-        <Link to={{ pathname: `/week/${week}`, search }} className="underline text-muted hover:text-marquee">
+        <Link to={{ pathname: `/week/${week}`, search }} className="underline text-muted hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
           see this week in the week feed →
         </Link>
       </div>

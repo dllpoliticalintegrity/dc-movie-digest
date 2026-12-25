@@ -35,21 +35,21 @@ export function ScreeningPage() {
   const facts = [s.director ? `dir. ${s.director}` : null, s.runtime_min ? `${s.runtime_min} min` : null, formatLabel(s.format), s.cost_text].filter(Boolean).join(' · ')
   return (
     <Page title={screeningMeta(s, REGISTRY).title}>
-      <Link to="/" className="font-mono text-xs underline text-muted hover:text-marquee">← listings</Link>
+      <Link to="/" className="font-mono text-xs underline text-muted hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:text-sm">← listings</Link>
       {s.series && <div className="font-mono text-[10px] uppercase tracking-widest text-marquee mt-4">{s.series}</div>}
-      <h1 className="font-serif text-3xl font-bold text-cream mt-1">{filmTitle(s)}</h1>
+      <h1 className="font-serif text-3xl font-bold text-cream max-sm:font-display max-sm:font-normal max-sm:leading-tight max-sm:tracking-wide mt-1">{filmTitle(s)}</h1>
       {facts && <div className="font-mono text-xs text-muted mt-1">{facts}</div>}
-      <div className="font-mono text-sm text-cream mt-3">
+      <div className="font-mono text-sm text-cream mt-3 max-sm:font-display max-sm:text-xl max-sm:tracking-wide max-sm:text-marquee">
         {formatDateline(s.start_at)}
       </div>
       {theater && (
-        <div className="font-mono text-xs text-muted mt-1">
+        <div className="font-mono text-xs text-muted mt-1 max-sm:mt-2 max-sm:text-sm max-sm:leading-relaxed">
           <Link to={`/theaters/${theater.slug}`} className="underline hover:text-marquee">{theater.name}</Link> · {theater.address}
         </div>
       )}
       {s.description && <p className="font-serif text-base mt-4 leading-relaxed text-cream/90">{s.description}</p>}
       {(s.url || theater) && (
-        <a href={s.url ?? theater!.url} target="_blank" rel="noreferrer" className="font-mono text-xs underline text-marquee mt-6 inline-block">
+        <a href={s.url ?? theater!.url} target="_blank" rel="noreferrer" className="font-mono text-xs underline text-marquee mt-6 inline-block max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:bg-marquee max-sm:text-base max-sm:font-semibold max-sm:text-screen max-sm:no-underline">
           {s.url ? 'Tickets & details →' : 'Theater website →'}
         </a>
       )}

@@ -147,7 +147,7 @@ export function InstagramPage() {
 
   return (
     <Page>
-      <h1 className="font-serif text-3xl font-bold text-cream">Instagram posts</h1>
+      <h1 className="font-serif text-3xl font-bold text-cream max-sm:font-display max-sm:font-normal max-sm:leading-tight max-sm:tracking-wide">Instagram posts</h1>
       {state.status === 'loading' && <p className="font-mono text-xs text-muted mt-4">Loading…</p>}
       {state.status === 'none' && (
         <p role="status" className="font-serif text-base mt-3 leading-relaxed text-cream/90">

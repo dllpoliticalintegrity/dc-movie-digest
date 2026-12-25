@@ -138,3 +138,8 @@ const PAST_GRACE_MS = 60 * 60 * 1000
 export function isPast(iso: string, now: Date = new Date()): boolean {
   return new Date(iso).getTime() < now.getTime() - PAST_GRACE_MS
 }
+
+/** The element id of a day in the week feed, for the phone's day strip to jump to. */
+export function dayId(isoDate: string): string {
+  return `day-${isoDate}`
+}

@@ -28,8 +28,8 @@ export function NewsletterPage() {
   return (
     <Page>
       <StatusNote status={params.get('status')} />
-      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee">Sunday and Thursday evenings</div>
-      <h1 className="font-serif text-3xl font-bold text-cream mt-1">The {SITE.name} newsletter</h1>
+      <div className="font-mono text-[10px] uppercase tracking-widest text-marquee max-sm:text-xs max-sm:normal-case max-sm:tracking-normal">Sunday and Thursday evenings</div>
+      <h1 className="font-serif text-3xl font-bold text-cream max-sm:font-display max-sm:font-normal max-sm:leading-tight max-sm:tracking-wide mt-1">The {SITE.name} newsletter</h1>
       <p className="font-serif text-base mt-3 leading-relaxed text-cream/90">
         Two short emails a week: the week ahead on Sunday and the weekend on Thursday, each with the re-releases,
         repertory screenings and special showings around DC, day by day. {chainList()} appear only for their re-releases and events.

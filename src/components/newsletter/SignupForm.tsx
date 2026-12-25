@@ -33,7 +33,7 @@ export function SignupForm({ compact = false, onSubmitted }: { compact?: boolean
         scrolling="auto"
         loading="lazy"
       />
-      <p className="text-[10px] text-muted mt-2">
+      <p className="text-[10px] text-muted mt-2 max-sm:text-xs max-sm:leading-relaxed">
         Free. Two emails a week, unsubscribe any time. Delivered by{' '}
         <a href={NEWSLETTER_ARCHIVE_URL} target="_blank" rel="noreferrer" className="underline hover:text-marquee">Buttondown</a>.
         After you subscribe, Buttondown asks you to tick a box to prove you are human, then emails you a confirmation link.

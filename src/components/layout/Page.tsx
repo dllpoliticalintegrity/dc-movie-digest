@@ -18,12 +18,12 @@ export function Page({ children, wide = false, title, headline = false }: { chil
     document.title = title ?? routeMeta(pathname, REGISTRY).title
   }, [pathname, title])
   return (
-    <div className={`${wide ? 'max-w-6xl' : 'max-w-3xl'} mx-auto px-4 py-6`}>
+    <div className={`${wide ? 'max-w-6xl' : 'max-w-3xl'} mx-auto px-4 py-6 max-sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-sm:pt-0`}>
       <Header headline={headline} />
       {children}
-      <footer className="mt-12 pt-4 border-t border-line font-mono text-[10px] text-muted text-center">
+      <footer className="mt-12 pt-4 border-t border-line font-mono text-[10px] text-muted text-center max-sm:text-xs max-sm:leading-relaxed">
         <div className="mb-2">
-          <Link to="/newsletter" className="underline hover:text-marquee">Get DC's films by email, Sunday and Thursday evenings</Link>
+          <Link to="/newsletter" className="underline hover:text-marquee max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">Get DC's films by email, Sunday and Thursday evenings</Link>
         </div>
         <div>Showtimes come straight from each theater's own listings; always confirm with the box office.</div>
         <div className="mt-1">

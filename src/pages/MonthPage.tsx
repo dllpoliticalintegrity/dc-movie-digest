@@ -4,6 +4,8 @@ import { Page } from '@/components/layout/Page'
 import { StatusLine } from '@/components/layout/StatusLine'
 import { FilterPanel } from '@/components/filters/FilterPanel'
 import { MonthGrid } from '@/components/calendar/MonthGrid'
+import { PhoneMonth } from '@/components/calendar/PhoneMonth'
+import { useIsPhone } from '@/hooks/useIsPhone'
 import { ScreeningDetailModal } from '@/components/calendar/ScreeningDetailModal'
 import { DayPopout } from '@/components/calendar/DayPopout'
 import { FilmPopout } from '@/components/posters/FilmPopout'
@@ -42,6 +44,7 @@ export function MonthPage() {
   const first = rows[0][0]
   const last = rows[rows.length - 1][6]
 
+  const phone = useIsPhone()
   const f = useFilterState()
   const { screenings, loading, error } = useScreeningsForRange(first, last, f.theaters ?? undefined, f.formats, f.era, f.multiplex, f.kids)
   const [open, setOpen] = useState<ScreeningRow | null>(null)
@@ -83,7 +86,7 @@ export function MonthPage() {
 
   return (
     <Page wide headline>
-      <div className="mb-4"><StatusLine /></div>
+      <div className="mb-4 max-sm:mb-3"><StatusLine /></div>
       <FilterPanel
         theaters={f.theaters}
         formats={f.formats}
@@ -102,20 +105,21 @@ export function MonthPage() {
         viewSwitch={false}
       />
 
-      <nav aria-label="month navigation" className="relative flex items-center gap-3 flex-wrap font-mono text-xs mt-6 mb-3">
-        <button onClick={goPrev} aria-label="previous month" className="border border-line bg-card px-2 py-1 hover:border-marquee hover:text-marquee text-muted">◂ prev</button>
-        <div className="flex-1 flex items-baseline justify-center gap-3 min-w-0 order-first basis-full sm:order-none sm:basis-auto">
-          <h2 className="font-serif text-xl font-bold text-cream whitespace-nowrap">{MONTHS[m]} {y}</h2>
-          {isThisMonth && <span className="font-mono text-[10px] tracking-widest border border-marquee text-marquee px-1.5 py-0.5 whitespace-nowrap">THIS MONTH</span>}
+      <nav aria-label="month navigation" className="relative flex items-center gap-3 flex-wrap font-mono text-xs mt-6 mb-3 max-sm:mt-3 max-sm:flex-nowrap max-sm:gap-2">
+        <button onClick={goPrev} aria-label="previous month" className="border border-line bg-card px-2 py-1 hover:border-marquee hover:text-marquee text-muted max-sm:flex max-sm:h-11 max-sm:w-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center max-sm:text-2xl max-sm:leading-none max-sm:text-marquee">◂<span className="max-sm:hidden"> prev</span></button>
+        <div className="flex-1 flex items-baseline justify-center gap-3 min-w-0">
+          <h2 className="font-serif text-xl font-bold text-cream whitespace-nowrap max-sm:font-display max-sm:font-normal max-sm:tracking-wide">{MONTHS[m]} {y}</h2>
+          {isThisMonth && <span className="font-mono text-[10px] tracking-widest border border-marquee text-marquee px-1.5 py-0.5 whitespace-nowrap max-sm:hidden">THIS MONTH</span>}
           <span className="text-muted tracking-widest hidden sm:inline">{loading ? '…' : `${screenings.length} SHOWTIME${screenings.length === 1 ? '' : 'S'}`}</span>
         </div>
-        {!isThisMonth && <button onClick={goToday} className="underline text-muted hover:text-marquee ml-auto sm:ml-0">Today</button>}
-        <Link to={{ pathname: thisWeek, search }} className="underline text-muted hover:text-marquee ml-auto sm:ml-0">week feed</Link>
-        <button onClick={goNext} aria-label="next month" className="border border-line bg-card px-2 py-1 hover:border-marquee hover:text-marquee text-muted">next ▸</button>
+        {!isThisMonth && <button onClick={goToday} className="underline text-muted hover:text-marquee max-sm:h-11 max-sm:px-1 max-sm:text-sm">Today</button>}
+        <Link to={{ pathname: thisWeek, search }} className="underline text-muted hover:text-marquee max-sm:hidden">week feed</Link>
+        <button onClick={goNext} aria-label="next month" className="border border-line bg-card px-2 py-1 hover:border-marquee hover:text-marquee text-muted max-sm:flex max-sm:h-11 max-sm:w-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center max-sm:text-2xl max-sm:leading-none max-sm:text-marquee"><span className="max-sm:hidden">next </span>▸</button>
       </nav>
 
       {error && <div className="font-mono text-xs text-reel py-4">Could not load this month: {error}</div>}
-      {!error && <MonthGrid year={y} month={m} screenings={screenings} loading={loading} onSelect={setOpen} onExpand={setExpanded} onExpandFilm={setFilmOpen} />}
+      {!error && phone && <PhoneMonth key={`${y}-${m}`} year={y} month={m} screenings={screenings} loading={loading} onSelect={setOpen} />}
+      {!error && !phone && <MonthGrid year={y} month={m} screenings={screenings} loading={loading} onSelect={setOpen} onExpand={setExpanded} onExpandFilm={setFilmOpen} />}
 
       {!error && !loading && screenings.length === 0 && f.hasFilters && (
         <div className="font-mono text-xs text-muted py-3">

@@ -19,6 +19,8 @@ import { SORTS, sortFilms, isOver, type Sort } from '@/lib/posterSort'
 import { FILM_GAUGES } from '@/lib/formats'
 import { isoDateString } from '@/lib/dates'
 
+const GRID = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-6 mt-4 max-sm:gap-x-3 max-sm:gap-y-5 max-sm:mt-3'
+
 /**
  * The home page: a poster for every film showing in the week (`/` = this
  * week, `/posters/:isoDate` = another); a poster opens that film's showtimes
@@ -37,7 +39,7 @@ export function PostersPage() {
 
   return (
     <Page wide headline>
-      <div className="mb-4"><StatusLine /></div>
+      <div className="mb-4 max-sm:mb-3"><StatusLine /></div>
       <FilterPanel
         theaters={f.theaters}
         formats={f.formats}
@@ -56,10 +58,20 @@ export function PostersPage() {
         viewSwitch={false}
       />
 
-      <div className="mt-6"><WeekPager {...pagerProps} /></div>
-      <div className="flex items-center gap-4 flex-wrap font-mono text-[10px] text-muted mt-3">
-        <span className="tracking-widest">{loading ? '…' : `${films.length} FILM${films.length === 1 ? '' : 'S'} THIS WEEK`}</span>
-        <span className="flex gap-1 ml-auto" role="group" aria-label="sort">
+      <div className="mt-6 max-sm:mt-3"><WeekPager {...pagerProps} /></div>
+      <div className="flex items-center gap-4 flex-wrap font-mono text-[10px] text-muted mt-3 max-sm:mt-2 max-sm:text-xs">
+        <span className="tracking-widest max-sm:tracking-normal">{loading ? '…' : `${films.length} FILM${films.length === 1 ? '' : 'S'} THIS WEEK`}</span>
+        <label className="sm:hidden ml-auto flex items-center gap-2 text-xs">
+          Sort
+          <select
+            value={sort}
+            onChange={e => setSort(e.target.value as Sort)}
+            className="h-11 border border-line bg-card px-2 font-mono text-base text-cream"
+          >
+            {SORTS.map(s => <option key={s.key} value={s.key}>{s.label.charAt(0).toUpperCase() + s.label.slice(1)}</option>)}
+          </select>
+        </label>
+        <span className="flex gap-1 ml-auto max-sm:hidden" role="group" aria-label="sort">
           {SORTS.map(s => (
             <button
               key={s.key}
@@ -71,11 +83,24 @@ export function PostersPage() {
             </button>
           ))}
         </span>
-        <Link to={{ pathname: `/week/${isoDateString(weekStart)}`, search }} className="underline hover:text-marquee">week feed</Link>
+        <Link to={{ pathname: `/week/${isoDateString(weekStart)}`, search }} className="underline hover:text-marquee max-sm:hidden">week feed</Link>
       </div>
 
       {error && <div className="font-mono text-xs text-reel py-4">Could not load this week: {error}</div>}
-      {loading && <div className="font-mono text-xs text-muted py-6">Loading…<span className="animate-pulse">▌</span></div>}
+      {loading && (
+        <div role="status">
+          <span className="sr-only">Loading films…</span>
+          {/* blank frames where the posters will hang, so nothing moves when they arrive */}
+          <div aria-hidden className={GRID}>
+            {Array.from({ length: 12 }, (_, i) => (
+              <div key={i}>
+                <div className="aspect-[2/3] border border-line bg-card motion-safe:animate-pulse" />
+                <div className="mt-2 h-10" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {!loading && !error && films.length === 0 && (
         <div className="font-mono text-xs text-muted py-6">
           Nothing listed this week{f.hasFilters ? ' with these filters' : ''}.
@@ -84,7 +109,7 @@ export function PostersPage() {
       )}
 
       {!loading && !error && films.length > 0 && (
-        <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-6 mt-4" data-testid="poster-grid">
+        <ul className={GRID} data-testid="poster-grid">
           {films.map(film => <PosterCard key={film.key} film={film} shared={shared} onOpen={() => setFilm(film)} />)}
         </ul>
       )}
@@ -113,8 +138,8 @@ function PosterCard({ film, shared, onOpen }: { film: FilmDay; shared: ReadonlyS
           <PosterArt film={film} shared={shared} className="group-hover:opacity-90" />
           {gauge && <span className="absolute top-1.5 left-1.5 bg-screen/90 px-0.5"><FormatBadge format={gauge} /></span>}
         </div>
-        <div className={`mt-1.5 font-serif text-sm leading-tight line-clamp-2 group-hover:text-marquee ${over ? 'text-muted' : 'text-cream'}`}>{film.title}</div>
-        <div className="font-mono text-[10px] text-muted">
+        <div className={`mt-1.5 font-serif text-sm leading-tight line-clamp-2 max-sm:mt-2 max-sm:text-base max-sm:leading-snug group-hover:text-marquee ${over ? 'text-muted' : 'text-cream'}`}>{film.title}</div>
+        <div className="font-mono text-[10px] text-muted max-sm:text-[11px]">
           {film.film_year ? `${film.film_year} · ` : ''}{over ? 'no more showtimes this week' : `${count} · ${theaters} theater${theaters === 1 ? '' : 's'}`}
         </div>
       </ScreeningLink>
