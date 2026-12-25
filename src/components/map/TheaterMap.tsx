@@ -49,7 +49,7 @@ export function TheaterMap({ theaters, clusters, selectedCluster, onSelectCluste
       boundsOptions={{ padding: [12, 12] }}
       scrollWheelZoom
       maxZoom={16}
-      className="h-[60vh] min-h-[360px] w-full border border-line"
+      className="isolate h-[60vh] min-h-[360px] w-full border border-line max-sm:h-[52vh]"
       attributionControl
     >
       {/* Esri World Dark Gray Canvas: keyless; CARTO's dark tiles now require an API key. */}
